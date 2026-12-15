@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Languages, RotateCcw, Shuffle, Tag } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
+import { ProductMark } from "./product-icon";
 import { ProviderBadge } from "./provider-icon";
 import { cn, smoothScrollTo } from "@/lib/utils";
 import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
@@ -201,11 +202,31 @@ export function FlowSteps({
             className="option-pill"
           >
             <span className="option-radio" />
-            <FamilyIcon family={item.id} className="size-5 text-amethyst-500" />
+            <FamilyIcon family={item.id} className="size-8" />
             <span className="flex-1 font-bold">{item.name}</span>
           </button>
         ))}
       </StepBlock>
+
+      {/* 下一步预览：未选择类别时以半透明状态提示后续内容 */}
+      {!family ? (
+        <div className="mt-16 opacity-45 md:mt-20" aria-hidden="true">
+          <StepBlock index={2} title={dict.flow.step2} hint={dict.flow.ghost2}>
+            {products.slice(0, 3).map((item) => (
+              <div key={item.slug} className="option-pill pointer-events-none">
+                <span className="option-radio" />
+                <ProductMark slug={item.slug} family={item.family} className="size-8" />
+                <span className="flex-1 font-bold">{item.name}</span>
+              </div>
+            ))}
+            <p className="pt-1 text-center text-[0.9375rem] text-ink-400">
+              {locale === "cn"
+                ? `其余 ${Math.max(products.length - 3, 0)} 个系统将在选择类别后展开`
+                : `${Math.max(products.length - 3, 0)} more systems appear after you choose`}
+            </p>
+          </StepBlock>
+        </div>
+      ) : null}
 
       {/* 2 · 操作系统 */}
       {family ? (
@@ -225,7 +246,7 @@ export function FlowSteps({
                 className="option-pill"
               >
                 <span className="option-radio" />
-                <FamilyIcon family={item.family} className="size-5 text-amethyst-500" />
+                <ProductMark slug={item.slug} family={item.family} className="size-8" />
                 <span className="flex-1 font-bold">{item.name}</span>
               </button>
             ))}

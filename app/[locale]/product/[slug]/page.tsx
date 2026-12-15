@@ -11,7 +11,7 @@ import {
 } from "@/lib/data";
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
-import { FamilyIcon } from "@/components/family-icon";
+import { ProductMark } from "@/components/product-icon";
 import { absoluteUrl } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -137,7 +137,7 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PageHero
-        icon={<FamilyIcon family={product.family} className="size-14" />}
+        icon={<ProductMark slug={product.slug} family={product.family} className="size-20" />}
         lines={[{ text: local.name }]}
         subtitle={
           <>
@@ -167,7 +167,7 @@ export default async function ProductPage({
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <div className="mx-auto w-full max-w-[920px] space-y-2.5">
+        <div className="mx-auto w-full w-full space-y-2.5">
           {supported.length ? (
             <>
               <p className="group-divider mt-0">{dict.product.supportedGroup(supported.length)}</p>
@@ -185,7 +185,7 @@ export default async function ProductPage({
           ) : null}
         </div>
 
-        <div className="mx-auto w-full max-w-[920px] pt-10">
+        <div className="mx-auto w-full w-full pt-10">
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>

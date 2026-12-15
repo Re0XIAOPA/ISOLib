@@ -1,15 +1,15 @@
-import { Files, Terminal } from "lucide-react";
 import { WindowsMark } from "./logo";
+import { ProductMark } from "./product-icon";
 
-/** 系统大类图标：Windows 四格窗，Linux 终端，Office 文档组 */
+/** 系统大类图标：Windows 四格窗、Linux Tux、Office 标志 */
 export function FamilyIcon({
   family,
-  className = "size-5",
+  className = "size-7",
 }: {
   family: string;
   className?: string;
 }) {
   if (family === "windows") return <WindowsMark className={className} />;
-  if (family === "linux") return <Terminal className={className} strokeWidth={1.9} aria-hidden="true" />;
-  return <Files className={className} strokeWidth={1.9} aria-hidden="true" />;
+  if (family === "linux") return <ProductMark family="linux" className={className} />;
+  return <ProductMark family="office" className={className} />;
 }

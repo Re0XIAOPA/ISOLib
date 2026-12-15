@@ -3,10 +3,17 @@
     "date": "2026-12-15",
     "items": [
       {
+        "type": "added",
+        "text": {
+          "cn": "巡检页新增「查看全部链接」入口：左侧按产品筛选，右侧逐版本展开，可查看文件名、大小、SHA-256 与全部来源状态。",
+          "en": "The status page now links to All download links: filter by product on the left, expand each version on the right to see its filename, size, SHA-256 and every source status."
+        }
+      },
+      {
         "type": "updated",
         "text": {
-          "cn": "顶栏与页脚改为品牌蓝紫渐变，字号与内容宽度按 os.click 实测收紧，并补上分步淡入与平滑滚动动画；拉丁字体改用自托管 Archivo。",
-          "en": "The top bar and footer now use a blue-to-violet brand gradient; type sizes and content widths were tightened to match os.click, with staged fade-in and smooth scrolling, and self-hosted Archivo for Latin text."
+          "cn": "顶栏与页脚改为与首屏同系的浅色蓝紫自然渐变；Windows、Linux、Office 及各发行版改用真实品牌图标并放大，内容宽度解除 920px 限制。",
+          "en": "The top bar and footer now use the same pale blue-violet gradient as the hero; Windows, Linux, Office and each distribution use their real brand marks at a larger size, and the 920px content cap is removed."
         }
       },
       {

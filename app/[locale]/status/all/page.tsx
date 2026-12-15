@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import {
+  formatBytes,
+  formatDate,
+  getProductReleases,
+  getReleaseLinks,
+  localizedProduct,
+  products,
+  providerLabel,
+} from "@/lib/data";
+import { isLocale, t, type Locale } from "@/lib/i18n";
+import { ContentPage } from "@/components/content-page";
+import { AllLinks, type AllProduct } from "@/components/all-links";
+import { SITE } from "@/lib/site";
+
+export function generateStaticParams() {
+  return [{ locale: "cn" }, { locale: "en" }];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "cn";
+  return {
+    title: locale === "cn" ? "全部下载链接" : "All download links",
+    description:
+      locale === "cn"
+        ? `${SITE.name} 收录的全部下载链接：按产品与版本展开，查看文件名、SHA-256 与每个下载源的巡检状态。`
+        : `Every download link indexed by ${SITE.name}: filter by product, expand a version and inspect filenames, SHA-256 and source status.`,
+    alternates: {
+      canonical: `/${locale}/status/all/`,
+      languages: { "zh-CN": "/cn/status/all/", en: "/en/status/all/" },
+    },
+  };
+}
+
+export default async function AllLinksPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "cn";
+  const dictLocale = t(locale);
+
+  const groups: AllProduct[] = products.map((product) => {
+    const localized = localizedProduct(product, locale);
+    return {
+      slug: product.slug,
+      name: localized.name,
+      family: product.family,
+      releases: getProductReleases(product.slug).map((release) => ({
+        id: release.id,
+        title: localized.name.toLowerCase().includes(release.version.toLowerCase())
+          ? localized.name
+          : `${localized.name} ${release.version}`,
+        version: release.version,
+        build: release.build,
+        edition: release.edition,
+        arch: release.arch,
+        language: release.language_name,
+        filename: release.filename,
+        date: formatDate(release.release_date),
+        size: `≈ ${formatBytes(release.size_bytes)}`,
+        sha: release.sha256,
+        links: getReleaseLinks(release.id).map((link) => ({
+          id: link.id,
+          provider: link.provider,
+          providerName: providerLabel(link.provider, locale),
+          status: link.status,
+          url: link.url,
+          accessCode: link.access_code,
+          signin: link.requires_signin,
+        })),
+      })),
+    };
+  });
+
+  return (
+    <ContentPage title={dictLocale.status.allTitle} lead={dictLocale.status.allLead}>
+      <AllLinks locale={locale} groups={groups} />
+    </ContentPage>
+  );
+}

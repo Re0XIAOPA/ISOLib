@@ -11,6 +11,7 @@ import {
 import { familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { FamilyIcon } from "@/components/family-icon";
+import { ProductMark } from "@/components/product-icon";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
 
@@ -58,7 +59,7 @@ export default async function BrowsePage({
   return (
     <>
       <PageHero
-        icon={<FamilyIcon family={familyId} className="size-14" />}
+        icon={<FamilyIcon family={familyId} className="size-20" />}
         lines={[{ text: meta.label }]}
         subtitle={
           <>
@@ -81,7 +82,7 @@ export default async function BrowsePage({
           <span className="text-ink-600">{meta.label}</span>
         </nav>
 
-        <div className="mx-auto w-full max-w-[920px] space-y-2.5">
+        <div className="mx-auto w-full w-full space-y-2.5">
           {list.map((product) => {
             const local = localizedProduct(product, locale);
             const latest = getLatestRelease(product.slug);
@@ -91,8 +92,7 @@ export default async function BrowsePage({
                 href={localeHref(locale, `product/${product.slug}/`)}
                 className="option-pill"
               >
-                <span className="option-radio" />
-                <FamilyIcon family={product.family} className="size-5 text-amethyst-500" />
+                <ProductMark slug={product.slug} family={product.family} className="size-8" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{local.name}</span>
                   <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">

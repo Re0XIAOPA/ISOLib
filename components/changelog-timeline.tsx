@@ -11,7 +11,7 @@ export function ChangelogTimeline({
   const dict = t(locale);
 
   return (
-    <ol className="timeline mx-auto max-w-[920px]">
+    <ol className="timeline mx-auto w-full">
       {entries.map((entry) => (
         <li key={entry.date} className="timeline-item">
           <p className="timeline-date">{entry.date}</p>

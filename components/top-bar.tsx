@@ -32,8 +32,8 @@ export function TopBar({ locale }: { locale: Locale }) {
             className="flex items-center gap-2.5"
             aria-label={`${dict.nav.home} · ${htmlLang[locale]}`}
           >
-            <IsoDisc className="size-6 text-white" />
-            <Wordmark tone="light" />
+            <IsoDisc className="size-6 text-amethyst-600" />
+            <Wordmark />
           </Link>
 
           <nav className="topbar-nav" aria-label="Main">

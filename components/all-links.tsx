@@ -1,0 +1,216 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronDown, ExternalLink, FileText, KeyRound } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { localeHref, t, type Locale } from "@/lib/i18n";
+import { FamilyIcon } from "./family-icon";
+import { ProductMark } from "./product-icon";
+import { ProviderIcon } from "./provider-icon";
+
+export type AllLink = {
+  id: string;
+  provider: string;
+  providerName: string;
+  status: "active" | "unchecked" | "dead";
+  url: string;
+  accessCode?: string | null;
+  signin: boolean;
+};
+
+export type AllRelease = {
+  id: string;
+  title: string;
+  version: string;
+  build: string;
+  edition: string;
+  arch: string;
+  language: string;
+  filename: string;
+  date: string;
+  size: string;
+  sha: string | null;
+  links: AllLink[];
+};
+
+export type AllProduct = {
+  slug: string;
+  name: string;
+  family: string;
+  releases: AllRelease[];
+};
+
+export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduct[] }) {
+  const dict = t(locale);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(groups[0]?.releases[0]?.id ?? null);
+
+  const visible = selected ? groups.filter((group) => group.slug === selected) : groups;
+
+  const statusLabel = (status: AllLink["status"]) =>
+    status === "active"
+      ? dict.status.stats[0]
+      : status === "unchecked"
+        ? dict.status.stats[1]
+        : dict.status.stats[2];
+
+  return (
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+      <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+        <p className="mb-3 text-[0.75rem] font-semibold tracking-[0.14em] text-ink-400">
+          {dict.status.filterByProduct.toUpperCase()}
+        </p>
+        <div className="flex w-full min-w-0 gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
+          <button
+            type="button"
+            onClick={() => setSelected(null)}
+            className={cn(
+              "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] transition-colors lg:w-full",
+              selected === null
+                ? "bg-amethyst-50 font-semibold text-amethyst-700"
+                : "text-ink-600 hover:bg-amethyst-50/60",
+            )}
+          >
+            <FileText className="size-4 shrink-0 text-amethyst-500" />
+            {dict.status.filterAll}
+          </button>
+          {groups.map((group) => (
+            <button
+              key={group.slug}
+              type="button"
+              onClick={() => setSelected(group.slug)}
+              className={cn(
+                "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] transition-colors lg:w-full",
+                selected === group.slug
+                  ? "bg-amethyst-50 font-semibold text-amethyst-700"
+                  : "text-ink-600 hover:bg-amethyst-50/60",
+              )}
+            >
+              <ProductMark slug={group.slug} family={group.family} className="size-4 shrink-0" />
+              <span className="truncate">{group.name}</span>
+              <span className="ml-auto hidden text-[0.75rem] font-normal text-ink-400 lg:inline">
+                {group.releases.length}
+              </span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      <div className="min-w-0 space-y-4">
+        {visible.map((group) =>
+          group.releases.map((release) => {
+            const expanded = open === release.id;
+            return (
+              <article
+                key={release.id}
+                className={cn(
+                  "overflow-hidden rounded-xl border-[1.5px] transition-colors",
+                  expanded ? "border-amethyst-200 bg-amethyst-50/35" : "border-[#e2e8f6] bg-white",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpen(expanded ? null : release.id)}
+                  aria-expanded={expanded}
+                  className="flex w-full items-start gap-3 px-4 py-4 text-left sm:px-5"
+                >
+                  <FamilyIcon family={group.family} className="mt-0.5 size-6 shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[1.0625rem] font-semibold leading-6 text-ink-900">
+                      {release.title}
+                      <span className="ml-2 hidden text-[0.875rem] font-normal text-ink-400 sm:inline">
+                        {release.arch} · {release.language} · {release.edition}
+                      </span>
+                    </span>
+                    <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
+                        {release.arch}
+                      </span>
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-emerald-700">
+                        {release.edition}
+                      </span>
+                      <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                        {release.date.slice(0, 7).replace("-", ".")}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2 text-[0.8125rem] text-ink-400">
+                    <span className="hidden sm:inline">{expanded ? dict.status.collapse : dict.status.expand}</span>
+                    <ChevronDown
+                      className={cn("size-4 transition-transform duration-200", expanded && "rotate-180")}
+                    />
+                  </span>
+                </button>
+
+                {expanded ? (
+                  <div className="border-t border-amethyst-100 px-4 pb-5 pt-4 sm:px-5">
+                    <div className="flex flex-wrap gap-2">
+                      {release.links.map((link) => (
+                        <a
+                          key={link.id}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
+                            link.status === "active"
+                              ? "bg-emerald-600 text-white"
+                              : link.status === "unchecked"
+                                ? "bg-amber-100 text-amber-800"
+                                : "bg-rose-50 text-rose-700",
+                          )}
+                        >
+                          <ProviderIcon provider={link.provider} className="size-3.5" />
+                          {link.providerName}
+                          <span className="text-[0.6875rem] font-medium opacity-80">
+                            {statusLabel(link.status)}
+                          </span>
+                          {link.signin ? <KeyRound className="size-3 opacity-80" /> : null}
+                        </a>
+                      ))}
+                      {release.links.length === 0 ? (
+                        <span className="text-[0.8125rem] text-ink-400">{dict.status.noLinks}</span>
+                      ) : null}
+                    </div>
+
+                    <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.875rem] leading-6 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <dt className="inline text-ink-400">{dict.status.file}：</dt>
+                        <dd className="inline break-all text-ink-900">{release.filename}</dd>
+                      </div>
+                      <div>
+                        <dt className="inline text-ink-400">{dict.status.size}：</dt>
+                        <dd className="inline text-ink-900">{release.size}</dd>
+                      </div>
+                      <div>
+                        <dt className="inline text-ink-400">{dict.status.date}：</dt>
+                        <dd className="inline text-ink-900">{release.date}</dd>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <dt className="inline text-ink-400">{dict.status.sha}：</dt>
+                        <dd className="inline break-all font-mono text-[0.8125rem] text-ink-600">
+                          {release.sha ?? dict.release.shaMissing}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <Link
+                        href={localeHref(locale, `release/${release.id}/`)}
+                        className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
+                      >
+                        {locale === "cn" ? "打开详情" : "Open details"}
+                        <ExternalLink className="size-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
+              </article>
+            );
+          }),
+        )}
+      </div>
+    </div>
+  );
+}
