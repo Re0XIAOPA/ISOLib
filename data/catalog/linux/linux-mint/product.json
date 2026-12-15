@@ -1,0 +1,28 @@
+{
+  "slug": "linux-mint",
+  "family": "linux",
+  "name": "Linux Mint",
+  "short_name": "Mint",
+  "vendor": "Linux Mint Team",
+  "official_url": "https://linuxmint.com/download.php",
+  "accent": "#87c040",
+  "mark": "M",
+  "featured": false,
+  "tags": [
+    "桌面",
+    "类 Windows",
+    "开箱可用"
+  ],
+  "tags_en": [
+    "Desktop",
+    "Windows-like",
+    "Works out of the box"
+  ],
+  "tagline": "最像 Windows 的桌面发行版，老电脑救星",
+  "tagline_en": "The most Windows-like desktop, kind to old laptops",
+  "description": "Linux Mint 基于 Ubuntu LTS，默认 Cinnamon 桌面布局接近 Windows，输入法、驱动与常用软件开箱即用，适合第一次装 Linux 的普通用户。",
+  "description_en": "Based on Ubuntu LTS, Mint ships Cinnamon with a Windows-like layout, working input methods and drivers. It is the friendliest first Linux for non-technical users.",
+  "cadence": "跟随 Ubuntu LTS，约两年一版",
+  "cadence_en": "Follows Ubuntu LTS, roughly every two years",
+  "order": 7
+}

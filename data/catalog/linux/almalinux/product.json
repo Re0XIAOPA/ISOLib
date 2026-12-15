@@ -1,0 +1,28 @@
+{
+  "slug": "almalinux",
+  "family": "linux",
+  "name": "AlmaLinux",
+  "short_name": "Alma",
+  "vendor": "AlmaLinux OS Foundation",
+  "official_url": "https://almalinux.org/get-almalinux/",
+  "accent": "#0f4266",
+  "mark": "A",
+  "featured": false,
+  "tags": [
+    "服务器",
+    "兼容 RHEL",
+    "十年支持"
+  ],
+  "tags_en": [
+    "Server",
+    "RHEL compatible",
+    "10-year support"
+  ],
+  "tagline": "免费的 RHEL 下游，CentOS 的替代方案",
+  "tagline_en": "A free RHEL rebuild and the usual CentOS replacement",
+  "description": "AlmaLinux 与 RHEL 二进制兼容，命令、软件包与运维经验可直接沿用，每个大版本支持十年。CentOS 停更后，它是服务器迁移成本最低的选项之一。",
+  "description_en": "AlmaLinux is binary compatible with RHEL, so packages and admin habits carry over, with ten years of support per major version. It is one of the cheapest migrations after CentOS went EOL.",
+  "cadence": "跟随 RHEL 大版本，每版十年支持",
+  "cadence_en": "Tracks RHEL majors, ten years of support each",
+  "order": 8
+}

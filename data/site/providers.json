@@ -10,6 +10,46 @@
     "note": "厂商当前仍在提供的版本，最可靠，但国内速度不稳定；旧版本通常没有官方存档"
   },
   {
+    "id": "tuna",
+    "name": "清华镜像站",
+    "short": "清华",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.tuna.tsinghua.edu.cn/",
+    "note": "教育网与国内线路都很快，Linux 发行版覆盖最全，直链无需登录"
+  },
+  {
+    "id": "ustc",
+    "name": "中科大镜像站",
+    "short": "中科大",
+    "color": "#2563eb",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.ustc.edu.cn/",
+    "note": "教育网老牌镜像，同步频率高"
+  },
+  {
+    "id": "aliyun",
+    "name": "阿里云镜像站",
+    "short": "阿里云",
+    "color": "#ff6a00",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.aliyun.com/",
+    "note": "阿里云内网与公网都稳，发行版更新及时"
+  },
+  {
+    "id": "huawei",
+    "name": "华为云镜像站",
+    "short": "华为云",
+    "color": "#cf0a2c",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.huaweicloud.com/",
+    "note": "华为云线路快，适合在云主机上直接拉取"
+  },
+  {
     "id": "123",
     "name": "123 云盘",
     "short": "123",
