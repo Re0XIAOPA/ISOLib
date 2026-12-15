@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, ExternalLink } from "lucide-react";
+import { Archive, ChevronRight, ExternalLink } from "lucide-react";
 import {
   formatBytes,
   formatDate,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/data";
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
+import { FamilyIcon } from "@/components/family-icon";
 import { absoluteUrl } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -59,6 +60,7 @@ export default async function ProductPage({
   const supported = releaseList.filter((r) => r.support_status === "supported");
   const discontinued = releaseList.filter((r) => r.support_status === "discontinued");
   const others = products.filter((p) => p.family === product.family && p.slug !== slug);
+  const versionCount = new Set(releaseList.map((r) => `${r.version}::${r.build}`)).size;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -73,34 +75,60 @@ export default async function ProductPage({
     })),
   };
 
-  const pill = (release: (typeof releaseList)[number]) => (
-    <Link
-      key={release.id}
-      href={localeHref(locale, `release/${release.id}/`)}
-      className="option-pill"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold">{versionLabel(locale, release.version)}</span>
-          {release.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
-        </span>
-        <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">
-          {[release.build, release.edition, release.arch, languageLabel(locale, release.language, release.language_name)]
-            .filter(Boolean)
-            .join(" · ")}
-        </span>
-      </span>
-      <span className="shrink-0 text-right text-[0.9375rem] text-ink-400">
-        ≈ {formatBytes(release.size_bytes)}
-        {release.eol ? (
-          <span className="mt-1 block text-[0.875rem]">
-            {dict.release.supportUntil} {formatDate(release.eol)}
-          </span>
-        ) : null}
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-amethyst-400" />
-    </Link>
-  );
+  // 同一版本的多语言 / 多架构合并成一行，语言用独立的可点击标签展开
+  const groupsOf = (list: typeof releaseList) => {
+    const map = new Map<string, typeof releaseList>();
+    for (const release of list) {
+      const key = `${release.version}::${release.build}`;
+      map.set(key, [...(map.get(key) ?? []), release]);
+    }
+    return Array.from(map.entries());
+  };
+
+  const versionRow = ([key, items]: [string, typeof releaseList]) => {
+    const lead = items[0];
+    return (
+      <div key={key} className="version-row">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Archive className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
+              <span className="text-[1.1875rem] font-bold text-ink-900">
+                {versionLabel(locale, lead.version)}
+              </span>
+              {items.some((r) => r.latest) ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+            </div>
+            <p className="mt-1.5 text-[1rem] text-ink-600">
+              {[lead.build, lead.channel, `${items.length} ${locale === "cn" ? "个镜像" : "images"}`]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <div className="shrink-0 text-right text-[1rem] text-ink-400">
+            ≈ {formatBytes(lead.size_bytes)}
+            {lead.eol ? (
+              <span className="mt-1 block text-[0.9375rem]">
+                {dict.release.supportUntil} {formatDate(lead.eol)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {items.map((release) => (
+            <Link
+              key={release.id}
+              href={localeHref(locale, `release/${release.id}/`)}
+              className="version-chip"
+            >
+              {languageLabel(locale, release.language, release.language_name)}
+              <span className="text-ink-400">{release.arch}</span>
+              <ChevronRight className="size-3.5 text-amethyst-400" />
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -109,12 +137,13 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PageHero
+        icon={<FamilyIcon family={product.family} className="size-14" />}
         lines={[{ text: local.name }]}
         subtitle={
           <>
             {local.tagline}
             <br />
-            {product.vendor} · {family.label} · {dict.product.count(releaseList.length)}
+            {product.vendor} · {family.label} · {dict.product.count(versionCount)}
           </>
         }
       />
@@ -138,11 +167,11 @@ export default async function ProductPage({
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <div className="mx-auto w-full max-w-[880px] space-y-2.5">
+        <div className="mx-auto w-full max-w-[920px] space-y-2.5">
           {supported.length ? (
             <>
               <p className="group-divider mt-0">{dict.product.supportedGroup(supported.length)}</p>
-              {supported.map(pill)}
+              {groupsOf(supported).map(versionRow)}
             </>
           ) : null}
 
@@ -151,12 +180,12 @@ export default async function ProductPage({
               <p className="group-divider">
                 {dict.product.stoppedGroup(discontinued.length)}
               </p>
-              {discontinued.map(pill)}
+              {groupsOf(discontinued).map(versionRow)}
             </>
           ) : null}
         </div>
 
-        <div className="mx-auto w-full max-w-[880px] pt-10">
+        <div className="mx-auto w-full max-w-[920px] pt-10">
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>

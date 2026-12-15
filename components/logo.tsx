@@ -16,7 +16,7 @@ export function Logo({
         "grid place-items-center rounded-[10px]",
         tone === "light"
           ? "bg-white text-amethyst-500"
-          : "bg-amethyst-500 text-white shadow-[0_8px_20px_-10px_rgb(48_38_137/0.7)]",
+          : "bg-amethyst-500 text-white shadow-[0_8px_20px_-10px_rgb(0_113_227/0.45)]",
         className,
       )}
       style={{ width: size, height: size }}

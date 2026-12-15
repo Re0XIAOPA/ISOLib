@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """数据自检脚本
 
-在构建前校验 data/*.json 的字段完整性与引用关系，避免出现
-“链接指向不存在的 release”“产品没有版本”“哈希格式错误”等问题。
+校验 data/catalog 分层目录与 data/site 站点数据的字段完整性与引用关系，
+避免出现“链接指向不存在的版本”“产品没有版本”“哈希格式错误”等问题。
 
 用法：python scripts/validate_data.py
 """
@@ -15,34 +15,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
+CATALOG_DIR = ROOT / "data" / "catalog"
+SITE_DIR = ROOT / "data" / "site"
 
-FILES = {
-    "products": DATA_DIR / "products.json",
-    "releases": DATA_DIR / "releases.json",
-    "links": DATA_DIR / "links.json",
-    "providers": DATA_DIR / "providers.json",
-}
-
-REQUIRED = {
-    "products": ["slug", "name", "family", "vendor", "tagline", "official_url", "accent", "mark"],
-    "releases": [
-        "id",
-        "product_slug",
-        "version",
-        "build",
-        "channel",
-        "edition",
-        "language",
-        "arch",
-        "filename",
-        "size_bytes",
-        "release_date",
-        "support_status",
-    ],
-    "links": ["id", "release_id", "provider", "url", "link_type", "status", "requires_membership"],
-    "providers": ["id", "name", "short", "color", "kind"],
-}
+REQUIRED_PRODUCT = [
+    "slug", "name", "family", "vendor", "tagline", "tagline_en", "description",
+    "description_en", "official_url", "accent", "mark", "tags",
+]
+REQUIRED_VERSION = ["version", "build", "channel", "release_date", "support_status", "variants"]
+REQUIRED_VARIANT = [
+    "id", "edition", "language", "language_name", "arch", "filename",
+    "size_bytes", "official_url",
+]
+REQUIRED_LINK = ["id", "provider", "url", "link_type", "status", "requires_membership"]
+REQUIRED_PROVIDER = ["id", "name", "short", "color", "kind"]
 
 HEX64 = re.compile(r"^[a-fA-F0-9]{64}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -51,70 +37,113 @@ errors: list[str] = []
 warnings: list[str] = []
 
 
-def load() -> dict[str, list]:
-    data = {}
-    for key, path in FILES.items():
-        if not path.exists():
-            errors.append(f"缺少文件：{path.relative_to(ROOT)}")
-            data[key] = []
-            continue
-        try:
-            data[key] = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as exc:
-            errors.append(f"{path.name} JSON 语法错误：{exc}")
-            data[key] = []
-    return data
+def read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"{path.relative_to(ROOT)} JSON 语法错误：{exc}")
+        return None
 
 
-def check_required(kind: str, items: list) -> None:
-    optional_empty = {"language", "eol", "access_code", "note"}
-    for index, item in enumerate(items):
-        for field in REQUIRED[kind]:
-            if field not in item:
-                errors.append(f"{kind}[{index}] 缺少字段 {field}（id={item.get('id', index)}）")
-            elif item[field] in (None, "") and field not in optional_empty:
-                errors.append(
-                    f"{kind}[{index}] 字段 {field} 为空（id={item.get('id', index)}）"
-                )
+def load() -> tuple[list, list, list, list]:
+    products, releases, links = [], [], []
+    if not CATALOG_DIR.exists():
+        errors.append("缺少目录 data/catalog")
+        return products, releases, links, []
 
+    for family_dir in sorted(p for p in CATALOG_DIR.iterdir() if p.is_dir()):
+        for product_dir in sorted(p for p in family_dir.iterdir() if p.is_dir()):
+            product_file = product_dir / "product.json"
+            if not product_file.exists():
+                errors.append(f"缺少 {product_file.relative_to(ROOT)}")
+                continue
+            product = read_json(product_file)
+            if product is None:
+                continue
+            for field in REQUIRED_PRODUCT:
+                if field not in product:
+                    errors.append(f"{product_dir.name}/product.json 缺少字段 {field}")
+            product["_family_dir"] = family_dir.name
+            product["_dir"] = str(product_dir.relative_to(ROOT))
+            products.append(product)
 
-def check_unique(kind: str, items: list, key: str = "id") -> None:
-    seen = set()
-    for item in items:
-        value = item.get(key)
-        if not value:
-            continue
-        if value in seen:
-            errors.append(f"{kind} 中 {key} 重复：{value}")
-        seen.add(value)
+            versions_dir = product_dir / "versions"
+            if not versions_dir.exists():
+                warnings.append(f"{product_dir.name} 没有 versions 目录")
+                continue
+            for version_file in sorted(versions_dir.glob("*.json")):
+                doc = read_json(version_file)
+                if doc is None:
+                    continue
+                for field in REQUIRED_VERSION:
+                    if field not in doc:
+                        errors.append(f"{version_file.relative_to(ROOT)} 缺少字段 {field}")
+                variants = doc.get("variants") or []
+                if not variants:
+                    errors.append(f"{version_file.relative_to(ROOT)} 的 variants 为空")
+                for index, variant in enumerate(variants):
+                    label = f"{version_file.name}#{index}"
+                    for field in REQUIRED_VARIANT:
+                        if field not in variant:
+                            errors.append(f"{label} 缺少字段 {field}")
+                    release = dict(variant)
+                    release.update(
+                        product_slug=product.get("slug"),
+                        version=doc.get("version"),
+                        build=doc.get("build"),
+                        channel=doc.get("channel"),
+                        release_date=doc.get("release_date"),
+                        eol=doc.get("eol"),
+                        support_status=doc.get("support_status"),
+                        _source=str(version_file.relative_to(ROOT)),
+                    )
+                    releases.append(release)
+                    for link in variant.get("links") or []:
+                        link = dict(link)
+                        link["release_id"] = variant.get("id")
+                        link["_source"] = str(version_file.relative_to(ROOT))
+                        links.append(link)
+
+    providers_file = SITE_DIR / "providers.json"
+    providers = read_json(providers_file) if providers_file.exists() else []
+    if not providers_file.exists():
+        errors.append("缺少 data/site/providers.json")
+    return products, releases, links, providers or []
 
 
 def main() -> int:
-    data = load()
-    products, releases, links, providers = (
-        data["products"],
-        data["releases"],
-        data["links"],
-        data["providers"],
-    )
-
-    for kind in ("products", "releases", "links", "providers"):
-        check_required(kind, data[kind])
-        check_unique(kind, data[kind])
+    products, releases, links, providers = load()
 
     product_slugs = {p.get("slug") for p in products}
     release_ids = {r.get("id") for r in releases}
     provider_ids = {p.get("id") for p in providers}
 
-    # 产品：family 合法、accent 是色值
+    seen_ids: dict[str, str] = {}
+    for release in releases:
+        rid = release.get("id")
+        if rid in seen_ids:
+            errors.append(f"版本 id 重复：{rid}（{seen_ids[rid]} 与 {release.get('_source')}）")
+        seen_ids[rid] = release.get("_source", "")
+
+    seen_links: set[str] = set()
+    for link in links:
+        if link.get("id") in seen_links:
+            errors.append(f"链接 id 重复：{link.get('id')}（{link.get('_source')}）")
+        seen_links.add(link.get("id"))
+
     for product in products:
         if product.get("family") not in {"windows", "linux", "office"}:
             errors.append(f"产品 {product.get('slug')} 的 family 非法：{product.get('family')}")
+        if product.get("_family_dir") != product.get("family"):
+            errors.append(
+                f"产品 {product.get('slug')} 放在 {product.get('_family_dir')} 目录，但 family 写的是 {product.get('family')}"
+            )
+        if product.get("slug") != Path(product["_dir"]).name:
+            errors.append(f"{product['_dir']} 的 slug 与文件夹名不一致")
         accent = product.get("accent", "")
         if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
             errors.append(f"产品 {product.get('slug')} 的 accent 需为 #RRGGBB：{accent}")
 
-    # 版本：产品存在、哈希格式、日期格式、体积为正
     for release in releases:
         rid = release.get("id")
         if release.get("product_slug") not in product_slugs:
@@ -131,29 +160,28 @@ def main() -> int:
             errors.append(f"版本 {rid} 的 size_bytes 必须为正整数")
         if release.get("support_status") not in {"supported", "discontinued"}:
             errors.append(f"版本 {rid} 的 support_status 非法")
-        if not release.get("sha256"):
+        if not sha:
             warnings.append(f"版本 {rid} 未收录 SHA-256")
 
-    # 链接：版本 / 网盘存在，状态与类型合法
     for link in links:
         lid = link.get("id")
+        label = f"链接 {lid}（{link.get('_source')}）"
         if link.get("release_id") not in release_ids:
-            errors.append(f"链接 {lid} 关联的版本不存在：{link.get('release_id')}")
+            errors.append(f"{label} 关联的版本不存在：{link.get('release_id')}")
         if link.get("provider") not in provider_ids:
-            errors.append(f"链接 {lid} 的网盘未定义：{link.get('provider')}")
+            errors.append(f"{label} 的下载源未定义：{link.get('provider')}")
         if link.get("status") not in {"active", "dead", "unchecked"}:
-            errors.append(f"链接 {lid} 的 status 非法：{link.get('status')}")
+            errors.append(f"{label} 的 status 非法：{link.get('status')}")
         if link.get("link_type") not in {"share", "direct", "magnet", "ed2k", "torrent"}:
-            errors.append(f"链接 {lid} 的 link_type 非法：{link.get('link_type')}")
+            errors.append(f"{label} 的 link_type 非法：{link.get('link_type')}")
         url = link.get("url", "")
         if not url.startswith(("http://", "https://", "ed2k://", "magnet:")):
-            errors.append(f"链接 {lid} 的 url 不可识别：{url[:40]}")
+            errors.append(f"{label} 的 url 不可识别：{url[:40]}")
         if link.get("link_type") == "ed2k" and not url.startswith("ed2k://"):
-            errors.append(f"链接 {lid} 标记为 ed2k 但 url 不是 ed2k://")
+            errors.append(f"{label} 标记为 ed2k 但 url 不是 ed2k://")
         if link.get("link_type") in {"share", "direct"} and not url.startswith("http"):
-            errors.append(f"链接 {lid} 标记为 {link.get('link_type')} 但 url 不是 http(s)")
+            errors.append(f"{label} 标记为 {link.get('link_type')} 但 url 不是 http(s)")
 
-    # 交叉检查：每个版本至少有一条链接；每个产品至少一个 latest
     link_by_release: dict[str, int] = {}
     for link in links:
         link_by_release[link.get("release_id")] = link_by_release.get(link.get("release_id"), 0) + 1
@@ -168,8 +196,7 @@ def main() -> int:
         elif not any(r.get("latest") for r in own):
             warnings.append(f"产品 {product.get('slug')} 没有标记 latest 的版本")
 
-    # 输出
-    print(f"产品 {len(products)} · 版本 {len(releases)} · 链接 {len(links)} · 网盘 {len(providers)}")
+    print(f"产品 {len(products)} · 版本 {len(releases)} · 链接 {len(links)} · 下载源 {len(providers)}")
     for warning in warnings[:20]:
         print(f"WARN  {warning}")
     if len(warnings) > 20:

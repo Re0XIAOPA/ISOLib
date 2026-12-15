@@ -1,52 +1,25 @@
 import Link from "next/link";
-import { ArrowRight, Mail, ShieldAlert, Activity, Download } from "lucide-react";
-import { getStats, products } from "@/lib/data";
+import { Mail, ShieldAlert, Activity, Download } from "lucide-react";
 import { localeHref, t, type Locale } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
-const picks = ["windows-11", "windows-10", "ubuntu", "debian", "office-2021"];
-
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = t(locale);
-  const stats = getStats();
 
   return (
     <footer className="footer-cta">
       <div className="container-page py-16">
-        <div className="flex justify-center text-white">
+        <div className="flex justify-center text-amethyst-500">
           <Download className="size-16" strokeWidth={1.5} />
         </div>
 
         <p className="mt-4 text-[2.5rem] font-extrabold leading-none tracking-tight">{SITE.name}</p>
-        <p className="mx-auto mt-5 max-w-[580px] text-[1.25rem] font-medium leading-8 sm:text-[1.5rem] sm:leading-9 text-white/90">
+        <p className="mx-auto mt-5 max-w-[620px] text-[1.125rem] font-medium leading-8 sm:text-[1.375rem] sm:leading-9 text-ink-600">
           {dict.footer.tagline1}
           <br />
           {dict.footer.tagline2}
         </p>
 
-        <div className="mt-8 flex justify-center">
-          <Link href={localeHref(locale)} className="btn-white">
-            {dict.footer.cta}
-            <ArrowRight className="size-5" strokeWidth={2.2} />
-          </Link>
-        </div>
-
-        <p className="hero-count mt-4">{dict.footer.count(stats.releases)}</p>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          {picks
-            .map((slug) => products.find((p) => p.slug === slug))
-            .filter((p): p is (typeof products)[number] => Boolean(p))
-            .map((product) => (
-              <Link
-                key={product.slug}
-                href={localeHref(locale, `product/${product.slug}/`)}
-                className="chip-dark"
-              >
-                {product.name}
-              </Link>
-            ))}
-        </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           <Link href={localeHref(locale, "about/")} className="footer-link">
@@ -70,7 +43,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           ) : null}
         </div>
 
-        <p className="mt-8 text-[0.8125rem] text-white/60">
+        <p className="mt-8 text-[0.875rem] text-ink-400">
           © {new Date().getFullYear()} {SITE.domain}
           {SITE.icp ? ` · ${SITE.icp}` : ""}
         </p>

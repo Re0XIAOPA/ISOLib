@@ -17,17 +17,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "faq", priority: 0.5, freq: "yearly" },
   ];
 
+  // 中文首页的规范地址是根路径 /，其余中文页仍在 /cn/ 下
   const languages = (path: string) => ({
     languages: {
-      "zh-CN": `${base}/cn/${path}${path ? "/" : ""}`,
-      en: `${base}/en/${path}${path ? "/" : ""}`,
+      "zh-CN": path ? `${base}/cn/${path}/` : `${base}/`,
+      en: path ? `${base}/en/${path}/` : `${base}/en/`,
     },
   });
 
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of LOCALES) {
-    const root = `${base}/${locale}/`;
+    const root = locale === "cn" ? `${base}/` : `${base}/en/`;
 
     entries.push({ url: root, lastModified: updated, changeFrequency: "daily", priority: 1, alternates: languages("") });
 

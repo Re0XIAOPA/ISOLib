@@ -1,7 +1,10 @@
 [
   {
     "id": "what",
-    "q": { "cn": "ISOLib 是什么？", "en": "What is ISOLib?" },
+    "q": {
+      "cn": "ISOLib 是什么？",
+      "en": "What is ISOLib?"
+    },
     "a": {
       "cn": "ISOLib 是一个系统镜像索引站。它不托管、不上传任何 ISO 文件，只整理「哪个版本能下、文件叫什么、SHA-256 是多少、有哪些来源」这些信息，并把官方页面与公开分享的网盘链接列在一起，让你少翻十几个官网。",
       "en": "ISOLib is an index for operating-system images. It hosts and uploads nothing; it only records which version exists, what the file is called, its SHA-256, and where it is shared — plus the vendor page and public cloud-drive links, so you skip a dozen official sites."
@@ -9,7 +12,10 @@
   },
   {
     "id": "systems",
-    "q": { "cn": "现在收录了哪些系统？", "en": "Which operating systems are available?" },
+    "q": {
+      "cn": "现在收录了哪些系统？",
+      "en": "Which operating systems are available?"
+    },
     "a": {
       "cn": "桌面与服务器：Windows 11（25H2 / 24H2）、Windows 10 22H2、Windows Server 2025。Linux：Ubuntu 24.04 LTS、Debian 13、Rocky Linux 9.9、Fedora Workstation 44、Arch Linux。办公套件：Office 2021 与 Office LTSC 2024 的 Volume 镜像。",
       "en": "Desktops and servers: Windows 11 (25H2 / 24H2), Windows 10 22H2 and Windows Server 2025. Linux: Ubuntu 24.04 LTS, Debian 13, Rocky Linux 9.9, Fedora Workstation 44 and Arch Linux. Suites: Volume images of Office 2021 and Office LTSC 2024."
@@ -17,7 +23,10 @@
   },
   {
     "id": "reliable",
-    "q": { "cn": "这些镜像可靠吗？", "en": "Are the ISO images reliable?" },
+    "q": {
+      "cn": "这些镜像可靠吗？",
+      "en": "Are the ISO images reliable?"
+    },
     "a": {
       "cn": "官方直链与 BT 种子直接来自厂商或发行版社区，可靠性最高，并附带官方公布的 SHA-256；网盘来源由巡检脚本定期探测分享页是否还能打开，但只能证明「页面没失效」，不能证明文件未被替换。所以下载后务必用页面上的 SHA-256 校验一次。",
       "en": "Official mirrors and torrents come straight from vendors or distribution communities, which is the most reliable option and ships with the official SHA-256. Cloud-drive links are probed on a schedule, but that only proves the share page still opens — not that the file is untouched. Always verify with the SHA-256 on the page."
@@ -25,7 +34,10 @@
   },
   {
     "id": "iso",
-    "q": { "cn": "ISO 文件是什么？", "en": "What is an ISO file?" },
+    "q": {
+      "cn": "ISO 文件是什么？",
+      "en": "What is an ISO file?"
+    },
     "a": {
       "cn": "ISO 是整张光盘的镜像文件：把系统安装盘的全部内容打包成一个 .iso 文件。它本身不能直接双击运行，需要写到 U 盘（做成启动盘）或挂载后使用，也可以直接在虚拟机里作为光驱加载。",
       "en": "An ISO is a full disc image: the entire installation disc packed into a single .iso file. You cannot run it by double-clicking. Write it to a USB stick, mount it, or attach it as a virtual optical drive in a VM."
@@ -33,7 +45,10 @@
   },
   {
     "id": "install",
-    "q": { "cn": "怎么用下载的 ISO 装系统？", "en": "How do I install a system from the ISO?" },
+    "q": {
+      "cn": "怎么用下载的 ISO 装系统？",
+      "en": "How do I install a system from the ISO?"
+    },
     "a": {
       "cn": "三步：① 用 Rufus、balenaEtcher 或 Ventoy 把 ISO 写入 8 GB 以上的 U 盘；② 重启并在开机时按键选择 U 盘启动（Windows 常见 F12 / F2 / Del）；③ 按安装向导操作，装 Windows 前记得备份数据并确认主板满足 TPM 2.0 与 Secure Boot 要求。",
       "en": "Three steps: write the ISO to an 8 GB+ USB stick with Rufus, balenaEtcher or Ventoy; reboot and pick the stick in the boot menu (often F12, F2 or Del); then follow the installer. Back up your data first, and check TPM 2.0 / Secure Boot for Windows 11."
@@ -41,7 +56,10 @@
   },
   {
     "id": "membership",
-    "q": { "cn": "为什么有的链接标注「需会员」？", "en": "Why do some links need a membership?" },
+    "q": {
+      "cn": "为什么有的链接标注「需会员」？",
+      "en": "Why do some links need a membership?"
+    },
     "a": {
       "cn": "国内网盘普遍对非会员限速。本站不指定「主盘」，而是把官方直链、BT、eD2k、123 网盘、光鸭、夸克、百度、迅雷全部列出来，你可以直接用自己已经开通的那一家。官方直链与 P2P 来源始终免费。",
       "en": "Chinese cloud drives throttle free accounts. Instead of naming one \"main\" provider, every source is listed — official mirror, torrent, eD2k, 123Pan, Guangya, Quark, Baidu and Xunlei — so you can use whichever you already pay for. Official mirrors and P2P sources are always free."
@@ -49,7 +67,10 @@
   },
   {
     "id": "verify",
-    "q": { "cn": "下载完怎么校验文件？", "en": "How do I verify the download?" },
+    "q": {
+      "cn": "下载完怎么校验文件？",
+      "en": "How do I verify the download?"
+    },
     "a": {
       "cn": "Windows 打开命令提示符执行 certutil -hashfile 文件名 SHA256；macOS 执行 shasum -a 256 文件名；Linux 执行 sha256sum 文件名。把输出与详情页的 SHA-256 逐位比对，完全一致才说明文件完整、未被篡改。",
       "en": "On Windows run certutil -hashfile <file> SHA256; on macOS shasum -a 256 <file>; on Linux sha256sum <file>. Compare the output character by character with the SHA-256 on the release page — only an exact match proves the file is intact."

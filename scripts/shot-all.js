@@ -37,6 +37,12 @@ const OUT = "D:\\TXX\\Desktop\\ISOLib\\docs\\preview";
   await page.waitForTimeout(600);
   await page.locator(".option-pill").filter({ hasText: "25H2" }).first().click();
   await page.waitForTimeout(600);
+  // 同一版本有多个语言/架构时，先选镜像再截图，覆盖完整五步
+  const variant = page.locator(".option-pill").filter({ hasText: "简体中文" }).first();
+  if (await variant.count()) {
+    await variant.click();
+    await page.waitForTimeout(600);
+  }
   await page.screenshot({ path: `${OUT}/flow-4.png`, fullPage: true });
 
   console.log("errors:", errors.length ? errors : "none");

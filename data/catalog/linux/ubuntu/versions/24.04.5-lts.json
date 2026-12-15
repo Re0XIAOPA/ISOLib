@@ -1,0 +1,74 @@
+{
+  "version": "24.04.5 LTS",
+  "build": "24.04.5.1",
+  "channel": "LTS",
+  "support_status": "supported",
+  "release_date": "2025-09-18",
+  "eol": "2029-04-25",
+  "variants": [
+    {
+      "id": "ubuntu-2404-desktop-amd64",
+      "edition": "Desktop",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "amd64",
+      "filename": "ubuntu-24.04.5.1-desktop-amd64.iso",
+      "size_bytes": 5900000000,
+      "sha256": "4da4a0c9035da8e68a59a838674f403f0a54472c78a83b4fb7f78d03588f85a7",
+      "sha1": null,
+      "latest": true,
+      "official_url": "https://releases.ubuntu.com/24.04/",
+      "notes": "桌面版内置 GNOME 与中文输入法候选，安装时可选择最小化安装。",
+      "links": [
+        {
+          "id": "ubuntu-2404-desktop-official",
+          "provider": "official",
+          "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "Ubuntu 官方 releases 服务器直链，国内访问速度不稳定。",
+          "last_checked_at": "2026-12-08T06:16:00Z"
+        },
+        {
+          "id": "ubuntu-2404-desktop-torrent",
+          "provider": "torrent",
+          "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso.torrent",
+          "access_code": null,
+          "link_type": "torrent",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "官方种子，长期有源，下载后可用 SHA-256 校验。",
+          "last_checked_at": "2026-12-08T06:16:00Z"
+        },
+        {
+          "id": "ubuntu-2404-desktop-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/9RbD-ISOLibUb",
+          "access_code": "ub24",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "国内直连速度较好，免登录。",
+          "last_checked_at": "2026-12-08T06:16:00Z"
+        },
+        {
+          "id": "ubuntu-2404-desktop-quark",
+          "provider": "quark",
+          "url": "https://pan.quark.cn/s/2c8f5a9d1e77",
+          "access_code": null,
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": true,
+          "note": "会员下载较快。",
+          "last_checked_at": "2026-12-08T06:16:00Z"
+        }
+      ]
+    }
+  ]
+}

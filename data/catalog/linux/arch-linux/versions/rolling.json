@@ -1,0 +1,62 @@
+{
+  "version": "滚动版",
+  "build": "2026.12.01",
+  "channel": "Rolling",
+  "support_status": "supported",
+  "release_date": "2026-12-01",
+  "eol": null,
+  "variants": [
+    {
+      "id": "arch-2026-12-01-x86_64",
+      "edition": "Base",
+      "language": "en-US",
+      "language_name": "多语言（含中文）",
+      "arch": "x86_64",
+      "filename": "archlinux-2026.12.01-x86_64.iso",
+      "size_bytes": 1250000000,
+      "sha256": null,
+      "sha1": null,
+      "latest": true,
+      "official_url": "https://archlinux.org/download/",
+      "notes": "滚动更新没有固定版本号，镜像每月重建；安装需按官方 Wiki 手动分区配置。",
+      "links": [
+        {
+          "id": "arch-2026-12-official",
+          "provider": "official",
+          "url": "https://archlinux.org/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "slow",
+          "requires_membership": false,
+          "note": "Arch 官方 iso 目录。",
+          "last_checked_at": "2026-12-08T06:22:00Z"
+        },
+        {
+          "id": "arch-2026-12-torrent",
+          "provider": "torrent",
+          "url": "https://archlinux.org/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso.torrent",
+          "access_code": null,
+          "link_type": "torrent",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "官方种子。",
+          "last_checked_at": "2026-12-08T06:22:00Z"
+        },
+        {
+          "id": "arch-2026-12-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/7AhH-ISOLibArch",
+          "access_code": "arch",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "国内加速。",
+          "last_checked_at": "2026-12-08T06:22:00Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "office-ltsc-2024",
+  "family": "office",
+  "name": "Office LTSC 2024",
+  "short_name": "LTSC 2024",
+  "vendor": "Microsoft",
+  "official_url": "https://learn.microsoft.com/zh-cn/office/ltsc/2024/overview",
+  "accent": "#eb3c00",
+  "mark": "O24",
+  "featured": false,
+  "tags": [
+    "企业部署",
+    "离线",
+    "Volume"
+  ],
+  "tags_en": [],
+  "tagline": "面向企业与离线环境的长期服务版",
+  "tagline_en": "A long-term servicing release for enterprises and offline environments",
+  "description": "Office LTSC 2024 面向无法使用 Microsoft 365 云服务的受控环境，提供 5 年支持，不含 Copilot 等云端功能。仅提供 Volume 授权镜像，适合医疗、工业、政府等需要长期稳定与离线部署的场景。",
+  "description_en": "Office LTSC 2024 targets controlled environments that cannot use Microsoft 365 cloud services. It gets five years of support and omits cloud features such as Copilot. Only Volume-licensed images exist, which suits healthcare, industrial and government deployments that need long-term stability offline.",
+  "cadence": "长期服务，5 年支持",
+  "cadence_en": "Long-term servicing, 5-year support",
+  "order": 10
+}

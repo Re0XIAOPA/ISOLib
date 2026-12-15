@@ -19,7 +19,7 @@
 | 镜像详情 | `/cn/release/[id]/` | 完整文件信息、SHA-256 一键复制、下载方式按「免会员 / 需会员」分组、校验命令、其他版本 |
 | 巡检状态 | `/cn/status/` | 链接健康度看板：按下载源统计、失效清单、巡检机制说明 |
 | 更新日志 | `/cn/changelog/` | 收录、补链接、站改的时间轴，`added` / `updated` 标签 |
-| 常见问题 | `/cn/faq/` | 折叠问答列表（数据在 `data/faq.json`） |
+| 常见问题 | `/cn/faq/` | 折叠问答列表（数据在 `data/site/faq.json`） |
 | 关于 | `/cn/about/` | 站点定位、数据来源、版权与免责声明 |
 
 设计上整体照搬 <https://os.click/en> 的布局与交互：整条蓝色顶栏（首页 / 更新日志 / 常见问题 / 语言切换）、880 内容容器、胶囊选项列、圆形数字步骤徽章、选中态与悬停态、白色 CTA 按钮、蓝色 CTA 页脚；配色改用 <https://toolstd.cn/> 的主题色 `#0071E3`（浅底 `#EAF4FE`、正文 `#0F172A`）。
@@ -32,7 +32,7 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 
 - 默认中文：根路径 `/` 用 `<meta http-equiv="refresh">` + `public/_redirects`（`/ /cn/ 302`）跳到 `/cn/`。
 - 英文与中文路径一一对应：`/cn/product/ubuntu/` ↔ `/en/product/ubuntu/`，顶栏语言胶囊按当前页面路径切换。
-- 文案集中在 `lib/i18n.ts` 的 `dict`（cn / en 同 key）；产品英文简介在 `data/products.en.json`；问答与更新日志在 `data/faq.json`、`data/changelog.json`（每条 `q`/`a` 或 `title` 各有 cn / en）。
+- 文案集中在 `lib/i18n.ts` 的 `dict`（cn / en 同 key）；产品英文简介写在各自 `product.json` 的 `tagline_en` / `description_en`；问答与更新日志在 `data/site/faq.json`、`data/site/changelog.json`（每条 `q`/`a` 或 `title` 各有 cn / en）。
 - 页面在 `app/[locale]/`，每个路由 `generateStaticParams` 生成 cn / en 两份静态页。
 
 ---
@@ -51,20 +51,27 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 │   │   ├── changelog/           # 更新日志
 │   │   ├── faq/                 # 常见问题
 │   │   └── about/               # 关于与免责
-│   ├── page.tsx                 # 根路径 → /cn/ 跳转
+│   ├── page.tsx                 # 根路径 = 中文首页（不再跳转 /cn）
 │   ├── not-found.tsx            # 404（双语入口）
 │   ├── sitemap.ts / robots.ts   # 构建时生成 sitemap.xml / robots.txt
 │   ├── layout.tsx               # 全局布局与 SEO
 │   └── globals.css              # Tailwind v4 令牌与 os.click 风格样式类
 ├── components/                  # 顶栏 / Hero / 步骤向导 / 内容页 / 页脚 / FAQ / 时间轴
 ├── data/
-│   ├── products.json            # 产品定义
-│   ├── products.en.json         # 产品英文简介覆盖层
-│   ├── releases.json            # 版本元数据 + 官方校验码
-│   ├── links.json               # 每个版本对应的多网盘链接 + 状态
-│   ├── providers.json           # 网盘 / P2P / 官方源定义
-│   ├── faq.json                # 常见问题（cn / en）
-│   └── changelog.json          # 更新日志（cn / en）
+│   ├── README.md                # 数据目录规范（字段、命名、维护流程）
+│   ├── catalog/                 # 系统镜像目录，按系统分文件夹
+│   │   ├── windows/windows-11/
+│   │   │   ├── product.json     # 系统元信息（中英文名、简介、厂商）
+│   │   │   ├── README.md        # 该系统如何加版本 / 语言 / 下载源
+│   │   │   └── versions/        # 一个版本一个文件
+│   │   │       ├── 25h2.json    # 内含 zh-CN / en-US 等 variants
+│   │   │       └── 24h2.json
+│   │   ├── linux/…              # ubuntu / debian / rocky / fedora / arch
+│   │   └── office/…             # office-2021 / office-ltsc-2024
+│   └── site/                    # 站点级数据（与具体系统无关）
+│       ├── providers.json       # 网盘 / P2P / 官方源定义
+│       ├── faq.json             # 常见问题（cn / en）
+│       └── changelog.json       # 更新日志（cn / en）
 ├── lib/
 │   ├── types.ts                 # 数据模型
 │   ├── data.ts                  # 查询函数、统计与本地化
@@ -86,64 +93,64 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 
 ## 数据结构
 
-### `data/products.json`
+完整字段表、命名规则与逐步示例在 [`data/README.md`](data/README.md)，每个系统目录下还有各自的 README。要点：
 
-| 字段 | 含义 |
-| --- | --- |
-| `slug` | URL 标识，如 `windows-11` |
-| `name` / `short_name` | 展示名 / 短名 |
-| `family` | `windows` \| `linux` \| `office` |
-| `vendor` | 厂商，如 `Microsoft` |
-| `tagline` | 一句话简介（卡片副标题） |
-| `description` | 详情页长描述 |
-| `official_url` | 官方下载页 |
-| `accent` | 卡片主色 `#RRGGBB` |
-| `cadence` | 版本策略，如“每年一次功能更新” |
-| `tags` | 标签数组 |
-| `featured` | 是否进入首页快捷入口 |
-| `mark` | 卡片角标文字（如 `11`、`U`） |
+### `data/catalog/<family>/<product>/product.json`
 
-### `data/releases.json`
+系统级元信息：`slug`、`family`、`name` / `short_name`、`vendor`、`tagline` / `tagline_en`、`description` / `description_en`、`cadence` / `cadence_en`、`official_url`、`accent`、`mark`、`featured`、`tags`。
 
-| 字段 | 含义 |
-| --- | --- |
-| `id` | 唯一标识，如 `win11-25h2-zh-cn-x64`，同时是详情页 URL |
-| `product_slug` | 关联产品 |
-| `version` / `build` | 版本号 / 构建号 |
-| `channel` | `GAC` \| `LTSC` \| `LTS` \| `Stable` \| `Rolling` |
-| `edition` / `language` / `language_name` / `arch` | 版本类型 / 语言代码 / 语言名 / 架构 |
-| `filename` | 官方原始文件名 |
-| `size_bytes` | 参考体积（页面以 ≈ 展示） |
-| `sha256` / `sha1` | 官方校验码，未收录填 `null`（页面显示“待补充”） |
-| `release_date` / `eol` | 发布 / 支持终止日期 |
-| `support_status` | `supported` \| `discontinued` |
-| `latest` | 是否该产品最新版本 |
-| `official_url` | 官方页面（与产品页可不同） |
-| `notes` | 详情页提示语 |
+### `data/catalog/<family>/<product>/versions/<version>.json`
 
-### `data/links.json`
+一个版本一个文件，语言、架构、版本类型放在 `variants` 数组里：
 
-| 字段 | 含义 |
-| --- | --- |
-| `id` | 唯一标识，建议 `{release_id}-{provider}` |
-| `release_id` | 关联版本 |
-| `provider` | `providers.json` 中的 id |
-| `url` | 分享页 / 直链 / `ed2k://` / magnet |
-| `access_code` | 网盘提取码，可为 `null` |
-| `link_type` | `share` \| `direct` \| `magnet` \| `ed2k` \| `torrent` |
-| `status` | `active` \| `dead` \| `unchecked`（脚本维护） |
-| `last_checked_at` | 最近探测时间，UTC ISO |
-| `requires_membership` | 是否建议用会员下载（决定前端分组） |
-| `speed` | `fast` \| `medium` \| `slow`，仅供参考 |
-| `note` | 该链接的补充说明 |
+```json
+{
+  "version": "25H2",
+  "build": "26200",
+  "channel": "GAC",
+  "support_status": "supported",
+  "release_date": "2025-09-30",
+  "eol": "2027-10-12",
+  "variants": [
+    {
+      "id": "win11-25h2-zh-cn-x64",
+      "edition": "Multi-Edition",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "x64",
+      "filename": "Win11_25H2_Chinese_Simplified_x64.iso",
+      "size_bytes": 5900000000,
+      "sha256": null,
+      "latest": true,
+      "official_url": "https://www.microsoft.com/zh-cn/software-download/windows11",
+      "notes": "安装需满足 TPM 2.0 / Secure Boot。",
+      "links": [
+        {
+          "id": "win11-25h2-zh-cn-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/…",
+          "access_code": "isol",
+          "link_type": "share",
+          "status": "active",
+          "requires_membership": false,
+          "note": "免登录下载。",
+          "last_checked_at": "2026-12-08T06:10:00Z"
+        }
+      ]
+    }
+  ]
+}
+```
+
+`build` 为版本级字段；同一版本号存在多个构建时（如 Ubuntu `24.04.5` 与 `24.04.5.1`），拆成两个版本文件，目录名追加版本类型避免覆盖。
+
+### `data/site/providers.json`
+
+`id`、`name`、`short`（角标文字）、`color`、`kind`（`pansite` / `p2p` / `official`）、`requires_membership`（默认值）、`homepage`、`note`。`links[].provider` 必须在这里存在。
 
 > **重要**：仓库里的网盘链接是**示例占位**（`123pan.com/s/...` 等），只用于演示分组与状态展示。上线前请逐条替换成你自己的真实分享链接，否则用户点开会是 404。
 >
 > 官方直链（Ubuntu / Debian / Rocky / Fedora / Arch）与官方 BT 种子是真实地址，可以直接使用。
-
-### `data/providers.json`
-
-`id`、`name`、`short`（角标文字）、`color`、`kind`（`pansite` / `p2p` / `official`）、`requires_membership`（默认值）、`homepage`、`note`。
 
 ---
 
@@ -175,10 +182,14 @@ Python 依赖：`pip install requests`。
 
 ### 加一个版本
 
-1. 在 `data/releases.json` 追加对象（字段照上面表格），`id` 不要和已有重复；
-2. 在 `data/links.json` 为新版本补至少一条链接（否则 `validate_data.py` 会报错）；
-3. 若它是该产品最新版，把旧版本的 `latest` 改为 `false`；
+1. 复制同系统最近的版本文件，例如 `data/catalog/windows/windows-11/versions/25h2.json` → `26h1.json`；
+2. 改 `version` / `build` / `release_date` / `eol`，把旧版的 `latest` 改为 `false`，给新版标 `true`；
+3. 在同文件的 `variants` 里补齐语言、架构、文件名、体积（`links` 至少一条，否则 `validate_data.py` 会报错）；
 4. `python scripts/validate_data.py` 通过后提交。
+
+### 加一个语言或架构
+
+只改对应版本文件的 `variants`，追加一个对象，不要新建目录。Windows 11 的简体中文与英文 25H2 就在同一个 `25h2.json` 里。
 
 ### 补一个失效链接
 
@@ -252,10 +263,10 @@ Python 依赖：`pip install requests`。
 
 | 位置 | 内容 |
 | --- | --- |
-| `data/links.json` | 全部网盘分享链接与提取码（当前为示例占位） |
-| `data/releases.json` | 各版本的 `sha256`（当前 4 条真实，其余待补） |
+| `data/catalog/**/versions/*.json` 的 `links` | 全部网盘分享链接与提取码（当前为示例占位） |
+| `data/catalog/**/versions/*.json` 的 `sha256` | 各版本校验码（当前 4 条真实，其余待补） |
 | `lib/site.ts` | `github` 仓库地址、`icp` 备案号（如有） |
-| `data/providers.json` | 只用其中几家网盘时，删掉不需要的即可（前端会自动少显示） |
+| `data/site/providers.json` | 只用其中几家网盘时，删掉不需要的即可（前端会自动少显示） |
 
 ---
 

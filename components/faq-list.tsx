@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 
 export function FaqList({ items, locale }: { items: FaqItem[]; locale: Locale }) {
   return (
-    <div className="mx-auto max-w-[880px] overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6] bg-white">
+    <div className="mx-auto max-w-[920px] overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6] bg-white">
       {items.map((item, index) => (
         <details key={item.id} className="faq-item" open={index === 0}>
           <summary className="faq-summary">

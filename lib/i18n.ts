@@ -11,7 +11,9 @@ export function isLocale(value: string | undefined): value is Locale {
 /** `localeHref("en", "product/ubuntu/")` → `/en/product/ubuntu/` */
 export function localeHref(locale: Locale, path = ""): string {
   const clean = path.replace(/^\/+|\/+$/g, "");
-  return clean ? `/${locale}/${clean}/` : `/${locale}/`;
+  // 中文首页直接落在根路径 /，不再经过 /cn/
+  if (!clean) return locale === "cn" ? "/" : "/en/";
+  return `/${locale}/${clean}/`;
 }
 
 export function otherLocale(locale: Locale): Locale {
@@ -27,19 +29,19 @@ const cn = {
   langButton: "切换语言",
   hero: {
     docLabel: "ISO 文档",
-    lines: ["下载你要的系统镜像", "不必翻遍十几家官网", "选几步", "下载链接就到手"],
-    sub1: "要重装系统？",
-    sub2: "还是想换 Linux 发行版？",
-    cta: "帮我选 ISO",
+    lines: ["下载系统镜像", "不必逐家翻找官网", "按系统与版本筛选", "直接获取下载链接"],
+    sub1: "需要重装系统，",
+    sub2: "或更换 Linux 发行版？",
+    cta: "开始筛选",
     count: (n: number) => `已收录 ${n} 个镜像版本`,
     chips: "热门直达",
   },
   flow: {
-    step1: "系统大类",
+    step1: "系统类别",
     step2: "操作系统",
     step3: "版本",
     step4: "下载",
-    hint1: "Windows、Linux、Office 三类",
+    hint1: "Windows、Linux、Office 三个类别",
     hint2: (n: number) => `${n} 个系统`,
     hint3: (n: number) => `${n} 个版本`,
     hint4: "先核对校验码，再选择来源",
@@ -48,6 +50,10 @@ const cn = {
     discontinued: "已停止支持",
     latest: "最新",
     emptyGroup: "这一组暂无版本，切换到另一边查看。",
+    variantCount: (n: number) => `${n} 个镜像`,
+    stepVariant: "语言与版本类型",
+    hintVariant: (n: number) => `同一版本有 ${n} 个镜像，按语言、版本类型与架构选择`,
+    changeVersion: "换一个版本",
     restart: "重新开始",
     downloadLink: "下载链接",
     open: "打开",
@@ -107,7 +113,7 @@ const cn = {
     steps: [
       "GitHub Actions 按周定时运行 scripts/check_links.py。",
       "脚本并发请求每个分享页，按关键字与状态码判断是否仍可访问。",
-      "结果写回 data/links.json 的 status 与 last_checked_at。",
+      "结果写回对应版本 JSON 里 links 的 status 与 last_checked_at。",
       "提交触发 Cloudflare Pages 重新构建，页面上的状态即时更新。",
     ],
     note: "巡检只确认分享页能否打开，不代表文件内容未被替换；下载后请用 SHA-256 自行校验。",
@@ -172,9 +178,9 @@ const cn = {
     lead: "关于 ISOLib、ISO 文件与安装的几个高频问题。",
   },
   footer: {
-    tagline1: "Windows、Linux 与 Office 的镜像都在这里",
-    tagline2: "选好系统，几步就能拿到链接",
-    cta: "帮我选 ISO",
+    tagline1: "Windows、Linux 与 Office 镜像集中收录",
+    tagline2: "按系统与版本筛选，即可获取下载地址",
+    cta: "开始筛选",
     count: (n: number) => `可用镜像版本：${n}`,
     license: "关于与免责",
     bugs: "巡检状态",
@@ -198,10 +204,10 @@ const en: Dict = {
   langButton: "Switch language",
   hero: {
     docLabel: "ISO document",
-    lines: ["Download the ISO", "for the system you want", "pick a few options", "and grab the link"],
-    sub1: "Reinstalling your PC?",
-    sub2: "Or switching to Linux?",
-    cta: "Pick an ISO",
+    lines: ["Download system images", "without hunting vendor sites", "filter by system and version", "get the download link"],
+    sub1: "Reinstalling an operating system,",
+    sub2: "or switching to a Linux distribution?",
+    cta: "Start filtering",
     count: (n: number) => `${n} ISO versions available`,
     chips: "Popular",
   },
@@ -219,6 +225,10 @@ const en: Dict = {
     discontinued: "Discontinued",
     latest: "Latest",
     emptyGroup: "No versions in this group. Switch to the other tab.",
+    variantCount: (n: number) => `${n} images`,
+    stepVariant: "Language and edition",
+    hintVariant: (n: number) => `${n} images for this version; pick by language, edition and architecture`,
+    changeVersion: "Change version",
     restart: "Restart",
     downloadLink: "Download",
     open: "Open",
@@ -278,7 +288,7 @@ const en: Dict = {
     steps: [
       "GitHub Actions runs scripts/check_links.py on a weekly schedule.",
       "The script requests every share page and decides by status code and keywords.",
-      "Results are written back to status and last_checked_at in data/links.json.",
+      "Results are written back to each link's status and last_checked_at in the version JSON.",
       "The commit triggers a Cloudflare Pages rebuild, so the page reflects the new state.",
     ],
     note: "A check only proves the share page still opens, not that the file is unchanged. Always verify with SHA-256.",
@@ -343,8 +353,8 @@ const en: Dict = {
     lead: "Common questions about ISOLib, ISO files and installing a system.",
   },
   footer: {
-    tagline1: "Windows, Linux and Office images —",
-    tagline2: "pick a few options, get your link",
+    tagline1: "Windows, Linux and Office images in one index —",
+    tagline2: "filter by system and version, then download",
     cta: "Pick an ISO",
     count: (n: number) => `ISO versions available: ${n}`,
     license: "About & disclaimer",

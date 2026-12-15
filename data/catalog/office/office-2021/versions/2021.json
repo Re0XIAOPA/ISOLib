@@ -1,0 +1,114 @@
+{
+  "version": "2021",
+  "build": "16.0",
+  "channel": "LTSC",
+  "support_status": "discontinued",
+  "release_date": "2021-10-05",
+  "eol": "2026-10-13",
+  "variants": [
+    {
+      "id": "office2021-proplus-en-us-x64",
+      "edition": "ProPlus (Volume)",
+      "language": "en-US",
+      "language_name": "English (US)",
+      "arch": "x64",
+      "filename": "ProPlus2021VL_Offline_x64_en-us.iso",
+      "size_bytes": 4600000000,
+      "sha256": null,
+      "sha1": null,
+      "latest": false,
+      "official_url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
+      "notes": "Volume 批量授权版本，安装后需 KMS 或 MAK 激活；消费版支持已于 2026 年 10 月结束。",
+      "links": [
+        {
+          "id": "office2021-en-official",
+          "provider": "official",
+          "url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "slow",
+          "requires_membership": false,
+          "note": "批量授权版本需从 VLSC 或部署工具下载，官方页面仅提供部署说明。",
+          "last_checked_at": "2026-12-08T06:23:00Z"
+        },
+        {
+          "id": "office2021-en-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/3BiJ-ISOLibO21",
+          "access_code": "o21e",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "英文批量版镜像，免登录。",
+          "last_checked_at": "2026-12-08T06:23:00Z"
+        },
+        {
+          "id": "office2021-en-quark",
+          "provider": "quark",
+          "url": "https://pan.quark.cn/s/1a5c8e2b7d90",
+          "access_code": null,
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": true,
+          "note": "会员加速。",
+          "last_checked_at": "2026-12-08T06:23:00Z"
+        }
+      ]
+    },
+    {
+      "id": "office2021-proplus-zh-cn-x64",
+      "edition": "ProPlus (Volume)",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "x64",
+      "filename": "ProPlus2021VL_Offline_x64_zh-cn.iso",
+      "size_bytes": 4500000000,
+      "sha256": null,
+      "sha1": null,
+      "latest": true,
+      "official_url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
+      "notes": "简体中文批量版，适合企业离线部署与内网终端。",
+      "links": [
+        {
+          "id": "office2021-zh-official",
+          "provider": "official",
+          "url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "slow",
+          "requires_membership": false,
+          "note": "官方部署文档入口。",
+          "last_checked_at": "2026-12-08T06:24:00Z"
+        },
+        {
+          "id": "office2021-zh-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/0CkJ-ISOLibO21zh",
+          "access_code": "o21z",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "简体中文批量版。",
+          "last_checked_at": "2026-12-08T06:24:00Z"
+        },
+        {
+          "id": "office2021-zh-baidu",
+          "provider": "baidu",
+          "url": "https://pan.baidu.com/s/1IsOlIbO2021zh",
+          "access_code": "o21b",
+          "link_type": "share",
+          "status": "active",
+          "speed": "slow",
+          "requires_membership": true,
+          "note": "百度网盘归档，适合长期保存。",
+          "last_checked_at": "2026-12-08T06:24:00Z"
+        }
+      ]
+    }
+  ]
+}

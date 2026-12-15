@@ -1,0 +1,24 @@
+{
+  "slug": "office-2021",
+  "family": "office",
+  "name": "Office 2021",
+  "short_name": "Office 2021",
+  "vendor": "Microsoft",
+  "official_url": "https://support.microsoft.com/zh-cn/office",
+  "accent": "#d83b01",
+  "mark": "O21",
+  "featured": true,
+  "tags": [
+    "办公套件",
+    "买断制",
+    "Volume"
+  ],
+  "tags_en": [],
+  "tagline": "买断制办公套件，支持至 2026 年 10 月",
+  "tagline_en": "A perpetual-licence office suite supported until October 2026",
+  "description": "Office 2021 是最后一个面向普通消费者的买断制 Office 版本，包含 Word、Excel、PowerPoint 与 Outlook，提供 Windows / macOS 版本。Volume 版镜像适合企业批量部署，安装后需要 KMS 或 MAK 激活。",
+  "description_en": "Office 2021 is the last perpetual Office release for consumers, bundling Word, Excel, PowerPoint and Outlook for Windows and macOS. The Volume image fits bulk enterprise deployment and needs KMS or MAK activation after installation.",
+  "cadence": "买断制，无功能更新",
+  "cadence_en": "Perpetual licence, no feature updates",
+  "order": 9
+}

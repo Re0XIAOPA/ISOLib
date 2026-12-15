@@ -1,0 +1,24 @@
+{
+  "slug": "rocky-linux",
+  "family": "linux",
+  "name": "Rocky Linux",
+  "short_name": "Rocky",
+  "vendor": "RESF",
+  "official_url": "https://rockylinux.org/download",
+  "accent": "#10b981",
+  "mark": "R",
+  "featured": false,
+  "tags": [
+    "企业级",
+    "RHEL 兼容",
+    "服务器"
+  ],
+  "tags_en": [],
+  "tagline": "RHEL 的下游兼容重建版本，免费替代方案",
+  "tagline_en": "A downstream, binary-compatible rebuild of RHEL, free of charge",
+  "description": "Rocky Linux 由 Rocky Enterprise Software Foundation 维护，与 RHEL 二进制兼容，提供 10 年生命周期支持。适合需要企业级稳定性但不想承担订阅费用的生产环境，DVD 镜像内置完整软件仓库，离线部署更方便。",
+  "description_en": "Maintained by the Rocky Enterprise Software Foundation, Rocky Linux is binary-compatible with RHEL and supported for ten years. It fits production environments that need enterprise stability without a subscription. The DVD image bundles the full repository for easier offline deployment.",
+  "cadence": "跟随 RHEL 大版本，10 年支持",
+  "cadence_en": "Follows RHEL majors, 10-year support",
+  "order": 6
+}

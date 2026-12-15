@@ -1,0 +1,62 @@
+{
+  "version": "LTSC 2024",
+  "build": "16.0",
+  "channel": "LTSC",
+  "support_status": "supported",
+  "release_date": "2024-10-01",
+  "eol": "2029-10-14",
+  "variants": [
+    {
+      "id": "office2024-proplus-en-us-x64",
+      "edition": "ProPlus (Volume)",
+      "language": "en-US",
+      "language_name": "English (US)",
+      "arch": "x64",
+      "filename": "ProPlus2024VL_Offline_x64_en-us.iso",
+      "size_bytes": 4700000000,
+      "sha256": null,
+      "sha1": null,
+      "latest": true,
+      "official_url": "https://learn.microsoft.com/zh-cn/office/ltsc/2024/overview",
+      "notes": "不含 Copilot 与云端功能，仅提供 Volume 授权镜像，需通过 VLSC 获取正式密钥。",
+      "links": [
+        {
+          "id": "office2024-en-official",
+          "provider": "official",
+          "url": "https://learn.microsoft.com/zh-cn/office/ltsc/2024/overview",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "slow",
+          "requires_membership": false,
+          "note": "LTSC 2024 官方说明与 VLSC 下载入口。",
+          "last_checked_at": "2026-12-08T06:25:00Z"
+        },
+        {
+          "id": "office2024-en-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/2DkL-ISOLibO24",
+          "access_code": "o24e",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "LTSC 2024 英文批量版，免登录。",
+          "last_checked_at": "2026-12-08T06:25:00Z"
+        },
+        {
+          "id": "office2024-en-quark",
+          "provider": "quark",
+          "url": "https://pan.quark.cn/s/5f7b1c3e9a44",
+          "access_code": null,
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": true,
+          "note": "会员加速。",
+          "last_checked_at": "2026-12-08T06:25:00Z"
+        }
+      ]
+    }
+  ]
+}

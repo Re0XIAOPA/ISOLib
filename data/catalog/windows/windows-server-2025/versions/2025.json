@@ -1,0 +1,62 @@
+{
+  "version": "2025",
+  "build": "26100",
+  "channel": "LTSC",
+  "support_status": "supported",
+  "release_date": "2024-11-01",
+  "eol": "2029-10-09",
+  "variants": [
+    {
+      "id": "winserver-2025-en-us-x64",
+      "edition": "Datacenter (Eval)",
+      "language": "en-US",
+      "language_name": "English (US)",
+      "arch": "x64",
+      "filename": "Windows_Server_2025_Datacenter_Eval_en-us.iso",
+      "size_bytes": 6200000000,
+      "sha256": null,
+      "sha1": null,
+      "latest": true,
+      "official_url": "https://www.microsoft.com/zh-cn/evalcenter/download-windows-server-2025",
+      "notes": "评估版可免费使用 180 天，正式授权需通过 VLSC / 合作伙伴渠道获取。",
+      "links": [
+        {
+          "id": "winserver-2025-official",
+          "provider": "official",
+          "url": "https://www.microsoft.com/zh-cn/evalcenter/download-windows-server-2025",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "medium",
+          "requires_membership": false,
+          "note": "评估中心官方下载，180 天试用。",
+          "last_checked_at": "2026-12-08T06:15:00Z"
+        },
+        {
+          "id": "winserver-2025-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/6TpC-ISOLibSrv",
+          "access_code": "srv25",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "Datacenter 评估版，含桌面体验。",
+          "last_checked_at": "2026-12-08T06:15:00Z"
+        },
+        {
+          "id": "winserver-2025-xunlei",
+          "provider": "xunlei",
+          "url": "https://pan.xunlei.com/s/VNisolib_srv25",
+          "access_code": "s25x",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": true,
+          "note": "大文件稳定，支持断点续传。",
+          "last_checked_at": "2026-12-08T06:15:00Z"
+        }
+      ]
+    }
+  ]
+}

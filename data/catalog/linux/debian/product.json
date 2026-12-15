@@ -1,0 +1,24 @@
+{
+  "slug": "debian",
+  "family": "linux",
+  "name": "Debian",
+  "short_name": "Debian",
+  "vendor": "Debian Project",
+  "official_url": "https://www.debian.org/distrib/",
+  "accent": "#d70a53",
+  "mark": "D",
+  "featured": false,
+  "tags": [
+    "稳定",
+    "服务器",
+    "社区维护"
+  ],
+  "tags_en": [],
+  "tagline": "稳定优先的社区发行版，Ubuntu 的上游",
+  "tagline_en": "A stability-first community distribution and the upstream of Ubuntu",
+  "description": "Debian 以稳定与自由软件著称，是 Ubuntu、Proxmox、树莓派系统等众多发行版的上游。Stable 分支软件版本保守但可靠，适合长期运行的生产服务器与家用 NAS，netinst 镜像可按需在线拉取软件包。",
+  "description_en": "Debian is known for stability and free software, and sits upstream of Ubuntu, Proxmox and Raspberry Pi OS. The Stable branch keeps conservative but reliable package versions, which suits long-running servers and home NAS boxes. The netinst image pulls packages online as needed.",
+  "cadence": "约两年一个大版本",
+  "cadence_en": "A major release about every two years",
+  "order": 5
+}

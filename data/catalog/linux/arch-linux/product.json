@@ -1,0 +1,24 @@
+{
+  "slug": "arch-linux",
+  "family": "linux",
+  "name": "Arch Linux",
+  "short_name": "Arch",
+  "vendor": "Arch Linux",
+  "official_url": "https://archlinux.org/download/",
+  "accent": "#1793d1",
+  "mark": "A",
+  "featured": false,
+  "tags": [
+    "滚动更新",
+    "极简",
+    "AUR"
+  ],
+  "tags_en": [],
+  "tagline": "滚动更新，极简可控，适合折腾",
+  "tagline_en": "Rolling release, minimal and fully under your control",
+  "description": "Arch Linux 采用滚动更新模型，不提供固定版本号，软件包始终保持上游最新状态。安装镜像每月刷新，系统需要用户自行搭建，AUR 生态丰富。适合愿意阅读文档、追求完全掌控的高级用户。",
+  "description_en": "Arch Linux rolls continuously and has no fixed version number; packages always track upstream. Install images are rebuilt monthly, the system is assembled by the user, and the AUR ecosystem is huge. It suits experienced users who read documentation and want full control.",
+  "cadence": "滚动更新，镜像每月重建",
+  "cadence_en": "Rolling release, images rebuilt monthly",
+  "order": 8
+}

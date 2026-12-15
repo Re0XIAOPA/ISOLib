@@ -1,0 +1,25 @@
+{
+  "slug": "windows-11",
+  "family": "windows",
+  "name": "Windows 11",
+  "short_name": "Win 11",
+  "vendor": "Microsoft",
+  "official_url": "https://www.microsoft.com/zh-cn/software-download/windows11",
+  "accent": "#4f7cff",
+  "mark": "11",
+  "featured": true,
+  "tags": [
+    "桌面系统",
+    "x64",
+    "ARM64",
+    "TPM 2.0"
+  ],
+  "tags_en": [],
+  "tagline": "当前主力桌面系统，半年频道 + LTSC 并行",
+  "tagline_en": "The mainstream desktop today, with a half-yearly channel and LTSC in parallel",
+  "description": "Windows 11 是目前微软面向消费与商用市场的主力桌面操作系统，采用半年频道（GAC）滚动更新，同时为企业提供 LTSC 长期服务版本。镜像包含多版本合一的 Multi-Edition 与单独的 Enterprise / LTSC 版本，装机前请确认主板是否满足 TPM 2.0 与 Secure Boot 要求。",
+  "description_en": "Windows 11 is Microsoft's current mainstream desktop system, rolling on the General Availability Channel while offering LTSC long-term builds to enterprises. Images come as a multi-edition ISO as well as separate Enterprise / LTSC builds. Check TPM 2.0 and Secure Boot requirements before installing.",
+  "cadence": "每年一次功能更新，每月补丁",
+  "cadence_en": "One feature update per year, monthly patches",
+  "order": 1
+}

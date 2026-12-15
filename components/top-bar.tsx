@@ -14,7 +14,7 @@ export function TopBar({ locale }: { locale: Locale }) {
   // /en/product/ubuntu/ → /cn/product/ubuntu/
   const segments = pathname.split("/").filter(Boolean);
   const tail = segments.length > 1 ? segments.slice(1).join("/") : "";
-  const switchHref = `/${other}/${tail ? `${tail}/` : ""}`;
+  const switchHref = !tail && other === "cn" ? "/" : `/${other}/${tail ? `${tail}/` : ""}`;
 
   const nav = [
     { href: localeHref(locale), label: dict.nav.home },
@@ -34,8 +34,8 @@ export function TopBar({ locale }: { locale: Locale }) {
             className="flex items-center gap-2.5"
             aria-label={`${dict.nav.home} · ${htmlLang[locale]}`}
           >
-            <Download className="size-5 text-white" strokeWidth={2} />
-            <Wordmark tone="light" />
+            <Download className="size-5 text-amethyst-500" strokeWidth={2} />
+            <Wordmark />
           </Link>
 
           <nav className="topbar-nav" aria-label="Main">

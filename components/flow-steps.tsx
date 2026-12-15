@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Briefcase, ExternalLink, RotateCcw, Terminal } from "lucide-react";
+import { Archive, ArrowUpRight, ExternalLink, Languages, RotateCcw, Shuffle } from "lucide-react";
 import { CopyButton } from "./copy-button";
-import { WindowsMark } from "./logo";
+import { FamilyIcon } from "./family-icon";
 import { ProviderBadge } from "./provider-icon";
 import { cn } from "@/lib/utils";
 import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
@@ -56,10 +56,39 @@ const statusTone: Record<FlowLink["status"], string> = {
   unchecked: "text-amber-600",
 };
 
-function FamilyIcon({ id, className }: { id: string; className?: string }) {
-  if (id === "windows") return <WindowsMark className={className} />;
-  if (id === "linux") return <Terminal className={className} strokeWidth={1.9} />;
-  return <Briefcase className={className} strokeWidth={1.9} />;
+
+/** 同一版本、同一构建号的多语言 / 多架构镜像归为一组，版本列表里只出现一次 */
+type VersionGroup = {
+  key: string;
+  version: string;
+  build: string;
+  supportStatus: FlowRelease["supportStatus"];
+  eol: string | null;
+  latest: boolean;
+  releases: FlowRelease[];
+};
+
+function groupVersions(list: FlowRelease[]): VersionGroup[] {
+  const map = new Map<string, VersionGroup>();
+  for (const release of list) {
+    const key = `${release.version}::${release.build}`;
+    const group = map.get(key);
+    if (group) {
+      group.releases.push(release);
+      group.latest = group.latest || release.latest;
+      continue;
+    }
+    map.set(key, {
+      key,
+      version: release.version,
+      build: release.build,
+      supportStatus: release.supportStatus,
+      eol: release.eol,
+      latest: release.latest,
+      releases: [release],
+    });
+  }
+  return Array.from(map.values());
 }
 
 function StepBlock({
@@ -82,7 +111,7 @@ function StepBlock({
       </div>
       <h2 className="step-title">{title}</h2>
       {hint ? <p className="step-hint">{hint}</p> : null}
-      <div className="mx-auto mt-8 w-full max-w-[880px] space-y-2.5">{children}</div>
+      <div className="mx-auto mt-8 w-full max-w-[920px] space-y-2.5">{children}</div>
     </section>
   );
 }
@@ -99,43 +128,58 @@ export function FlowSteps({
   const dict = t(locale);
   const [family, setFamily] = useState<string | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
+  const [vkey, setVkey] = useState<string | null>(null);
   const [rid, setRid] = useState<string | null>(null);
   const [tab, setTab] = useState<"supported" | "discontinued">("supported");
 
   const step2Ref = useRef<HTMLDivElement | null>(null);
   const step3Ref = useRef<HTMLDivElement | null>(null);
   const step4Ref = useRef<HTMLDivElement | null>(null);
+  const step5Ref = useRef<HTMLDivElement | null>(null);
 
   const familyProducts = family ? products.filter((p) => p.family === family) : [];
   const product = slug ? products.find((p) => p.slug === slug) : undefined;
   const release = product && rid ? product.releases.find((r) => r.id === rid) : undefined;
+  const allGroups = product ? groupVersions(product.releases) : [];
+  const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
+  const needsVariantStep = Boolean(selectedGroup && selectedGroup.releases.length > 1);
+  const downloadStep = needsVariantStep ? 5 : 4;
 
   useEffect(() => {
-    if (family && !slug) step2Ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (family && !slug) step2Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
   }, [family, slug]);
 
   useEffect(() => {
-    if (slug) step3Ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (slug) step3Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
   }, [slug]);
 
   useEffect(() => {
-    if (rid) step4Ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (vkey && needsVariantStep) step4Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
+  }, [vkey, needsVariantStep]);
+
+  useEffect(() => {
+    if (rid) step5Ref.current?.scrollIntoView({ behavior: "auto", block: "start" });
   }, [rid]);
 
-  const grouped = product
-    ? {
-        supported: product.releases.filter((r) => r.supportStatus === "supported"),
-        discontinued: product.releases.filter((r) => r.supportStatus === "discontinued"),
-      }
-    : { supported: [], discontinued: [] };
-  const activeList = product ? grouped[tab] : [];
+  const grouped = {
+    supported: allGroups.filter((g) => g.supportStatus === "supported"),
+    discontinued: allGroups.filter((g) => g.supportStatus === "discontinued"),
+  };
+  const activeGroups = product ? grouped[tab] : [];
 
   function restart() {
     setFamily(null);
     setSlug(null);
+    setVkey(null);
     setRid(null);
     setTab("supported");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function chooseVersion(group: VersionGroup) {
+    setVkey(group.key);
+    setTab(group.supportStatus);
+    setRid(group.releases.length === 1 ? group.releases[0].id : null);
   }
 
   return (
@@ -150,25 +194,22 @@ export function FlowSteps({
             onClick={() => {
               setFamily(item.id);
               setSlug(null);
+              setVkey(null);
               setRid(null);
             }}
             className="option-pill"
           >
             <span className="option-radio" />
-            <FamilyIcon id={item.id} className="size-5 text-amethyst-500" />
-            <span className="flex-1 font-semibold">{item.name}</span>
+            <FamilyIcon family={item.id} className="size-5 text-amethyst-500" />
+            <span className="flex-1 font-bold">{item.name}</span>
           </button>
         ))}
       </StepBlock>
 
-      {/* 2 · 操作系统：选完大类才出现 */}
+      {/* 2 · 操作系统 */}
       {family ? (
         <div ref={step2Ref} className="mt-28">
-          <StepBlock
-            index={2}
-            title={dict.flow.step2}
-            hint={dict.flow.hint2(familyProducts.length)}
-          >
+          <StepBlock index={2} title={dict.flow.step2} hint={dict.flow.hint2(familyProducts.length)}>
             {familyProducts.map((item) => (
               <button
                 key={item.slug}
@@ -176,28 +217,25 @@ export function FlowSteps({
                 data-selected={slug === item.slug}
                 onClick={() => {
                   setSlug(item.slug);
+                  setVkey(null);
                   setRid(null);
                   setTab("supported");
                 }}
                 className="option-pill"
               >
                 <span className="option-radio" />
-                <FamilyIcon id={item.family} className="size-5 text-amethyst-500" />
-                <span className="flex-1 font-semibold">{item.name}</span>
+                <FamilyIcon family={item.family} className="size-5 text-amethyst-500" />
+                <span className="flex-1 font-bold">{item.name}</span>
               </button>
             ))}
           </StepBlock>
         </div>
       ) : null}
 
-      {/* 3 · 版本：选完系统才出现 */}
+      {/* 3 · 版本：同一版本只出现一次 */}
       {product ? (
         <div ref={step3Ref} className="mt-28">
-          <StepBlock
-            index={3}
-            title={dict.flow.step3}
-            hint={dict.flow.hint3(product.releases.length)}
-          >
+          <StepBlock index={3} title={dict.flow.step3} hint={dict.flow.hint3(allGroups.length)}>
             <div className="flex justify-center pb-2">
               <div className="segment" role="tablist" aria-label={dict.flow.step3}>
                 {(
@@ -222,46 +260,85 @@ export function FlowSteps({
               </div>
             </div>
 
-            {activeList.length ? (
-              activeList.map((item) => (
+            {activeGroups.length ? (
+              activeGroups.map((group) => (
                 <button
-                  key={item.id}
+                  key={group.key}
                   type="button"
-                  data-selected={rid === item.id}
-                  onClick={() => setRid(item.id)}
+                  data-selected={vkey === group.key}
+                  onClick={() => chooseVersion(group)}
                   className="option-pill items-start"
                 >
                   <span className="option-radio mt-1.5" />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{versionLabel(locale, item.version)}</span>
-                      {item.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                      <Archive className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
+                      <span className="font-bold">{versionLabel(locale, group.version)}</span>
+                      {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                     </span>
-                    <span className="mt-1.5 block text-[0.9375rem] leading-6 text-[#94a3b8]">
-                      {[item.build, item.languageName, item.eol ? `${dict.release.eol} ${item.eol}` : null].filter(Boolean).join(" · ")}
+                    <span className="mt-1.5 block text-[1rem] leading-6 text-ink-600">
+                      {[group.build, dict.flow.variantCount(group.releases.length), group.eol ? `${dict.release.eol} ${group.eol}` : null]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </span>
                 </button>
               ))
             ) : (
-              <p className="option-pill cursor-default justify-center text-ink-400">
-                {dict.flow.emptyGroup}
-              </p>
+              <p className="option-pill cursor-default justify-center text-ink-400">{dict.flow.emptyGroup}</p>
             )}
           </StepBlock>
         </div>
       ) : null}
 
-      {/* 4 · 下载：选完版本才出现 */}
-      {release ? (
+      {/* 4 · 语言与版本类型：同一版本存在多个镜像时才出现 */}
+      {selectedGroup && needsVariantStep ? (
         <div ref={step4Ref} className="mt-28">
-          <StepBlock index={4} title={dict.flow.step4} hint={dict.flow.hint4}>
+          <StepBlock
+            index={4}
+            title={dict.flow.stepVariant}
+            hint={dict.flow.hintVariant(selectedGroup.releases.length)}
+          >
+            {selectedGroup.releases.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-selected={rid === item.id}
+                onClick={() => setRid(item.id)}
+                className="option-pill items-start"
+              >
+                <span className="option-radio mt-1.5" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Languages className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
+                    <span className="font-bold">{item.languageName}</span>
+                    <span className="rounded-md bg-amethyst-50 px-2 py-0.5 text-[0.875rem] font-semibold text-amethyst-600">
+                      {item.edition}
+                    </span>
+                    <span className="rounded-md bg-amethyst-50 px-2 py-0.5 text-[0.875rem] font-semibold text-amethyst-600">
+                      {item.arch}
+                    </span>
+                  </span>
+                  <span className="mt-1.5 block break-all font-mono text-[0.9375rem] leading-6 text-ink-600">
+                    {item.filename}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </StepBlock>
+        </div>
+      ) : null}
+
+      {/* 4/5 · 下载 */}
+      {release ? (
+        <div ref={step5Ref} className="mt-28">
+          <StepBlock index={downloadStep} title={dict.flow.step4} hint={dict.flow.hint4}>
             <div className="download-card">
               <div className="px-5 pb-4 pt-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
-                    <p className="mt-1.5 break-all font-mono text-[1rem] leading-6 text-ink-900">
+                    <p className="text-[1rem] font-medium text-ink-400">{dict.release.filename}</p>
+                    <p className="mt-1.5 break-all font-mono text-[1.0625rem] leading-6 text-ink-900">
                       {release.filename}
                     </p>
                   </div>
@@ -274,7 +351,7 @@ export function FlowSteps({
                   <dt>{dict.release.sha}</dt>
                   <dd>
                     {release.sha256 ? (
-                      <span className="font-mono text-[0.875rem]">{release.sha256}</span>
+                      <span className="font-mono text-[0.9375rem]">{release.sha256}</span>
                     ) : (
                       <span className="text-amber-600">{dict.release.shaMissing}</span>
                     )}
@@ -299,7 +376,7 @@ export function FlowSteps({
               </dl>
 
               <div className="border-t border-[#eff5fb] px-5 py-4">
-                <p className="text-[1rem] font-bold text-amethyst-600">
+                <p className="text-[1.0625rem] font-bold text-amethyst-600">
                   {dict.flow.downloadLink} · {release.links.length}
                 </p>
                 <div className="mt-3 space-y-2">
@@ -314,28 +391,24 @@ export function FlowSteps({
                       <ProviderBadge provider={link.provider} />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-[1rem] font-semibold text-ink-900">
-                            {link.providerName}
-                          </span>
+                          <span className="text-[1.0625rem] font-semibold text-ink-900">{link.providerName}</span>
                           {link.requiresMembership ? (
-                            <span className="rounded bg-amber-50 px-2 py-px text-[12px] font-semibold text-amber-700">
+                            <span className="rounded bg-amber-50 px-2 py-px text-[0.8125rem] font-semibold text-amber-700">
                               {dict.flow.membership}
                             </span>
                           ) : null}
-                          <span className={cn("text-[11.5px]", statusTone[link.status])}>
+                          <span className={cn("text-[0.8125rem]", statusTone[link.status])}>
                             {statusNames[locale][link.status]}
                           </span>
                         </span>
                         {link.accessCode ? (
-                          <span className="mt-0.5 block text-[12.5px] text-ink-400">
+                          <span className="mt-0.5 block text-[0.875rem] text-ink-400">
                             {dict.flow.accessCode(link.accessCode)}
                           </span>
                         ) : null}
                       </span>
                       {link.status === "dead" ? (
-                        <span className="shrink-0 text-[12px] font-medium text-ink-400">
-                          {dict.flow.dead}
-                        </span>
+                        <span className="shrink-0 text-[0.875rem] font-medium text-ink-400">{dict.flow.dead}</span>
                       ) : (
                         <a
                           href={link.url}
@@ -356,14 +429,14 @@ export function FlowSteps({
                     href={release.official}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-amethyst-600 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-amethyst-600 hover:underline"
                   >
                     {dict.release.officialPage}
                     <ExternalLink className="size-4" />
                   </a>
                   <Link
                     href={release.href}
-                    className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-amethyst-600 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-amethyst-600 hover:underline"
                   >
                     {dict.release.breadcrumb}
                     <ArrowUpRight className="size-4" />
@@ -376,7 +449,21 @@ export function FlowSteps({
       ) : null}
 
       {family ? (
-        <div className="mt-14 flex justify-center">
+        <div className="mt-14 flex flex-wrap justify-center gap-3">
+          {vkey ? (
+            <button
+              type="button"
+              onClick={() => {
+                setRid(null);
+                setVkey(null);
+                step3Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
+              }}
+              className="btn-outline"
+            >
+              <Shuffle className="size-4" />
+              {dict.flow.changeVersion}
+            </button>
+          ) : null}
           <button type="button" onClick={restart} className="btn-outline">
             <RotateCcw className="size-4" />
             {dict.flow.restart}

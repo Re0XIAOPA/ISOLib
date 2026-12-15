@@ -1,0 +1,24 @@
+{
+  "slug": "windows-10",
+  "family": "windows",
+  "name": "Windows 10",
+  "short_name": "Win 10",
+  "vendor": "Microsoft",
+  "official_url": "https://www.microsoft.com/zh-cn/software-download/windows10",
+  "accent": "#0ea5e9",
+  "mark": "10",
+  "featured": false,
+  "tags": [
+    "桌面系统",
+    "老设备友好",
+    "已停止支持"
+  ],
+  "tags_en": [],
+  "tagline": "22H2 为最终版本，已于 2025 年 10 月结束支持",
+  "tagline_en": "22H2 was the final version; consumer support ended in October 2025",
+  "description": "Windows 10 的最后一个功能版本是 22H2，消费版支持已于 2025 年 10 月 14 日终止，ESU 扩展支持需单独申请。仍有大量老旧设备与工业环境在使用，镜像主要用于重装、离线部署与兼容性测试。",
+  "description_en": "Windows 10 finished with version 22H2. Consumer support ended on 14 October 2025 and ESU requires a separate subscription. Lots of older machines and industrial environments still run it, so images remain useful for reinstalls, offline deployment and compatibility testing.",
+  "cadence": "已停止功能更新",
+  "cadence_en": "No more feature updates",
+  "order": 2
+}

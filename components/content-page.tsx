@@ -17,7 +17,7 @@ export function ContentPage({
         <div className="mt-4 max-w-[720px] text-[1.0625rem] leading-8 text-ink-600">{lead}</div>
       ) : null}
       <div className="page-rule" />
-      <div className="mx-auto mt-10 w-full max-w-[880px]">{children}</div>
+      <div className="mx-auto mt-10 w-full max-w-[920px]">{children}</div>
     </div>
   );
 }

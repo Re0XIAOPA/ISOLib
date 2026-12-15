@@ -1,0 +1,24 @@
+{
+  "slug": "fedora-workstation",
+  "family": "linux",
+  "name": "Fedora Workstation",
+  "short_name": "Fedora",
+  "vendor": "Fedora Project",
+  "official_url": "https://fedoraproject.org/workstation/download",
+  "accent": "#3c6eb4",
+  "mark": "F",
+  "featured": false,
+  "tags": [
+    "桌面",
+    "GNOME",
+    "新技术"
+  ],
+  "tags_en": [],
+  "tagline": "上游创新试验田，RHEL 的源头",
+  "tagline_en": "An upstream playground for new technology and the source of RHEL",
+  "description": "Fedora 由 Red Hat 赞助，默认搭载最新 GNOME 桌面与 Wayland 会话，是新技术最先落地的发行版之一。适合开发者、喜欢新软件版本的桌面用户，每 6 个月发布一版，单版本支持约 13 个月。",
+  "description_en": "Sponsored by Red Hat, Fedora ships the newest GNOME desktop and Wayland session by default and is often the first place new technology lands. It suits developers and desktop users who want current software. A new release arrives every six months with roughly 13 months of support.",
+  "cadence": "每 6 个月一版",
+  "cadence_en": "New release every 6 months",
+  "order": 7
+}

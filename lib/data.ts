@@ -1,12 +1,8 @@
-import productsJson from "@/data/products.json";
-import productsEnJson from "@/data/products.en.json";
-import releasesJson from "@/data/releases.json";
-import linksJson from "@/data/links.json";
-import providersJson from "@/data/providers.json";
-import faqJson from "@/data/faq.json";
-import changelogJson from "@/data/changelog.json";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
 import type {
   ChangelogEntry,
+  Channel,
   FaqItem,
   Family,
   FamilyMeta,
@@ -17,8 +13,24 @@ import type {
   Provider,
   Release,
   SearchEntry,
+  SupportStatus,
 } from "./types";
 import { familyText, localeHref, providerNames, type Locale } from "./i18n";
+
+const DATA_ROOT = path.join(process.cwd(), "data");
+const CATALOG_ROOT = path.join(DATA_ROOT, "catalog");
+const SITE_ROOT = path.join(DATA_ROOT, "site");
+
+function readJson<T>(file: string): T {
+  return JSON.parse(readFileSync(file, "utf8")) as T;
+}
+
+function listDirs(dir: string): string[] {
+  if (!statSync(dir, { throwIfNoEntry: false })) return [];
+  return readdirSync(dir)
+    .filter((name) => statSync(path.join(dir, name)).isDirectory())
+    .sort();
+}
 
 export const families: FamilyMeta[] = [
   {
@@ -44,8 +56,113 @@ export const families: FamilyMeta[] = [
   },
 ];
 
-export const products = (productsJson as Product[]).slice();
-export const releases = (releasesJson as Release[]).slice().sort((a, b) => {
+type ProductDoc = Product & {
+  tagline_en?: string;
+  description_en?: string;
+  cadence_en?: string;
+  tags_en?: string[];
+  order?: number;
+};
+
+type VariantDoc = {
+  id: string;
+  edition: string;
+  language: string;
+  language_name: string;
+  arch: string;
+  filename: string;
+  size_bytes: number;
+  sha256: string | null;
+  sha1: string | null;
+  latest?: boolean;
+  official_url: string;
+  notes?: string;
+  links?: Omit<Link, "release_id">[];
+};
+
+type VersionDoc = {
+  version: string;
+  build: string;
+  channel: string;
+  support_status: string;
+  release_date: string;
+  eol: string | null;
+  variants: VariantDoc[];
+};
+
+const productList: Product[] = [];
+const productsEn: Record<string, ProductEn> = {};
+const releaseList: Release[] = [];
+const linkList: Link[] = [];
+
+for (const family of listDirs(CATALOG_ROOT)) {
+  for (const slug of listDirs(path.join(CATALOG_ROOT, family))) {
+    const productDir = path.join(CATALOG_ROOT, family, slug);
+    const meta = readJson<ProductDoc>(path.join(productDir, "product.json"));
+    const product: Product = {
+      slug: meta.slug,
+      name: meta.name,
+      short_name: meta.short_name,
+      family: meta.family,
+      vendor: meta.vendor,
+      tagline: meta.tagline,
+      description: meta.description,
+      official_url: meta.official_url,
+      accent: meta.accent,
+      cadence: meta.cadence,
+      tags: meta.tags,
+      featured: Boolean(meta.featured),
+      mark: meta.mark,
+	};
+    productList.push(product);
+    productsEn[product.slug] = {
+      tagline: meta.tagline_en ?? meta.tagline,
+      description: meta.description_en ?? meta.description,
+      cadence: meta.cadence_en ?? meta.cadence,
+    };
+
+    const versionsDir = path.join(productDir, "versions");
+    if (!statSync(versionsDir, { throwIfNoEntry: false })) continue;
+    for (const file of readdirSync(versionsDir).filter((f) => f.endsWith(".json")).sort()) {
+      const doc = readJson<VersionDoc>(path.join(versionsDir, file));
+      for (const variant of doc.variants) {
+        releaseList.push({
+          id: variant.id,
+          product_slug: product.slug,
+          version: doc.version,
+          build: doc.build,
+          channel: doc.channel as Channel,
+          edition: variant.edition,
+          language: variant.language,
+          language_name: variant.language_name,
+          arch: variant.arch,
+          filename: variant.filename,
+          size_bytes: variant.size_bytes,
+          sha256: variant.sha256,
+          sha1: variant.sha1,
+          release_date: doc.release_date,
+          eol: doc.eol,
+          support_status: doc.support_status as SupportStatus,
+          latest: Boolean(variant.latest),
+          official_url: variant.official_url,
+          notes: variant.notes,
+        });
+        for (const link of variant.links ?? []) {
+          linkList.push({ ...link, release_id: variant.id });
+        }
+      }
+    }
+  }
+}
+
+productList.sort((a, b) => {
+  const orderA = readJson<ProductDoc>(path.join(CATALOG_ROOT, a.family, a.slug, "product.json")).order ?? 0;
+  const orderB = readJson<ProductDoc>(path.join(CATALOG_ROOT, b.family, b.slug, "product.json")).order ?? 0;
+  return orderA - orderB;
+});
+
+export const products = productList;
+export const releases = releaseList.slice().sort((a, b) => {
   // 最新版本优先，其次中文版本优先（面向国内用户），再按发布日期倒序
   if (Boolean(a.latest) !== Boolean(b.latest)) return a.latest ? -1 : 1;
   if (a.release_date === b.release_date) {
@@ -55,8 +172,8 @@ export const releases = (releasesJson as Release[]).slice().sort((a, b) => {
   }
   return a.release_date < b.release_date ? 1 : -1;
 });
-export const links = linksJson as Link[];
-export const providers = providersJson as Provider[];
+export const links = linkList;
+export const providers = readJson<Provider[]>(path.join(SITE_ROOT, "providers.json"));
 
 const productMap = new Map(products.map((p) => [p.slug, p]));
 const providerMap = new Map(providers.map((p) => [p.id, p]));
@@ -261,8 +378,6 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
   return entries;
 }
 
-const productsEn = productsEnJson as Record<string, ProductEn>;
-
 /** 带英文覆盖层 / 本地化家族描述的产品 */
 export function localizedProduct(product: Product, locale: Locale) {
   if (locale === "cn") {
@@ -290,7 +405,7 @@ export function providerLabel(id: string, locale: Locale): string {
   return providerNames[locale][id] ?? id;
 }
 
-export const faqItems = faqJson as FaqItem[];
-export const changelogEntries = (changelogJson as ChangelogEntry[]).slice().sort((a, b) =>
-  a.date < b.date ? 1 : -1,
-);
+export const faqItems = readJson<FaqItem[]>(path.join(SITE_ROOT, "faq.json"));
+export const changelogEntries = readJson<ChangelogEntry[]>(path.join(SITE_ROOT, "changelog.json"))
+  .slice()
+  .sort((a, b) => (a.date < b.date ? 1 : -1));

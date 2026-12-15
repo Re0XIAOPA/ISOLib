@@ -1,0 +1,25 @@
+{
+  "slug": "ubuntu",
+  "family": "linux",
+  "name": "Ubuntu",
+  "short_name": "Ubuntu",
+  "vendor": "Canonical",
+  "official_url": "https://releases.ubuntu.com/",
+  "accent": "#e95420",
+  "mark": "U",
+  "featured": true,
+  "tags": [
+    "桌面",
+    "服务器",
+    "云原生",
+    "amd64"
+  ],
+  "tags_en": [],
+  "tagline": "最普及的 Linux 发行版，LTS 版本五年支持",
+  "tagline_en": "The most widely used Linux distribution, with five-year LTS support",
+  "description": "Ubuntu 由 Canonical 维护，桌面版与服务器版共用同一套软件源。LTS 版本提供 5 年标准支持（可扩展至 10 年），是云主机、容器与开发环境最常用的基础系统，安装镜像同时提供 Desktop、Live Server 与 WSL 变体。",
+  "description_en": "Ubuntu is maintained by Canonical, and its desktop and server editions share the same repositories. LTS releases get five years of standard support (extendable to ten), which makes it the default base for cloud hosts, containers and dev environments. Images ship as Desktop, Live Server and WSL variants.",
+  "cadence": "每 6 个月一个版本，每 2 年一个 LTS",
+  "cadence_en": "Every 6 months, LTS every 2 years",
+  "order": 4
+}

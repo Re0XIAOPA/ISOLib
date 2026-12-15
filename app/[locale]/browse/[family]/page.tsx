@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, FileText, Terminal } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   families,
   formatBytes,
@@ -10,15 +10,10 @@ import {
 } from "@/lib/data";
 import { familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
-import { WindowsMark } from "@/components/logo";
+import { FamilyIcon } from "@/components/family-icon";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
 
-function FamilyIcon({ id, className }: { id: string; className?: string }) {
-  if (id === "windows") return <WindowsMark className={className} />;
-  if (id === "linux") return <Terminal className={className} strokeWidth={1.8} />;
-  return <FileText className={className} strokeWidth={1.8} />;
-}
 
 export function generateStaticParams() {
   return ["cn", "en"].flatMap((locale) => families.map((f) => ({ locale, family: f.id })));
@@ -63,6 +58,7 @@ export default async function BrowsePage({
   return (
     <>
       <PageHero
+        icon={<FamilyIcon family={familyId} className="size-14" />}
         lines={[{ text: meta.label }]}
         subtitle={
           <>
@@ -85,7 +81,7 @@ export default async function BrowsePage({
           <span className="text-ink-600">{meta.label}</span>
         </nav>
 
-        <div className="mx-auto w-full max-w-[880px] space-y-2.5">
+        <div className="mx-auto w-full max-w-[920px] space-y-2.5">
           {list.map((product) => {
             const local = localizedProduct(product, locale);
             const latest = getLatestRelease(product.slug);
@@ -96,7 +92,7 @@ export default async function BrowsePage({
                 className="option-pill"
               >
                 <span className="option-radio" />
-                <FamilyIcon id={product.family} className="size-5 text-amethyst-500" />
+                <FamilyIcon family={product.family} className="size-5 text-amethyst-500" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{local.name}</span>
                   <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">

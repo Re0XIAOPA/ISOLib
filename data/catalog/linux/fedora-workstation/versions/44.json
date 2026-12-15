@@ -1,0 +1,62 @@
+{
+  "version": "44",
+  "build": "44",
+  "channel": "Stable",
+  "support_status": "supported",
+  "release_date": "2026-04-21",
+  "eol": "2027-05-21",
+  "variants": [
+    {
+      "id": "fedora-44-workstation-x86_64",
+      "edition": "Workstation (Live)",
+      "language": "zh-CN",
+      "language_name": "多语言（含中文）",
+      "arch": "x86_64",
+      "filename": "Fedora-Workstation-Live-x86_64-44.iso",
+      "size_bytes": 2600000000,
+      "sha256": null,
+      "sha1": null,
+      "latest": true,
+      "official_url": "https://fedoraproject.org/workstation/download",
+      "notes": "默认 GNOME + Wayland，开箱可用 Flatpak；具体小版本号与文件名请以官方页面为准。",
+      "links": [
+        {
+          "id": "fedora-44-official",
+          "provider": "official",
+          "url": "https://download.fedoraproject.org/pub/fedora/linux/releases/44/Workstation/x86_64/iso/Fedora-Workstation-Live-x86_64-44.iso",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "slow",
+          "requires_membership": false,
+          "note": "Fedora 官方下载站，海外源。",
+          "last_checked_at": "2026-12-08T06:21:00Z"
+        },
+        {
+          "id": "fedora-44-torrent",
+          "provider": "torrent",
+          "url": "https://torrent.fedoraproject.org/torrents/Fedora-Workstation-Live-x86_64-44.torrent",
+          "access_code": null,
+          "link_type": "torrent",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "官方种子站。",
+          "last_checked_at": "2026-12-08T06:21:00Z"
+        },
+        {
+          "id": "fedora-44-123",
+          "provider": "123",
+          "url": "https://www.123pan.com/s/4ZeG-ISOLibFed",
+          "access_code": "fed44",
+          "link_type": "share",
+          "status": "active",
+          "speed": "fast",
+          "requires_membership": false,
+          "note": "国内镜像，免登录。",
+          "last_checked_at": "2026-12-08T06:21:00Z"
+        }
+      ]
+    }
+  ]
+}
