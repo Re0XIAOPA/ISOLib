@@ -943,30 +943,53 @@ body {
   animation: fade-in 0.45s ease both;
 }
 
-/* 未进入下一步时，下一步只露出每个选项的上半截 */
-.ghost-preview {
-  opacity: 0.48;
-  user-select: none;
+/* 步骤状态：active 可交互 / peek 只露出下一步第一张卡片的上沿 / hidden 不渲染 */
+.stage[data-stage-state="peek"] .step-num {
+  background: #e8ecfd;
+  color: #c4cbf4;
 }
 
-.ghost-row {
-  height: 2.5rem;
+.stage[data-stage-state="peek"] .step-title {
+  color: #9ba4c8;
+}
+
+.stage[data-stage-state="peek"] .step-hint {
+  color: #c3c9de;
+}
+
+.stage[data-stage-state="peek"] .stage-body {
+  max-height: 2.35rem;
   overflow: hidden;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.6) 55%, transparent 100%);
 }
 
-.ghost-row + .ghost-row {
-  margin-top: 0;
-}
-
-.ghost-row .option-pill {
-  min-height: 3.75rem;
+.stage[data-stage-state="peek"] .option-pill {
   animation: none;
   box-shadow: none;
 }
 
-.ghost-row .option-pill:hover {
-  border-color: #cbd9e8;
-  background: #fff;
+/* 上一步选完、本步展开时，内容轻微上浮淡入，衔接感更强 */
+.stage[data-stage-state="active"] .stage-reveal {
+  animation: reveal-in 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0.45;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-stage-state="active"] .stage-reveal {
+    animation: none;
+  }
 }
 
 @media (max-width: 767px) {
