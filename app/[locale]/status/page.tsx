@@ -88,7 +88,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border-[1.5px] border-[#e4e6f2] bg-amethyst-50/40 px-4 py-4 text-center"
+              className="rounded-xl border-[1.5px] border-[#e2e8f6] bg-amethyst-50/40 px-4 py-4 text-center"
             >
               <p className="text-[1.5rem] font-bold leading-none text-amethyst-700">{item.value}</p>
               <p className="mt-2 text-[0.8125rem] text-ink-400">{item.label}</p>
@@ -97,7 +97,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
         </div>
 
         <p className="group-divider">{dict.status.byProvider}</p>
-        <div className="overflow-hidden rounded-xl border-[1.5px] border-[#e4e6f2]">
+        <div className="overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6]">
           <table className="w-full text-[0.875rem]">
             <thead>
               <tr className="bg-amethyst-50/70 text-ink-400">

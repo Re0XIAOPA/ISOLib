@@ -322,7 +322,7 @@ export function FlowSteps({
                   </div>
                 </dl>
 
-                <div className="border-t border-[#f0eff8] px-5 py-4">
+                <div className="border-t border-[#eef2fa] px-5 py-4">
                   <p className="text-[0.8125rem] font-semibold text-amethyst-600">
                     {dict.flow.downloadLink} · {release.links.length}
                   </p>

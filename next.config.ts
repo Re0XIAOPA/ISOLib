@@ -9,8 +9,9 @@ const nextConfig: NextConfig = {
   },
   typedRoutes: false,
   eslint: { ignoreDuringBuilds: true },
-  // 默认 .next；本机同时开着 dev server 时，构建可用 NEXT_DIST_DIR 指定独立目录，避免争用
-  distDir: process.env.NEXT_DIST_DIR || ".next",
+  // dev 与 build 用独立目录：避免 dev 复用 build 产物导致
+  // "Page /[locale]/page is missing param /[locale] in generateStaticParams()" 报错
+  distDir: process.env.NEXT_DIST_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
 };
 
 export default nextConfig;

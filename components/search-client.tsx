@@ -50,7 +50,7 @@ export function SearchClient({ entries, locale }: { entries: SearchEntry[]; loca
     <div className="container-flow px-0 pb-16 pt-6">
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="flex h-[3.25rem] items-center gap-2.5 rounded-xl border-[1.5px] border-[#c7c3ff] bg-white px-4 transition-colors focus-within:border-amethyst-500"
+        className="flex h-[3.25rem] items-center gap-2.5 rounded-xl border-[1.5px] border-[#c2d2ff] bg-white px-4 transition-colors focus-within:border-amethyst-500"
       >
         <Search className="size-4 shrink-0 text-amethyst-500" />
         <input
@@ -82,7 +82,7 @@ export function SearchClient({ entries, locale }: { entries: SearchEntry[]; loca
             className={
               family === item.id
                 ? "rounded-full bg-amethyst-500 px-4 py-1.5 text-[0.875rem] font-medium text-white"
-                : "rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                : "rounded-full border-[1.5px] border-[#c2d2ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
             }
           >
             {item.label}
@@ -147,7 +147,7 @@ export function SearchClient({ entries, locale }: { entries: SearchEntry[]; loca
           <Link
             key={id}
             href={`/${l}/browse/${id}/`}
-            className="rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+            className="rounded-full border-[1.5px] border-[#c2d2ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
           >
             {familyText[l][id].label}
           </Link>

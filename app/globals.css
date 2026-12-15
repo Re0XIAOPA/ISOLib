@@ -6,19 +6,19 @@
   --font-mono: "SFMono-Regular", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
-  /* amethyst 调色板（取自 os.click 站点样式表） */
-  --color-amethyst-50: #ecf0ff;
-  --color-amethyst-100: #dde3ff;
-  --color-amethyst-200: #c3ccff;
-  --color-amethyst-300: #9ca7ff;
-  --color-amethyst-400: #7c82ff;
-  --color-amethyst-500: #675fff;
-  --color-amethyst-600: #5546e8;
-  --color-amethyst-700: #4334c4;
-  --color-amethyst-800: #362a9e;
-  --color-amethyst-900: #302689;
+  /* 蓝白主题调色板（结构照 os.click，色相改为蓝） */
+  --color-amethyst-50: #edf2ff;
+  --color-amethyst-100: #dbe5ff;
+  --color-amethyst-200: #c2d2ff;
+  --color-amethyst-300: #9db8ff;
+  --color-amethyst-400: #6f92ff;
+  --color-amethyst-500: #3d6ef5;
+  --color-amethyst-600: #2c55de;
+  --color-amethyst-700: #2345b8;
+  --color-amethyst-800: #1d3a99;
+  --color-amethyst-900: #172c74;
 
-  --color-chip: #3a2f9c;
+  --color-chip: #1e357f;
   --color-ink-900: #1c2030;
   --color-ink-600: #4b5563;
   --color-ink-400: #8b90a0;
@@ -39,7 +39,7 @@ body {
 }
 
 ::selection {
-  background: #675fff;
+  background: #3d6ef5;
   color: #fff;
 }
 
@@ -129,11 +129,11 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.28;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='1.2'%3E%3Cpath d='M46 30h44l22 22v74H46z'/%3E%3Ccircle cx='79' cy='84' r='17'/%3E%3Ccircle cx='79' cy='84' r='3.5'/%3E%3Cpath d='M126 74h30M126 112h30M126 150h30'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 190px 190px;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.6' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M32 18h54l20 20v94H32z'/%3E%3Ccircle cx='69' cy='75' r='20'/%3E%3Ccircle cx='69' cy='75' r='4'/%3E%3Cpath d='M198 98V66M186 80l12-14 12 14M180 112h36'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 300px 150px;
   background-position: center bottom;
-  mask-image: linear-gradient(to bottom, transparent 0%, transparent 34%, #000 82%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 42%, #000 88%);
 }
 
 .hero-title {
@@ -144,13 +144,13 @@ body {
 }
 
 .hero-line-dim {
-  color: #cfcbff;
+  color: #d3e0ff;
 }
 
 .hero-sub {
   font-size: 1.1875rem;
   line-height: 1.6;
-  color: #e4e1ff;
+  color: #e2eaff;
 }
 
 .hero-count {
@@ -171,7 +171,7 @@ body {
 }
 
 .chip-dark:hover {
-  background: #2d2482;
+  background: #172c74;
 }
 
 /* ---------- 向导控件 ---------- */
@@ -216,21 +216,30 @@ body {
   width: 100%;
   min-height: 3.375rem;
   padding: 0.75rem 1rem;
-  border: 1.5px solid #a6a0ff;
+  border: 1.5px solid #a3bbff;
   border-radius: 0.75rem;
   background: #fff;
   color: var(--color-ink-900);
   font-size: 1rem;
   text-align: left;
+  cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
 }
 
 .option-pill:hover {
-  background: #f7f7ff;
+  background: #f5f8ff;
   border-color: var(--color-amethyst-500);
+  box-shadow: 0 8px 18px -14px rgb(23 44 116 / 0.5);
+}
+
+.option-pill:active {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .option-pill[data-selected="true"] {
@@ -243,9 +252,12 @@ body {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
-  border: 1.5px solid #a6a0ff;
+  border: 1.5px solid #a3bbff;
   border-radius: 9999px;
   background: #fff;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
 }
 
 .option-pill[data-selected="true"] .option-radio {
@@ -253,12 +265,18 @@ body {
   background: var(--color-amethyst-500);
 }
 
-.option-pill[data-selected="true"] .option-radio::after {
+.option-radio::after {
   content: "";
   position: absolute;
   inset: 0.1875rem;
   border-radius: 9999px;
   background: #fff;
+  transform: scale(0);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.option-pill[data-selected="true"] .option-radio::after {
+  transform: scale(1);
 }
 
 .group-divider {
@@ -267,7 +285,7 @@ body {
   gap: 0.9rem;
   margin: 2rem 0 1rem;
   font-size: 0.8438rem;
-  color: #a6a9bd;
+  color: #9aa5bd;
   white-space: nowrap;
 }
 
@@ -276,14 +294,14 @@ body {
   content: "";
   flex: 1;
   height: 1px;
-  background: #ececf3;
+  background: #e8edf8;
 }
 
 .segment {
   display: inline-flex;
   align-items: center;
   overflow: hidden;
-  border: 1.5px solid #a6a0ff;
+  border: 1.5px solid #a3bbff;
   border-radius: 0.5rem;
   background: #fff;
 }
@@ -383,7 +401,7 @@ body {
   gap: 0.4rem;
   height: 2.75rem;
   padding-inline: 1.1rem;
-  border: 1.5px solid #d9dcf0;
+  border: 1.5px solid #d7e0f5;
   border-radius: 0.5rem;
   background: #fff;
   color: var(--color-ink-600);
@@ -393,7 +411,7 @@ body {
 
 .btn-outline:hover {
   background: var(--color-amethyst-50);
-  border-color: #a6a0ff;
+  border-color: #a3bbff;
   color: var(--color-amethyst-600);
 }
 
@@ -409,13 +427,13 @@ body {
 .page-rule {
   margin-top: 1.5rem;
   height: 1px;
-  background: #e7e8f2;
+  background: #e5eaf5;
 }
 
 /* ---------- 下载卡 ---------- */
 
 .download-card {
-  border: 1.5px solid #d9dcf0;
+  border: 1.5px solid #d7e0f5;
   border-radius: 0.75rem;
   background: #fff;
   overflow: hidden;
@@ -427,7 +445,7 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.7rem 1.1rem;
-  border-top: 1px solid #f0eff8;
+  border-top: 1px solid #eef2fa;
   font-size: 0.875rem;
 }
 
@@ -478,7 +496,7 @@ body {
   top: 0.5rem;
   bottom: 0;
   width: 1px;
-  background: #e7e8f2;
+  background: #e5eaf5;
 }
 
 .timeline-item {
@@ -509,7 +527,7 @@ body {
   height: 1.75rem;
   padding-inline: 0.6rem;
   border-radius: 9999px;
-  background: #4436c9;
+  background: #2f5ce8;
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -531,7 +549,7 @@ body {
 /* ---------- FAQ ---------- */
 
 .faq-item {
-  border-top: 1.5px solid #e4e6f2;
+  border-top: 1.5px solid #e2e8f6;
 }
 
 .faq-item:first-of-type {
@@ -539,7 +557,7 @@ body {
 }
 
 .faq-item[open] .faq-summary {
-  background: #eef0ff;
+  background: #edf2ff;
   color: var(--color-amethyst-600);
 }
 
@@ -565,3 +583,4 @@ body {
   line-height: 1.85;
   color: var(--color-ink-600);
 }
+
