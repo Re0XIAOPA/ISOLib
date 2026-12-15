@@ -92,10 +92,14 @@ function groupVersions(list: FlowRelease[]): VersionGroup[] {
   return Array.from(map.values());
 }
 
-function StepBlock({
+/** 步骤的三种状态：可交互、下一步预览（只露出第一张卡片的一点边缘）、未到达（不渲染） */
+type StageState = "active" | "peek" | "hidden";
+
+function Stage({
   index,
   title,
   hint,
+  state,
   innerRef,
   wide,
   children,
@@ -103,19 +107,53 @@ function StepBlock({
   index: number;
   title: string;
   hint?: string;
-  innerRef?: React.Ref<HTMLDivElement>;
+  state: StageState;
+  innerRef?: React.Ref<HTMLElement>;
   wide?: boolean;
   children: React.ReactNode;
 }) {
+  if (state === "hidden") return null;
+  const peek = state === "peek";
+
   return (
-    <section ref={innerRef} className="step-block scroll-mt-28" aria-label={title}>
+    <section
+      ref={innerRef}
+      data-stage-state={state}
+      aria-label={title}
+      aria-hidden={peek || undefined}
+      inert={peek || undefined}
+      className="stage mt-16 scroll-mt-28 md:mt-20"
+    >
       <div className="flex justify-center">
         <span className="step-num">{index}</span>
       </div>
       <h2 className="step-title">{title}</h2>
       {hint ? <p className="step-hint">{hint}</p> : null}
-      <div className={cn("mx-auto mt-7 w-full space-y-3", wide ? "max-w-[512px] md:max-w-[672px]" : "max-w-[512px] md:max-w-[576px]")}>{children}</div>
+      <div className="stage-reveal mt-7">
+        <div
+          className={cn(
+            "stage-body mx-auto w-full space-y-3",
+            wide ? "max-w-[512px] md:max-w-[672px]" : "max-w-[512px] md:max-w-[576px]",
+          )}
+        >
+          {children}
+        </div>
+      </div>
     </section>
+  );
+}
+
+/** 预览态下还不能确定具体选项时，用占位卡片露出“后面还有内容”的暗示 */
+function PlaceholderRows({ count = 2 }: { count?: number }) {
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="option-pill cursor-default">
+          <span className="option-radio" />
+          <span className="h-[0.9rem] w-28 rounded-full bg-[#e6edf7] md:w-36" />
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -134,11 +172,12 @@ export function FlowSteps({
   const [vkey, setVkey] = useState<string | null>(null);
   const [rid, setRid] = useState<string | null>(null);
   const [tab, setTab] = useState<"supported" | "discontinued">("supported");
+  const [recommendedId, setRecommendedId] = useState<string | null>(null);
 
-  const step2Ref = useRef<HTMLDivElement | null>(null);
-  const step3Ref = useRef<HTMLDivElement | null>(null);
-  const step4Ref = useRef<HTMLDivElement | null>(null);
-  const step5Ref = useRef<HTMLDivElement | null>(null);
+  const step2Ref = useRef<HTMLElement | null>(null);
+  const step3Ref = useRef<HTMLElement | null>(null);
+  const step4Ref = useRef<HTMLElement | null>(null);
+  const step5Ref = useRef<HTMLElement | null>(null);
 
   const familyProducts = family ? products.filter((p) => p.family === family) : [];
   const product = slug ? products.find((p) => p.slug === slug) : undefined;
@@ -147,22 +186,51 @@ export function FlowSteps({
   const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
   const needsVariantStep = Boolean(selectedGroup && selectedGroup.releases.length > 1);
   const downloadStep = needsVariantStep ? 5 : 4;
+  // 版本列表里只要有一个版本带多语言/多架构镜像，选完产品后下一步大概率是“语言与架构”
+  const likelyVariant = allGroups.some((g) => g.releases.length > 1);
 
+  // 每一步的状态：当前可交互 → 下一步只露一点 → 再往后不渲染
+  const step2State: StageState = family ? "active" : "peek";
+  const step3State: StageState = product ? "active" : family ? "peek" : "hidden";
+  const step4State: StageState =
+    needsVariantStep && vkey ? "active" : product && !vkey && likelyVariant ? "peek" : "hidden";
+  const step5State: StageState = release
+    ? "active"
+    : (needsVariantStep && vkey && !rid) || (product && !vkey && !likelyVariant)
+      ? "peek"
+      : "hidden";
+
+  // 展开发生在目标步骤自己的位置，标题不会移动，所以按顶部对齐滚动是稳定的
   useEffect(() => {
-    if (family && !slug) smoothScrollTo(step2Ref.current, "center");
+    if (family && !slug) smoothScrollTo(step2Ref.current, "start");
   }, [family, slug]);
 
   useEffect(() => {
-    if (slug) smoothScrollTo(step3Ref.current, "center");
+    if (slug) smoothScrollTo(step3Ref.current, "start");
   }, [slug]);
 
   useEffect(() => {
-    if (vkey && needsVariantStep) smoothScrollTo(step4Ref.current, "center");
+    if (vkey && needsVariantStep) smoothScrollTo(step4Ref.current, "start");
   }, [vkey, needsVariantStep]);
 
   useEffect(() => {
     if (rid) smoothScrollTo(step5Ref.current, "start");
   }, [rid]);
+
+  // 浏览器语言只用来标“推荐”，不替用户做选择，这样第 4、5 步是先后出现的
+  useEffect(() => {
+    if (!selectedGroup) {
+      setRecommendedId(null);
+      return;
+    }
+    const browser = (typeof navigator !== "undefined" ? navigator.language : "zh-cn").toLowerCase();
+    const wanted = browser.startsWith("zh") ? "zh-cn" : browser.startsWith("en") ? "en-us" : browser;
+    const matched =
+      selectedGroup.releases.find((item) => item.language.toLowerCase() === wanted) ??
+      selectedGroup.releases.find((item) => item.language.toLowerCase().startsWith(wanted.slice(0, 2)));
+    setRecommendedId(matched?.id ?? selectedGroup.releases[0].id);
+  }, [selectedGroup]);
+
 
   useEffect(() => {
     const onPick = (event: Event) => {
@@ -197,24 +265,14 @@ export function FlowSteps({
   function chooseVersion(group: VersionGroup) {
     setVkey(group.key);
     setTab(group.supportStatus);
-    if (group.releases.length === 1) {
-      setRid(group.releases[0].id);
-      return;
-    }
-
-    // 多语言镜像：先按浏览器语言预选，用户仍可在第 4 步更换
-    const browser = navigator.language.toLowerCase();
-    const wanted = browser.startsWith("zh") ? "zh-cn" : browser.startsWith("en") ? "en-us" : browser;
-    const matched =
-      group.releases.find((item) => item.language.toLowerCase() === wanted) ??
-      group.releases.find((item) => item.language.toLowerCase().startsWith(wanted.slice(0, 2)));
-    setRid(matched?.id ?? null);
+    // 多镜像版本：只标出推荐项，仍由用户点一下进入下一步，保持“逐步展开”的节奏
+    setRid(group.releases.length === 1 ? group.releases[0].id : null);
   }
 
   return (
     <div className="container-flow pb-16 pt-10 md:pt-12">
       {/* 1 · 大类 */}
-      <StepBlock index={1} title={dict.flow.step1} hint={dict.flow.hint1}>
+      <Stage index={1} title={dict.flow.step1} hint={dict.flow.hint1} state="active">
         {families.map((item) => (
           <button
             key={item.id}
@@ -233,60 +291,50 @@ export function FlowSteps({
             <span className="flex-1 font-bold">{item.name}</span>
           </button>
         ))}
-      </StepBlock>
+      </Stage>
 
-      {/* 下一步预览：只露出每个选项的上半截，提示后面还有内容 */}
-      {!family ? (
-        <div className="ghost-preview mt-16 md:mt-20" aria-hidden="true">
-          <div className="flex justify-center">
-            <span className="step-num">2</span>
-          </div>
-          <h2 className="step-title">{dict.flow.step2}</h2>
-          <p className="step-hint">{dict.flow.ghost2}</p>
-          <div className="mx-auto mt-6 w-full max-w-[512px] space-y-0 md:max-w-[576px]">
-            {products.slice(0, 3).map((item) => (
-              <div key={item.slug} className="ghost-row">
-                <div className="option-pill pointer-events-none">
-                  <span className="option-radio" />
-                  <ProductMark slug={item.slug} family={item.family} className="size-10" />
-                  <span className="flex-1 font-bold">{item.name}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {/* 2 · 操作系统 */}
-      {family ? (
-        <div ref={step2Ref} className="mt-16 md:mt-20">
-          <StepBlock index={2} title={dict.flow.step2} hint={dict.flow.hint2(familyProducts.length)}>
-            {familyProducts.map((item) => (
-              <button
-                key={item.slug}
-                type="button"
-                data-selected={slug === item.slug}
-                onClick={() => {
-                  setSlug(item.slug);
-                  setVkey(null);
-                  setRid(null);
-                  setTab("supported");
-                }}
-                className="option-pill"
-              >
-                <span className="option-radio" />
-                <ProductMark slug={item.slug} family={item.family} className="size-10" />
-                <span className="flex-1 font-bold">{item.name}</span>
-              </button>
-            ))}
-          </StepBlock>
-        </div>
-      ) : null}
+      {/* 2 · 操作系统：还没选大类时只露出第一张卡片的上沿 */}
+      <Stage
+        index={2}
+        title={dict.flow.step2}
+        hint={family ? dict.flow.hint2(familyProducts.length) : dict.flow.ghost2}
+        state={step2State}
+        innerRef={step2Ref}
+      >
+        {family ? (
+          familyProducts.map((item) => (
+            <button
+              key={item.slug}
+              type="button"
+              data-selected={slug === item.slug}
+              onClick={() => {
+                setSlug(item.slug);
+                setVkey(null);
+                setRid(null);
+                setTab("supported");
+              }}
+              className="option-pill"
+            >
+              <span className="option-radio" />
+              <ProductMark slug={item.slug} family={item.family} className="size-10" />
+              <span className="flex-1 font-bold">{item.name}</span>
+            </button>
+          ))
+        ) : (
+          <PlaceholderRows count={2} />
+        )}
+      </Stage>
 
       {/* 3 · 版本：同一版本只出现一次 */}
-      {product ? (
-        <div ref={step3Ref} className="mt-16 md:mt-20">
-          <StepBlock index={3} title={dict.flow.step3} hint={dict.flow.hint3(allGroups.length)}>
+      <Stage
+        index={3}
+        title={dict.flow.step3}
+        hint={product ? dict.flow.hint3(allGroups.length) : undefined}
+        state={step3State}
+        innerRef={step3Ref}
+      >
+        {product ? (
+          <>
             <div className="flex justify-center pb-2">
               <div className="segment" role="tablist" aria-label={dict.flow.step3}>
                 {(
@@ -338,18 +386,22 @@ export function FlowSteps({
             ) : (
               <p className="option-pill cursor-default justify-center text-ink-400">{dict.flow.emptyGroup}</p>
             )}
-          </StepBlock>
-        </div>
-      ) : null}
+          </>
+        ) : (
+          <PlaceholderRows count={3} />
+        )}
+      </Stage>
 
       {/* 4 · 语言与架构：同一版本存在多个镜像时才出现 */}
-      {selectedGroup && needsVariantStep ? (
-        <div ref={step4Ref} className="mt-16 md:mt-20">
-          <StepBlock
-            index={4}
-            title={dict.flow.stepVariant}
-            hint={dict.flow.hintVariant(selectedGroup.releases.length)}
-          >
+      <Stage
+        index={4}
+        title={dict.flow.stepVariant}
+        hint={selectedGroup ? dict.flow.hintVariant(selectedGroup.releases.length) : undefined}
+        state={step4State}
+        innerRef={step4Ref}
+      >
+        {selectedGroup ? (
+          <>
             {selectedGroup.releases.map((item) => (
               <button
                 key={item.id}
@@ -365,6 +417,11 @@ export function FlowSteps({
                     <span className="text-[0.8125rem] font-medium uppercase tracking-wide text-ink-400">
                       {item.language}
                     </span>
+                    {recommendedId === item.id && rid !== item.id ? (
+                      <span className="rounded bg-amethyst-50 px-2 py-px text-[0.75rem] font-semibold text-amethyst-600">
+                        {dict.flow.recommended}
+                      </span>
+                    ) : null}
                   </span>
                   <span className="mt-2 block text-[0.875rem] leading-6">
                     <span className="text-ink-400">{dict.release.arch}</span>{" "}
@@ -381,14 +438,16 @@ export function FlowSteps({
               </button>
             ))}
             <p className="pt-1 text-center text-[0.8125rem] text-ink-400">{dict.flow.autoLang}</p>
-          </StepBlock>
-        </div>
-      ) : null}
+          </>
+        ) : (
+          <PlaceholderRows count={2} />
+        )}
+      </Stage>
 
       {/* 4/5 · 下载 */}
-      {release ? (
-        <div ref={step5Ref} className="mt-16 md:mt-20">
-          <StepBlock index={downloadStep} title={dict.flow.step4} hint={dict.flow.hint4} wide>
+      <Stage index={downloadStep} title={dict.flow.step4} hint={dict.flow.hint4} state={step5State} innerRef={step5Ref} wide>
+        {release ? (
+          <>
             <div className="download-card">
               <div className="px-5 pb-4 pt-5">
                 <div className="flex items-start justify-between gap-3">
@@ -492,9 +551,11 @@ export function FlowSteps({
                 </details>
               </div>
             </div>
-          </StepBlock>
-        </div>
-      ) : null}
+          </>
+        ) : (
+          <PlaceholderRows count={2} />
+        )}
+      </Stage>
 
       {family ? (
         <div className="mt-12 flex flex-wrap justify-center gap-3">
@@ -504,7 +565,7 @@ export function FlowSteps({
               onClick={() => {
                 setRid(null);
                 setVkey(null);
-                smoothScrollTo(step3Ref.current, "center");
+                smoothScrollTo(step3Ref.current, "start");
               }}
               className="btn-outline"
             >
