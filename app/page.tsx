@@ -71,9 +71,6 @@ export default function HomePage() {
               <Link href="/search/" className="text-brand-600 hover:underline dark:text-brand-300">
                 全部镜像 →
               </Link>
-              <Link href="/wizard/" className="text-brand-600 hover:underline dark:text-brand-300">
-                分步挑选 →
-              </Link>
             </div>
           </div>
 

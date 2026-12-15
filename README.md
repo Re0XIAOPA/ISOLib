@@ -5,6 +5,8 @@
 - 线上地址：<https://isolib.toolstd.cn>
 - 技术栈：Next.js 15（`output: export` 纯静态）+ TypeScript + Tailwind CSS v4 + 本地 JSON 数据 + Pagefind + GitHub Actions + Cloudflare Pages
 
+![首页](docs/preview/home.png)
+
 ---
 
 ## 功能一览
