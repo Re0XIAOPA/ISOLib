@@ -1,53 +1,25 @@
 import Link from "next/link";
-import { Home, Search } from "lucide-react";
-import { families, familyHref } from "@/lib/data";
-import { PageHero } from "@/components/page-hero";
 
 export default function NotFound() {
   return (
-    <>
-      <PageHero
-        lines={[{ text: "404" }, { text: "这一页不存在", dim: true }]}
-        subtitle={
-          <>
-            可能是版本已下架、链接已调整，或者地址拼错了。
-            <br />
-            回首页重新挑选，或直接搜索。
-          </>
-        }
-        action={
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
-            <Link href="/" className="btn-white">
-              回到首页
-              <Home className="size-4" />
-            </Link>
-            <Link
-              href="/search/"
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-white/40 px-4 py-3 text-[12.5px] font-medium text-white transition-colors hover:bg-white/10"
-            >
-              搜索镜像
-              <Search className="size-3.5" />
-            </Link>
-          </div>
-        }
-      />
-
-      <div className="container-flow pb-20 pt-12">
-        <div className="mx-auto max-w-[520px]">
-          <p className="text-center text-[11.5px] text-ink-400">按分类进入</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            {families.map((f) => (
-              <Link
-                key={f.id}
-                href={familyHref(f.id)}
-                className="rounded-full border-2 border-amethyst-300 px-3.5 py-1.5 text-[12.5px] text-amethyst-600 transition-colors hover:bg-amethyst-50"
-              >
-                {f.name}
-              </Link>
-            ))}
-          </div>
+    <div className="grid min-h-screen place-items-center bg-amethyst-500 px-6 text-center text-white">
+      <div>
+        <p className="text-[0.875rem] font-semibold tracking-[0.2em] text-white/70">404</p>
+        <h1 className="mt-3 text-[2rem] font-bold">这一页不存在 / Page not found</h1>
+        <p className="mx-auto mt-3 max-w-[440px] text-[0.9375rem] leading-7 text-white/80">
+          可能是版本已下架、链接已调整，或者地址拼错了。
+          <br />
+          The version may be retired, or the address is wrong.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/cn/" className="btn-white">
+            中文站
+          </Link>
+          <Link href="/en/" className="btn-white">
+            English site
+          </Link>
         </div>
       </div>
-    </>
+    </div>
   );
 }

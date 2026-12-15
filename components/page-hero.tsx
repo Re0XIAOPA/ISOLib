@@ -1,63 +1,48 @@
 import type { ReactNode } from "react";
-import { SiteTopBar } from "./site-top-bar";
 
 type HeroLine = { text: string; dim?: boolean };
 
 /**
- * 参考 os.click 的紫色整幅 Hero：居中标题 + 副文案 + 可选动作/元信息。
- * lg 用于首页，md 用于内页。
+ * os.click 的紫色 Hero。lg 用于首页（超大四行标题），md 用于分类/产品页。
  */
 export function PageHero({
   lines,
   subtitle,
   action,
   meta,
+  icon,
   size = "md",
 }: {
   lines: HeroLine[];
   subtitle?: ReactNode;
   action?: ReactNode;
   meta?: ReactNode;
+  icon?: ReactNode;
   size?: "lg" | "md";
 }) {
   return (
-    <section className="hero-shell">
+    <section className={`hero ${size === "lg" ? "pb-16 pt-10" : "pb-12 pt-8"}`}>
       <div className="hero-pattern" aria-hidden="true" />
-      <SiteTopBar />
 
       <div
         className={
           size === "lg"
-            ? "relative mx-auto w-full max-w-[720px] px-5 pt-24 pb-14 text-center sm:pt-28"
-            : "relative mx-auto w-full max-w-[720px] px-5 pt-[88px] pb-10 text-center"
+            ? "relative mx-auto w-full max-w-[760px] px-5 text-center"
+            : "relative mx-auto w-full max-w-[760px] px-5 text-center"
         }
       >
-        {size === "lg" ? (
-          <h1 className="hero-title">
-            {lines.map((line, index) => (
-              <span key={index} className={line.dim ? "hero-line-dim block" : "block"}>
-                {line.text}
-              </span>
-            ))}
-          </h1>
-        ) : (
-          <h1 className="text-[26px] font-bold leading-tight sm:text-[30px]">
-            {lines.map((line, index) => (
-              <span key={index} className={line.dim ? "hero-line-dim block" : "block"}>
-                {line.text}
-              </span>
-            ))}
-          </h1>
-        )}
+        {icon ? <div className="mb-6 flex justify-center text-white/70">{icon}</div> : null}
+
+        <h1 className={size === "lg" ? "hero-title" : "text-[2.125rem] font-bold leading-tight sm:text-[2.5rem]"}>
+          {lines.map((line, index) => (
+            <span key={index} className={line.dim ? "hero-line-dim block" : "block"}>
+              {line.text}
+            </span>
+          ))}
+        </h1>
 
         {subtitle ? (
-          <div
-            className={
-              size === "lg"
-                ? "mx-auto mt-6 max-w-[440px] text-[14.5px] leading-7 text-[#dcd9ff]"
-                : "mx-auto mt-3 max-w-[520px] text-[13px] leading-6 text-[#d5d1ff]"
-            }
-          >
+          <div className={size === "lg" ? "hero-sub mx-auto mt-7 max-w-[520px]" : "mx-auto mt-4 max-w-[560px] text-[0.9375rem] leading-7 text-[#e0ddff]"}>
             {subtitle}
           </div>
         ) : null}

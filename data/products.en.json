@@ -1,0 +1,52 @@
+{
+  "windows-11": {
+    "tagline": "The mainstream desktop today, with a half-yearly channel and LTSC in parallel",
+    "description": "Windows 11 is Microsoft's current mainstream desktop system, rolling on the General Availability Channel while offering LTSC long-term builds to enterprises. Images come as a multi-edition ISO as well as separate Enterprise / LTSC builds. Check TPM 2.0 and Secure Boot requirements before installing.",
+    "cadence": "One feature update per year, monthly patches"
+  },
+  "windows-10": {
+    "tagline": "22H2 was the final version; consumer support ended in October 2025",
+    "description": "Windows 10 finished with version 22H2. Consumer support ended on 14 October 2025 and ESU requires a separate subscription. Lots of older machines and industrial environments still run it, so images remain useful for reinstalls, offline deployment and compatibility testing.",
+    "cadence": "No more feature updates"
+  },
+  "windows-server-2025": {
+    "tagline": "An enterprise server built on the same branch as Windows 11 24H2",
+    "description": "Windows Server 2025 shares its kernel branch with Windows 11 24H2 and adds deeper hybrid-cloud integration, NVMe storage performance and secured boot. Standard, Datacenter and Azure Stack HCI editions fit virtualisation, domain controllers and file services.",
+    "cadence": "Long-term servicing channel"
+  },
+  "ubuntu": {
+    "tagline": "The most widely used Linux distribution, with five-year LTS support",
+    "description": "Ubuntu is maintained by Canonical, and its desktop and server editions share the same repositories. LTS releases get five years of standard support (extendable to ten), which makes it the default base for cloud hosts, containers and dev environments. Images ship as Desktop, Live Server and WSL variants.",
+    "cadence": "Every 6 months, LTS every 2 years"
+  },
+  "debian": {
+    "tagline": "A stability-first community distribution and the upstream of Ubuntu",
+    "description": "Debian is known for stability and free software, and sits upstream of Ubuntu, Proxmox and Raspberry Pi OS. The Stable branch keeps conservative but reliable package versions, which suits long-running servers and home NAS boxes. The netinst image pulls packages online as needed.",
+    "cadence": "A major release about every two years"
+  },
+  "rocky-linux": {
+    "tagline": "A downstream, binary-compatible rebuild of RHEL, free of charge",
+    "description": "Maintained by the Rocky Enterprise Software Foundation, Rocky Linux is binary-compatible with RHEL and supported for ten years. It fits production environments that need enterprise stability without a subscription. The DVD image bundles the full repository for easier offline deployment.",
+    "cadence": "Follows RHEL majors, 10-year support"
+  },
+  "fedora-workstation": {
+    "tagline": "An upstream playground for new technology and the source of RHEL",
+    "description": "Sponsored by Red Hat, Fedora ships the newest GNOME desktop and Wayland session by default and is often the first place new technology lands. It suits developers and desktop users who want current software. A new release arrives every six months with roughly 13 months of support.",
+    "cadence": "New release every 6 months"
+  },
+  "arch-linux": {
+    "tagline": "Rolling release, minimal and fully under your control",
+    "description": "Arch Linux rolls continuously and has no fixed version number; packages always track upstream. Install images are rebuilt monthly, the system is assembled by the user, and the AUR ecosystem is huge. It suits experienced users who read documentation and want full control.",
+    "cadence": "Rolling release, images rebuilt monthly"
+  },
+  "office-2021": {
+    "tagline": "A perpetual-licence office suite supported until October 2026",
+    "description": "Office 2021 is the last perpetual Office release for consumers, bundling Word, Excel, PowerPoint and Outlook for Windows and macOS. The Volume image fits bulk enterprise deployment and needs KMS or MAK activation after installation.",
+    "cadence": "Perpetual licence, no feature updates"
+  },
+  "office-ltsc-2024": {
+    "tagline": "A long-term servicing release for enterprises and offline environments",
+    "description": "Office LTSC 2024 targets controlled environments that cannot use Microsoft 365 cloud services. It gets five years of support and omits cloud features such as Copilot. Only Volume-licensed images exist, which suits healthcare, industrial and government deployments that need long-term stability offline.",
+    "cadence": "Long-term servicing, 5-year support"
+  }
+}

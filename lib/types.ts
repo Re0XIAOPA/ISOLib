@@ -102,3 +102,20 @@ export interface DatasetMeta {
   updated_at: string;
   notice: string;
 }
+
+export interface ProductEn {
+  tagline: string;
+  description: string;
+  cadence: string;
+}
+
+export interface FaqItem {
+  id: string;
+  q: { cn: string; en: string };
+  a: { cn: string; en: string };
+}
+
+export interface ChangelogEntry {
+  date: string;
+  items: { type: "added" | "updated"; text: { cn: string; en: string } }[];
+}

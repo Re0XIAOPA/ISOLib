@@ -2,10 +2,10 @@
 
 为国内用户做的系统镜像索引：收录 Windows / Linux / Office 的官方镜像信息、SHA-256 校验码，以及多家网盘的镜像备份链接。**不托管任何镜像文件**，只做「哪个版本能下、文件叫什么、校验码是多少、有哪些来源」的整理。
 
-- 线上地址：<https://isolib.toolstd.cn>
+- 线上地址：<https://isolib.toolstd.cn>（中文 `/cn`、英文 `/en`）
 - 技术栈：Next.js 15（`output: export` 纯静态）+ TypeScript + Tailwind CSS v4 + 本地 JSON 数据 + Pagefind + GitHub Actions + Cloudflare Pages
 
-![首页](docs/preview/home.png)
+![首页（中文）](docs/preview/home-cn.png)
 
 ---
 
@@ -13,17 +13,28 @@
 
 | 页面 | 路径 | 说明 |
 | --- | --- | --- |
-| 首页 | `/` | 紫色 Hero + 四步向导：选系统分类 → 选产品 → 选版本 → 拿下载，每步选完自动滚到下一步 |
-| 分类页 | `/browse/[family]/` | Windows / Linux / Office 三个家族，按产品列出全部版本 |
-| 产品页 | `/product/[slug]/` | 版本胶囊列表、支持中与已停止支持分组、同族其他产品 |
-| 镜像详情 | `/release/[id]/` | 完整文件信息、SHA-256 一键复制、下载方式按「免会员 / 需会员」分组、校验命令、其他版本 |
-| 搜索 | `/search/` | 客户端即时搜索（系统名 / 版本 / 语言 / 文件名 / 哈希），可按家族筛选 |
-| 巡检状态 | `/status/` | 链接健康度看板：按下载源统计、失效清单、巡检机制说明 |
-| 关于 | `/about/` | 站点定位、数据来源、版权与免责声明 |
+| 首页 | `/cn/`、`/en/` | 紫色顶栏 + 紫色 Hero + 四步向导：选系统分类 → 选产品 → 选版本 → 拿下载，每步选完自动滚到下一步 |
+| 分类页 | `/cn/browse/[family]/` | Windows / Linux / Office 三个家族，按产品列出全部版本 |
+| 产品页 | `/cn/product/[slug]/` | 版本胶囊列表、支持中与已停止支持分组、同族其他产品 |
+| 镜像详情 | `/cn/release/[id]/` | 完整文件信息、SHA-256 一键复制、下载方式按「免会员 / 需会员」分组、校验命令、其他版本 |
+| 搜索 | `/cn/search/` | 客户端即时搜索（系统名 / 版本 / 语言 / 文件名 / 哈希），可按家族筛选 |
+| 巡检状态 | `/cn/status/` | 链接健康度看板：按下载源统计、失效清单、巡检机制说明 |
+| 更新日志 | `/cn/changelog/` | 收录、补链接、站改的时间轴，`added` / `updated` 标签 |
+| 常见问题 | `/cn/faq/` | 折叠问答列表（数据在 `data/faq.json`） |
+| 关于 | `/cn/about/` | 站点定位、数据来源、版权与免责声明 |
 
-设计上整体对标 <https://os.click/en>：无导航栏的浮动顶栏 + 全宽紫色 Hero + 纵向步骤流 + 胶囊选项 + 分段控件，主色 `#675FFF`（amethyst-500）。
+设计上整体照搬 <https://os.click/en> 的结构与尺寸：整条紫色顶栏（Home / 更新日志 / 常见问题 / 搜索 / 语言切换）、960 内容容器、580 宽的胶囊选项列、圆形数字步骤徽章、未达成步骤淡化、白色大写 CTA 按钮、紫色 CTA 页脚，主色 `#675FFF`（amethyst-500）。
 
-SEO 侧：每页独立 `title` / `description` / canonical，`sitemap.xml`、`robots.txt`、JSON-LD（WebSite、BreadcrumbList、SoftwareApplication、ItemList、HowTo）、`_headers` 安全头。
+SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替链接，`sitemap.xml`（含 `alternates.languages`）、`robots.txt`、JSON-LD（WebSite、BreadcrumbList、SoftwareApplication、ItemList、HowTo、FAQPage）、`_headers` 安全头。
+
+---
+
+## 多语言
+
+- 默认中文：根路径 `/` 用 `<meta http-equiv="refresh">` + `public/_redirects`（`/ /cn/ 302`）跳到 `/cn/`。
+- 英文与中文路径一一对应：`/cn/product/ubuntu/` ↔ `/en/product/ubuntu/`，顶栏语言胶囊按当前页面路径切换。
+- 文案集中在 `lib/i18n.ts` 的 `dict`（cn / en 同 key）；产品英文简介在 `data/products.en.json`；问答与更新日志在 `data/faq.json`、`data/changelog.json`（每条 `q`/`a` 或 `title` 各有 cn / en）。
+- 页面在 `app/[locale]/`，每个路由 `generateStaticParams` 生成 cn / en 两份静态页。
 
 ---
 
@@ -32,26 +43,34 @@ SEO 侧：每页独立 `title` / `description` / canonical，`sitemap.xml`、`ro
 ```text
 .
 ├── app/
-│   ├── page.tsx                 # 首页（Hero + 四步向导）
-│   ├── browse/[family]/         # 分类页（generateStaticParams 静态生成）
-│   ├── product/[slug]/          # 产品页
-│   ├── release/[id]/            # 镜像详情页
-│   ├── search/                  # 搜索页（自建即时索引 + Suspense）
-│   ├── status/                  # 巡检看板
-│   ├── about/                   # 关于与免责
-│   ├── not-found.tsx            # 404
+│   ├── [locale]/                # cn / en 双语言路由（layout 带 hreflang）
+│   │   ├── page.tsx             # 首页（Hero + 四步向导）
+│   │   ├── browse/[family]/     # 分类页（generateStaticParams 静态生成）
+│   │   ├── product/[slug]/      # 产品页
+│   │   ├── release/[id]/        # 镜像详情页
+│   │   ├── search/              # 搜索页（Pagefind 索引 + 即时筛选）
+│   │   ├── status/              # 巡检看板
+│   │   ├── changelog/           # 更新日志
+│   │   ├── faq/                 # 常见问题
+│   │   └── about/               # 关于与免责
+│   ├── page.tsx                 # 根路径 → /cn/ 跳转
+│   ├── not-found.tsx            # 404（双语入口）
 │   ├── sitemap.ts / robots.ts   # 构建时生成 sitemap.xml / robots.txt
 │   ├── layout.tsx               # 全局布局与 SEO
 │   └── globals.css              # Tailwind v4 令牌与 os.click 风格样式类
-├── components/                  # 顶栏 / Hero / 步骤向导 / 页脚 / 复制按钮 / 搜索
+├── components/                  # 顶栏 / Hero / 步骤向导 / 内容页 / 页脚 / 搜索 / FAQ / 时间轴
 ├── data/
 │   ├── products.json            # 产品定义
+│   ├── products.en.json         # 产品英文简介覆盖层
 │   ├── releases.json            # 版本元数据 + 官方校验码
 │   ├── links.json               # 每个版本对应的多网盘链接 + 状态
-│   └── providers.json           # 网盘 / P2P / 官方源定义
+│   ├── providers.json           # 网盘 / P2P / 官方源定义
+│   ├── faq.json                # 常见问题（cn / en）
+│   └── changelog.json          # 更新日志（cn / en）
 ├── lib/
 │   ├── types.ts                 # 数据模型
-│   ├── data.ts                  # 查询函数、统计、搜索索引
+│   ├── data.ts                  # 查询函数、统计、本地化、搜索索引
+│   ├── i18n.ts                  # cn / en 字典与路径辅助
 │   ├── site.ts                  # 站点配置（域名、描述、仓库地址）
 │   └── utils.ts
 ├── scripts/
@@ -220,8 +239,8 @@ Python 依赖：`pip install requests`。
 
 ## SEO 清单
 
-- 每个页面独立的 `title`、`description`、canonical、OpenGraph；
-- `sitemap.xml` 覆盖首页、3 个分类、10 个产品、15 个镜像详情、搜索/状态/关于；
+- 每个页面独立的 `title`、`description`、canonical、OpenGraph，并输出 `hreflang`（`zh-CN` / `en` / `x-default`）；
+- `sitemap.xml` 覆盖 cn / en 两套首页、3 个分类、10 个产品、15 个镜像详情、搜索/状态/关于/更新日志/常见问题，带 `alternates.languages`；
 - `robots.txt` 放行正文，屏蔽 `/_next/` 与 `/pagefind/`；
 - JSON-LD：`WebSite`（含 SearchAction）、`ItemList`（分类与产品版本）、`SoftwareApplication`（镜像详情）、`BreadcrumbList`、`HowTo`（首页四步向导）；
 - 语义化结构：每页一个 `h1`，分类/版本用 `h2`/`h3`，表格用 `dl`；

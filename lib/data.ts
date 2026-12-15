@@ -1,17 +1,24 @@
 import productsJson from "@/data/products.json";
+import productsEnJson from "@/data/products.en.json";
 import releasesJson from "@/data/releases.json";
 import linksJson from "@/data/links.json";
 import providersJson from "@/data/providers.json";
+import faqJson from "@/data/faq.json";
+import changelogJson from "@/data/changelog.json";
 import type {
+  ChangelogEntry,
+  FaqItem,
   Family,
   FamilyMeta,
   Link,
   LinkStatus,
   Product,
+  ProductEn,
   Provider,
   Release,
   SearchEntry,
 } from "./types";
+import { familyText, localeHref, providerNames, type Locale } from "./i18n";
 
 export const families: FamilyMeta[] = [
   {
@@ -190,20 +197,22 @@ export function getLinkSummary() {
 }
 
 /** 生成用于客户端即时搜索的精简索引 */
-export function buildSearchIndex(): SearchEntry[] {
+export function buildSearchIndex(locale: Locale): SearchEntry[] {
   const entries: SearchEntry[] = [];
+  const nameOf = (product: Product | undefined, slug: string) =>
+    (product ? localizedProduct(product, locale).name : slug) || slug;
 
   for (const release of releases) {
     const product = getProduct(release.product_slug);
     const group = familyMeta(product?.family ?? "windows");
-    const name = product?.name ?? release.product_slug;
+    const name = nameOf(product, release.product_slug);
     const versionInName = name.toLowerCase().includes(release.version.toLowerCase());
     entries.push({
       id: release.id,
       type: "release",
       title: versionInName ? name : `${name} ${release.version}`,
       subtitle: releaseSummary(release),
-      href: releaseHref(release.id),
+      href: localeHref(locale, `release/${release.id}/`),
       family: product?.family ?? "windows",
       keywords: [
         product?.name ?? "",
@@ -220,31 +229,68 @@ export function buildSearchIndex(): SearchEntry[] {
         release.sha256 ?? "",
       ].join(" "),
       meta: `≈ ${formatBytes(release.size_bytes)}`,
-      badge: release.latest ? "最新" : undefined,
+      badge: release.latest ? (locale === "cn" ? "最新" : "Latest") : undefined,
     });
   }
 
   for (const product of products) {
-    const group = familyMeta(product.family);
+    const localized = localizedProduct(product, locale);
     entries.push({
       id: `product-${product.slug}`,
       type: "product",
-      title: product.name,
-      subtitle: product.tagline,
-      href: productHref(product.slug),
+      title: localized.name,
+      subtitle: localized.tagline,
+      href: localeHref(locale, `product/${product.slug}/`),
       family: product.family,
       keywords: [
-        product.name,
+        localized.name,
         product.short_name,
         product.vendor,
         product.family,
-        group.name,
-        group.zh,
+        familyText[locale][product.family].label,
+        familyText[locale][product.family].zh,
         ...product.tags,
       ].join(" "),
-      meta: `${getProductReleases(product.slug).length} 个版本`,
+      meta:
+        locale === "cn"
+          ? `${getProductReleases(product.slug).length} 个版本`
+          : `${getProductReleases(product.slug).length} versions`,
     });
   }
 
   return entries;
 }
+
+const productsEn = productsEnJson as Record<string, ProductEn>;
+
+/** 带英文覆盖层 / 本地化家族描述的产品 */
+export function localizedProduct(product: Product, locale: Locale) {
+  if (locale === "cn") {
+    return {
+      ...product,
+      tagline: product.tagline,
+      description: product.description,
+      cadence: product.cadence,
+    };
+  }
+  const overlay = productsEn[product.slug];
+  return {
+    ...product,
+    tagline: overlay?.tagline ?? product.tagline,
+    description: overlay?.description ?? product.description,
+    cadence: overlay?.cadence ?? product.cadence,
+  };
+}
+
+export function productDisplayName(product: Product, locale: Locale): string {
+  return localizedProduct(product, locale).name;
+}
+
+export function providerLabel(id: string, locale: Locale): string {
+  return providerNames[locale][id] ?? id;
+}
+
+export const faqItems = faqJson as FaqItem[];
+export const changelogEntries = (changelogJson as ChangelogEntry[]).slice().sort((a, b) =>
+  a.date < b.date ? 1 : -1,
+);

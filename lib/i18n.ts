@@ -1,0 +1,440 @@
+import type { Family } from "./types";
+
+export const LOCALES = ["cn", "en"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "cn";
+
+export function isLocale(value: string | undefined): value is Locale {
+  return value === "cn" || value === "en";
+}
+
+/** `localeHref("en", "product/ubuntu/")` → `/en/product/ubuntu/` */
+export function localeHref(locale: Locale, path = ""): string {
+  const clean = path.replace(/^\/+|\/+$/g, "");
+  return clean ? `/${locale}/${clean}/` : `/${locale}/`;
+}
+
+export function otherLocale(locale: Locale): Locale {
+  return locale === "cn" ? "en" : "cn";
+}
+
+export const htmlLang: Record<Locale, string> = { cn: "zh-CN", en: "en" };
+export const openGraphLocale: Record<Locale, string> = { cn: "zh_CN", en: "en_US" };
+
+const cn = {
+  nav: { home: "首页", changelog: "更新日志", faq: "常见问题", search: "搜索" },
+  langSwitch: "English",
+  langButton: "切换语言",
+  hero: {
+    docLabel: "ISO 文档",
+    lines: ["下载你需要的系统镜像", "不用再翻十几个官网", "选几步", "就能拿到下载链接"],
+    sub1: "要重装系统？",
+    sub2: "想换一个 Linux 发行版？",
+    cta: "获取我的 ISO",
+    count: (n: number) => `${n} 个镜像版本已收录`,
+    chips: "热门直达",
+  },
+  flow: {
+    step1: "系统分类",
+    step2: "操作系统",
+    step3: "版本",
+    step4: "下载",
+    hint1: "先选一大类",
+    hint2: (n: number) => `${n} 个系统`,
+    hint3: (n: number) => `${n} 个版本`,
+    hint4: "比对校验码，再挑来源",
+    productsCount: (n: number) => `${n} 个产品`,
+    supported: "受支持",
+    discontinued: "已停止支持",
+    latest: "Latest",
+    emptyGroup: "这个分组下暂时没有版本，试试另一边。",
+    restart: "重新开始",
+    changeVersion: "换个版本",
+    locked: "先完成上一步",
+    downloadLink: "下载链接",
+    open: "打开",
+    dead: "失效",
+    membership: "需会员",
+    accessCode: (code: string) => `提取码 ${code}`,
+  },
+  release: {
+    filename: "文件名",
+    copyName: "复制文件名",
+    sha: "SHA-256",
+    shaMissing: "未收录 · 待补充",
+    shaOk: "官方校验码已收录",
+    copySha: "复制 SHA-256",
+    size: "体积",
+    version: "版本",
+    channel: "版本通道",
+    edition: "版本类型",
+    arch: "架构 / 语言",
+    releaseDate: "发布日期",
+    eol: "支持终止",
+    eolUnknown: "以官方公告为准",
+    notes: "安装说明",
+    freeSources: (n: number) => `无需会员 · ${n} 个来源`,
+    memberSources: (n: number) => `适合已有会员 · ${n} 个来源`,
+    officialPage: "厂商官方页面",
+    statusPage: "链接巡检状态",
+    verifyTitle: "下载后先校验",
+    verifyDesc: "在命令行执行下面任意一条，输出的哈希与上方 SHA-256 完全一致，才说明文件未被篡改。",
+    otherVersions: (name: string) => `${name} 的其他版本`,
+    usable: (n: number) => `${n} 个来源当前可用`,
+    shaHintYes: "含官方 SHA-256 校验码",
+    shaHintNo: "校验码待补充，下载后请自行核对",
+    breadcrumb: "镜像详情",
+  },
+  browse: { leading: "个产品", otherFamilies: "其他分类", searchAll: "搜索全部", tip: "点产品进入版本列表，或回首页分步挑选。" },
+  product: {
+    supportedGroup: (n: number) => `受支持 · ${n}`,
+    stoppedGroup: (n: number) => `已停止支持 · ${n}`,
+    otherProducts: (name: string) => `${name} 下的其他产品`,
+    officialPage: "厂商官方页面",
+    cadence: "版本策略",
+    count: (n: number) => `${n} 个版本`,
+  },
+  search: {
+    title: "搜索镜像",
+    lead: (releases: number, links: number) => `覆盖 ${releases} 个版本、${links} 条链接，输入系统名、版本号、语言或文件名即刻出结果`,
+    placeholder: "系统名、版本号、语言或文件名",
+    all: "全部",
+    common: "常用搜索",
+    found: (n: number) => `找到 ${n} 个结果`,
+    none: "没有匹配的版本，换个关键词试试",
+    truncated: (n: number) => `仅显示前 8 个，输入关键词可查看全部 ${n} 个`,
+    browse: "按分类浏览",
+    kindRelease: "镜像",
+    kindProduct: "产品",
+  },
+  status: {
+    title: "链接巡检状态",
+    lead: (active: number, unchecked: number, dead: number) => `${active} 条可用 · ${unchecked} 条待巡检 · ${dead} 条已失效`,
+    checked: (date: string) => `最近一次巡检 ${date}`,
+    waiting: "等待首轮巡检",
+    stats: ["可用", "待巡检", "已失效", "链接总数"],
+    byProvider: "按下载源统计",
+    table: ["来源", "可用", "待巡检", "失效", "最后探测"],
+    deadTitle: (n: number) => `已失效的链接 · ${n}`,
+    noneDead: "当前没有标记为失效的链接。",
+    mechanism: "巡检是怎么跑的",
+    steps: [
+      "GitHub Actions 按周定时运行 scripts/check_links.py。",
+      "脚本并发请求每个分享页，按关键字与状态码判断是否仍可访问。",
+      "结果写回 data/links.json 的 status 与 last_checked_at。",
+      "提交触发 Cloudflare Pages 重新构建，页面上的状态即时更新。",
+    ],
+    note: "巡检只确认分享页能否打开，不代表文件内容未被替换；下载后请用 SHA-256 自行校验。",
+    aboutLink: "了解数据来源与免责说明",
+    never: "未探测",
+  },
+  about: {
+    title: "关于 ISOLib",
+    lead: (releases: number, links: number, products: number) =>
+      `${releases} 个版本 · ${links} 条链接 · ${products} 个产品`,
+    lead2: (date: string) => `链接状态最近更新于 ${date}`,
+    leadFallback: "索引与巡检自建站起持续维护",
+    blocks: [
+      {
+        title: "这是什么",
+        paragraphs: [
+          "ISOLib 是一个系统镜像索引站。它不做文件托管，也不做下载加速，只负责把「哪个版本能下、文件叫什么、校验码是多少、有哪些来源」整理清楚。",
+          "镜像本体始终存放在厂商服务器或第三方网盘里，本站只记录官方公布的文件信息，以及公开分享的网盘链接。",
+        ],
+      },
+      {
+        title: "信息从哪里来",
+        paragraphs: [
+          "版本号、文件名、发布日期与 SHA-256 校验码均来自厂商官方页面或官方校验文件（例如 Ubuntu 的 SHA256SUMS、Rocky 的 CHECKSUM）。未能在官方渠道核实的字段会明确标注为「未收录 / 待补充」，不会用猜测值填充。",
+          "体积统一以 ≈ 展示，取自官方页面标注或按文件大小换算。",
+        ],
+      },
+      {
+        title: "为什么分会员与免会员",
+        paragraphs: [
+          "国内网盘普遍对非会员限速。与其指定一个「主盘」强迫所有人注册，不如把多个来源都列出来，由你根据自己已有的会员选择。",
+          "官方直链、BT 种子与 eD2k 始终免费；123 网盘、光鸭等在不限速额度内也可直接下载；夸克、百度、迅雷更适合已有会员的用户。",
+        ],
+      },
+      {
+        title: "链接失效怎么处理",
+        paragraphs: [
+          "巡检脚本按周期探测分享页，发现失效会把状态改为「已失效」，但不会自动替换成来源不明的链接——那正是镜像站最容易出安全问题的地方。",
+          "失效链接会保留在页面上并标注，等待人工重新上传后更新；新补的链接先标记为「待巡检」，验证通过后再转为「可用」。",
+        ],
+      },
+      {
+        title: "版权与免责",
+        paragraphs: [
+          "Windows、Office 等商业软件的版权归 Microsoft 所有，Linux 发行版归各自社区或基金会所有。本站不主张任何镜像文件的版权，也不提供激活、破解或绕过授权的方法。",
+          "所有链接均指向第三方公开分享页，本站无法保证其内容完整性、可用性与合法性。请在下载后使用 SHA-256 校验，并自行判断来源是否符合你的使用场景与授权条件。",
+        ],
+      },
+    ],
+    outro: "想直接开始挑？回首页分步向导，或查看链接巡检状态。",
+    outroHome: "首页的分步向导",
+    outroStatus: "链接巡检状态",
+  },
+  changelog: {
+    title: "更新日志",
+    lead: "镜像收录、链接补充与站点改动的记录。",
+    added: "新增",
+    updated: "更新",
+  },
+  faq: {
+    title: "常见问题",
+    lead: "关于 ISOLib、ISO 文件与安装的几个高频问题。",
+  },
+  footer: {
+    tagline1: "ISOLib 让你更快、更省事地拿到",
+    tagline2: "Windows 与 Linux 的系统 ISO",
+    cta: "获取我的 ISO",
+    count: (n: number) => `可用镜像版本：${n}`,
+    license: "关于与免责",
+    bugs: "巡检状态",
+    search: "搜索镜像",
+    contact: "反馈与建议",
+    mail: "联系",
+  },
+  notFound: {
+    title: "这一页不存在",
+    lead: "可能是版本已下架、链接已调整，或者地址拼错了。",
+    back: "回到首页",
+    browse: "按分类进入",
+  },
+  common: { home: "首页", officialPage: "厂商官方页面" },
+};
+
+type Dict = typeof cn;
+
+const en: Dict = {
+  nav: { home: "Home", changelog: "Changelog", faq: "FAQ", search: "Search" },
+  langSwitch: "中文",
+  langButton: "Switch language",
+  hero: {
+    docLabel: "ISO document",
+    lines: ["Download the ISO", "of the operating system", "you need", "in a few clicks"],
+    sub1: "Need to reset your computer?",
+    sub2: "Want to change your operating system?",
+    cta: "Get my ISO",
+    count: (n: number) => `${n} ISO versions available`,
+    chips: "Popular",
+  },
+  flow: {
+    step1: "Family",
+    step2: "Operating System",
+    step3: "Version",
+    step4: "Download",
+    hint1: "Pick a family first",
+    hint2: (n: number) => `${n} systems`,
+    hint3: (n: number) => `${n} versions`,
+    hint4: "Check the hash, then pick a source",
+    productsCount: (n: number) => `${n} products`,
+    supported: "Supported",
+    discontinued: "Discontinued",
+    latest: "Latest",
+    emptyGroup: "No versions in this group yet.",
+    restart: "Restart",
+    changeVersion: "Change version",
+    locked: "Finish the previous step",
+    downloadLink: "Download",
+    open: "Open",
+    dead: "Dead",
+    membership: "Members",
+    accessCode: (code: string) => `Code ${code}`,
+  },
+  release: {
+    filename: "File name",
+    copyName: "Copy file name",
+    sha: "SHA-256",
+    shaMissing: "Not collected · pending",
+    shaOk: "Official checksum collected",
+    copySha: "Copy SHA-256",
+    size: "Size",
+    version: "Version",
+    channel: "Release channel",
+    edition: "Edition",
+    arch: "Arch / Language",
+    releaseDate: "Release date",
+    eol: "End of support",
+    eolUnknown: "See vendor announcement",
+    notes: "Install notes",
+    freeSources: (n: number) => `No membership · ${n} sources`,
+    memberSources: (n: number) => `Best with membership · ${n} sources`,
+    officialPage: "Vendor page",
+    statusPage: "Link status",
+    verifyTitle: "Verify before installing",
+    verifyDesc: "Run any command below. The output must match the SHA-256 above exactly.",
+    otherVersions: (name: string) => `Other ${name} versions`,
+    usable: (n: number) => `${n} sources currently available`,
+    shaHintYes: "Includes the official SHA-256",
+    shaHintNo: "Checksum pending, verify on your own",
+    breadcrumb: "Release",
+  },
+  browse: { leading: "products", otherFamilies: "Other families", searchAll: "Search all", tip: "Pick a product to see versions, or use the home wizard." },
+  product: {
+    supportedGroup: (n: number) => `Supported · ${n}`,
+    stoppedGroup: (n: number) => `Discontinued · ${n}`,
+    otherProducts: (name: string) => `More in ${name}`,
+    officialPage: "Vendor page",
+    cadence: "Cadence",
+    count: (n: number) => `${n} versions`,
+  },
+  search: {
+    title: "Search",
+    lead: (releases: number, links: number) =>
+      `${releases} versions and ${links} links indexed. Search by system, version, language or file name.`,
+    placeholder: "System, version, language or file name",
+    all: "All",
+    common: "Popular searches",
+    found: (n: number) => `${n} results`,
+    none: "No matching version. Try another keyword.",
+    truncated: (n: number) => `Showing the first 8 of ${n}, type to narrow down`,
+    browse: "Browse by family",
+    kindRelease: "ISO",
+    kindProduct: "Product",
+  },
+  status: {
+    title: "Link status",
+    lead: (active: number, unchecked: number, dead: number) => `${active} alive · ${unchecked} pending · ${dead} dead`,
+    checked: (date: string) => `Last check ${date}`,
+    waiting: "Awaiting the first check",
+    stats: ["Alive", "Pending", "Dead", "Total links"],
+    byProvider: "By download source",
+    table: ["Source", "Alive", "Pending", "Dead", "Last check"],
+    deadTitle: (n: number) => `Dead links · ${n}`,
+    noneDead: "No link is currently marked as dead.",
+    mechanism: "How the check runs",
+    steps: [
+      "GitHub Actions runs scripts/check_links.py on a weekly schedule.",
+      "The script requests every share page and decides by status code and keywords.",
+      "Results are written back to status and last_checked_at in data/links.json.",
+      "The commit triggers a Cloudflare Pages rebuild, so the page reflects the new state.",
+    ],
+    note: "A check only proves the share page still opens, not that the file is unchanged. Always verify with SHA-256.",
+    aboutLink: "Data sources and disclaimer",
+    never: "never",
+  },
+  about: {
+    title: "About ISOLib",
+    lead: (releases: number, links: number, products: number) =>
+      `${releases} versions · ${links} links · ${products} products`,
+    lead2: (date: string) => `Link status last updated ${date}`,
+    leadFallback: "Index and link checks have been maintained since launch",
+    blocks: [
+      {
+        title: "What this is",
+        paragraphs: [
+          "ISOLib is an index, not a mirror. It does not host files or accelerate downloads. It only answers: which version can be downloaded, what the file is called, what its checksum is, and where it is shared.",
+          "The images always live on vendor servers or third-party cloud drives. This site records the official file facts plus publicly shared links.",
+        ],
+      },
+      {
+        title: "Where the data comes from",
+        paragraphs: [
+          "Version numbers, file names, release dates and SHA-256 hashes come from vendor pages or official checksum files (Ubuntu SHA256SUMS, Rocky CHECKSUM, and so on). Fields that cannot be confirmed officially are marked as not collected rather than filled with guesses.",
+          "Sizes are shown with ≈ and converted from the official file size.",
+        ],
+      },
+      {
+        title: "Why links are split by membership",
+        paragraphs: [
+          "Chinese cloud drives throttle free users. Instead of forcing one provider on everyone, every source is listed so you can use the membership you already have.",
+          "Official mirrors, torrents and eD2k are always free; 123Pan and Guangya work within their free quota; Quark, Baidu and Xunlei suit users who already pay for them.",
+        ],
+      },
+      {
+        title: "What happens when a link dies",
+        paragraphs: [
+          "The checker probes share pages on a schedule. A dead page is marked dead but never silently replaced with an unknown source — that is exactly where mirror sites get unsafe.",
+          "Dead links stay visible with a label until a human uploads a replacement; new links start as pending and become alive after verification.",
+        ],
+      },
+      {
+        title: "Copyright and disclaimer",
+        paragraphs: [
+          "Windows and Office are Microsoft products; Linux distributions belong to their communities and foundations. This site claims no copyright over any image and provides no activation or cracking method.",
+          "Every link points to a third-party public share page. File integrity, availability and legality cannot be guaranteed. Verify with SHA-256 and judge whether the source fits your licence.",
+        ],
+      },
+    ],
+    outro: "Want to start right away? Go back to the home wizard or check link status.",
+    outroHome: "home wizard",
+    outroStatus: "link status",
+  },
+  changelog: {
+    title: "Changelog",
+    lead: "New images, added links and site changes.",
+    added: "added",
+    updated: "updated",
+  },
+  faq: {
+    title: "FAQ",
+    lead: "Common questions about ISOLib, ISO files and installing a system.",
+  },
+  footer: {
+    tagline1: "ISOLib helps you download Windows",
+    tagline2: "and Linux ISO easier and faster",
+    cta: "Get my ISO",
+    count: (n: number) => `ISO versions available: ${n}`,
+    license: "About & disclaimer",
+    bugs: "Link status",
+    search: "Search",
+    contact: "Bugs & suggestions",
+    mail: "Contact",
+  },
+  notFound: {
+    title: "This page does not exist",
+    lead: "The version may be retired, the link moved, or the address is wrong.",
+    back: "Back home",
+    browse: "Browse by family",
+  },
+  common: { home: "Home", officialPage: "Vendor page" },
+};
+
+export const dict: Record<Locale, Dict> = { cn, en };
+
+export function t(locale: Locale): Dict {
+  return dict[locale];
+}
+
+export const familyText: Record<Locale, Record<Family, { label: string; zh: string; desc: string }>> = {
+  cn: {
+    windows: { label: "Windows", zh: "桌面与服务器系统", desc: "Windows 11 / 10 / Server 的官方 ISO，含 Multi-Edition 与企业评估版。" },
+    linux: { label: "Linux", zh: "发行版镜像", desc: "Ubuntu、Debian、Rocky、Fedora、Arch，覆盖桌面与服务器场景。" },
+    office: { label: "Office", zh: "办公套件", desc: "Office 2021 与 Office LTSC 2024 的批量授权离线镜像。" },
+  },
+  en: {
+    windows: { label: "Windows", zh: "Desktop & server", desc: "Official Windows 11 / 10 / Server ISOs, Multi-Edition and evaluation builds." },
+    linux: { label: "Linux", zh: "Distributions", desc: "Ubuntu, Debian, Rocky, Fedora and Arch for desktop and server use." },
+    office: { label: "Office", zh: "Productivity suites", desc: "Volume-licensed offline images for Office 2021 and Office LTSC 2024." },
+  },
+};
+
+export const providerNames: Record<Locale, Record<string, string>> = {
+  cn: {
+    official: "官方直链",
+    "123": "123 网盘",
+    quark: "夸克网盘",
+    baidu: "百度网盘",
+    xunlei: "迅雷云盘",
+    guangya: "光鸭云盘",
+    ed2k: "eD2k 链接",
+    torrent: "BT 种子",
+  },
+  en: {
+    official: "Official mirror",
+    "123": "123Pan",
+    quark: "Quark",
+    baidu: "Baidu Netdisk",
+    xunlei: "Xunlei",
+    guangya: "Guangya",
+    ed2k: "eD2k link",
+    torrent: "BitTorrent",
+  },
+};
+
+export const statusNames: Record<Locale, Record<string, string>> = {
+  cn: { active: "可用", dead: "已失效", unchecked: "待巡检" },
+  en: { active: "alive", dead: "dead", unchecked: "pending" },
+};

@@ -1,0 +1,333 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowUpRight, ChevronRight, ExternalLink, TriangleAlert } from "lucide-react";
+import {
+  formatBytes,
+  formatDate,
+  getLinkGroups,
+  getProduct,
+  getProductReleases,
+  getRelease,
+  localizedProduct,
+  providerLabel,
+  releaseSummary,
+  releases,
+} from "@/lib/data";
+import { familyText, isLocale, localeHref, statusNames, t, type Locale } from "@/lib/i18n";
+import { ContentPage } from "@/components/content-page";
+import { CopyButton } from "@/components/copy-button";
+import { absoluteUrl } from "@/lib/utils";
+
+export function generateStaticParams() {
+  return ["cn", "en"].flatMap((locale) => releases.map((r) => ({ locale, id: r.id })));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}): Promise<Metadata> {
+  const { locale: raw, id } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "cn";
+  const release = getRelease(id);
+  if (!release) return {};
+  const product = getProduct(release.product_slug);
+  if (!product) return {};
+  const local = localizedProduct(product, locale);
+  const title =
+    locale === "cn"
+      ? `${local.name} ${release.version} ${release.arch} ${release.language_name} 下载`
+      : `${local.name} ${release.version} ${release.arch} ${release.language_name} download`;
+
+  return {
+    title,
+    description:
+      locale === "cn"
+        ? `文件 ${release.filename}，约 ${formatBytes(release.size_bytes)}，${
+            release.sha256 ? "SHA-256 已收录，" : ""
+          }提供官方直链、网盘镜像与 eD2k 等多种下载方式。`
+        : `${release.filename}, about ${formatBytes(release.size_bytes)}. Official mirror, cloud-drive copies and eD2k links available.`,
+    alternates: {
+      canonical: `/${locale}/release/${id}/`,
+      languages: { "zh-CN": `/cn/release/${id}/`, en: `/en/release/${id}/` },
+    },
+    openGraph: {
+      url: absoluteUrl(`/${locale}/release/${id}/`),
+      description: releaseSummary(release),
+    },
+  };
+}
+
+const statusDot: Record<string, string> = {
+  active: "bg-emerald-500",
+  dead: "bg-rose-500",
+  unchecked: "bg-amber-400",
+};
+
+export default async function ReleasePage({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}) {
+  const { locale: raw, id } = await params;
+  const locale: Locale = isLocale(raw) ? raw : "cn";
+  const dict = t(locale);
+  const release = getRelease(id);
+  if (!release) notFound();
+  const product = getProduct(release.product_slug);
+  if (!product) notFound();
+
+  const local = localizedProduct(product, locale);
+  const groups = getLinkGroups(release.id);
+  const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
+  const usable = [...groups.free, ...groups.member].filter((l) => l.status === "active").length;
+
+  const cmd = {
+    windows: `certutil -hashfile "${release.filename}" SHA256`,
+    macos: `shasum -a 256 "${release.filename}"`,
+    linux: `sha256sum "${release.filename}"`,
+  };
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: `${local.name} ${release.version}`,
+    applicationCategory: "OperatingSystem",
+    operatingSystem: product.family === "office" ? "Windows" : local.name,
+    softwareVersion: release.version,
+    fileSize: formatBytes(release.size_bytes),
+    downloadUrl: release.official_url,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "CNY" },
+    url: absoluteUrl(`/${locale}/release/${id}/`),
+  };
+
+  const linkRow = (link: (typeof groups.free)[number]) => (
+    <div
+      key={link.id}
+      className={`flex items-center gap-3 rounded-xl border border-amethyst-100 px-3.5 py-2.5 ${
+        link.status === "dead" ? "opacity-60" : ""
+      }`}
+    >
+      <span className={`size-1.5 shrink-0 rounded-full ${statusDot[link.status]}`} />
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[0.875rem] font-medium text-ink-900">
+            {providerLabel(link.provider, locale)}
+          </span>
+          {link.requires_membership ? (
+            <span className="rounded bg-amber-50 px-1 py-px text-[10px] text-amber-700">
+              {dict.flow.membership}
+            </span>
+          ) : null}
+          <span className="text-[11px] text-ink-400">{statusNames[locale][link.status]}</span>
+        </span>
+        {link.access_code ? (
+          <span className="mt-0.5 block text-[11px] text-ink-400">
+            {dict.flow.accessCode(link.access_code)}
+          </span>
+        ) : link.note ? (
+          <span className="mt-0.5 block truncate text-[11px] text-ink-400">{link.note}</span>
+        ) : null}
+      </span>
+      {link.status === "dead" ? (
+        <span className="shrink-0 text-[11.5px] text-ink-400">{dict.flow.dead}</span>
+      ) : (
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary shrink-0"
+        >
+          {dict.flow.open}
+          <ArrowUpRight className="size-3.5" />
+        </a>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ContentPage
+        title={`${local.name} ${release.version}`}
+        lead={
+          <>
+            {releaseSummary(release)} · {dict.release.usable(usable)}
+            <br />
+            {release.sha256 ? dict.release.shaHintYes : dict.release.shaHintNo}
+          </>
+        }
+      >
+        <nav
+          className="mb-6 flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
+          aria-label="breadcrumb"
+        >
+          <Link href={localeHref(locale)} className="hover:text-amethyst-500">
+            {dict.common.home}
+          </Link>
+          <ChevronRight className="size-3" />
+          <Link
+            href={localeHref(locale, `browse/${product.family}/`)}
+            className="hover:text-amethyst-500"
+          >
+            {familyText[locale][product.family].label}
+          </Link>
+          <ChevronRight className="size-3" />
+          <Link
+            href={localeHref(locale, `product/${product.slug}/`)}
+            className="hover:text-amethyst-500"
+          >
+            {local.name}
+          </Link>
+          <ChevronRight className="size-3" />
+          <span className="text-ink-600">{release.version}</span>
+        </nav>
+
+        <div className="download-card">
+          <div className="px-5 pb-4 pt-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[0.8125rem] text-ink-400">{dict.release.filename}</p>
+                <p className="mt-1 break-all font-mono text-[0.8125rem] leading-5 text-ink-900">
+                  {release.filename}
+                </p>
+              </div>
+              <CopyButton value={release.filename} compact label={dict.release.copyName} />
+            </div>
+          </div>
+
+          <dl>
+            <div className="meta-row">
+              <dt>{dict.release.sha}</dt>
+              <dd>
+                {release.sha256 ? (
+                  <span className="font-mono text-[0.75rem]">{release.sha256}</span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-amber-600">
+                    <TriangleAlert className="size-3" />
+                    {dict.release.shaMissing}
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.size}</dt>
+              <dd>≈ {formatBytes(release.size_bytes)}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.version}</dt>
+              <dd>
+                {release.version} · {release.build} · {release.channel}
+              </dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.edition}</dt>
+              <dd>{release.edition}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.arch}</dt>
+              <dd>
+                {release.arch} · {release.language_name} ({release.language})
+              </dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.releaseDate}</dt>
+              <dd>{formatDate(release.release_date)}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.eol}</dt>
+              <dd>{release.eol ? formatDate(release.eol) : dict.release.eolUnknown}</dd>
+            </div>
+            {release.notes && locale === "cn" ? (
+              <div className="meta-row">
+                <dt>{dict.release.notes}</dt>
+                <dd className="text-[0.8125rem] leading-5 text-ink-600">{release.notes}</dd>
+              </div>
+            ) : null}
+          </dl>
+
+          <div className="border-t border-[#f0eff8] px-5 py-4">
+            <p className="text-[0.8125rem] font-semibold text-amethyst-600">
+              {dict.release.freeSources(groups.free.length)}
+            </p>
+            <div className="mt-3 space-y-2">{groups.free.map(linkRow)}</div>
+
+            {groups.member.length ? (
+              <>
+                <p className="mt-6 text-[0.8125rem] font-semibold text-amethyst-600">
+                  {dict.release.memberSources(groups.member.length)}
+                </p>
+                <div className="mt-3 space-y-2">{groups.member.map(linkRow)}</div>
+              </>
+            ) : null}
+
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <a
+                href={release.official_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
+              >
+                {dict.release.officialPage}
+                <ExternalLink className="size-3.5" />
+              </a>
+              <Link
+                href={localeHref(locale, "status/")}
+                className="text-[0.8125rem] text-ink-400 hover:text-amethyst-600"
+              >
+                {dict.release.statusPage}
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl border border-amethyst-100 bg-amethyst-50/60 px-5 py-4">
+          <p className="text-[0.875rem] font-semibold text-amethyst-700">
+            {dict.release.verifyTitle}
+          </p>
+          <p className="mt-1 text-[0.8125rem] leading-6 text-ink-400">{dict.release.verifyDesc}</p>
+          <div className="mt-3 space-y-2">
+            {(
+              [
+                ["Windows", cmd.windows],
+                ["macOS", cmd.macos],
+                ["Linux", cmd.linux],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
+                <span className="w-16 shrink-0 text-[11.5px] text-ink-400">{label}</span>
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[10.5px] text-ink-900">
+                  {value}
+                </code>
+                <CopyButton value={value} compact label={`${label} ${dict.release.verifyTitle}`} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {others.length ? (
+          <>
+            <p className="mt-10 text-center text-[0.8125rem] text-ink-400">
+              {dict.release.otherVersions(local.name)}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              {others.map((item) => (
+                <Link
+                  key={item.id}
+                  href={localeHref(locale, `release/${item.id}/`)}
+                  className="rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                >
+                  {item.version} · {item.arch}
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : null}
+      </ContentPage>
+    </>
+  );
+}

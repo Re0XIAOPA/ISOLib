@@ -1,0 +1,73 @@
+[
+  {
+    "date": "2026-12-15",
+    "items": [
+      {
+        "type": "updated",
+        "text": {
+          "cn": "站点界面重做：紫色顶栏与步骤式向导、内页白底大标题、紫色页脚 CTA。",
+          "en": "Redesigned the whole interface: purple top bar, step wizard, light content pages and a purple footer CTA."
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "新增英文站点 /en，与中文站点 /cn 同步更新；顶栏可一键切换语言。",
+          "en": "Added the English site at /en alongside the Chinese /cn, with a one-click language switch in the top bar."
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "新增更新日志与常见问题两个页面。",
+          "en": "Added the Changelog and FAQ pages."
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "items": [
+      {
+        "type": "updated",
+        "text": {
+          "cn": "补全 Ubuntu 24.04.5.1 Desktop 与 24.04.5 Live Server 的官方 SHA-256。",
+          "en": "Added the official SHA-256 values for Ubuntu 24.04.5.1 Desktop and 24.04.5 Live Server."
+        }
+      },
+      {
+        "type": "updated",
+        "text": {
+          "cn": "补全 Rocky Linux 9.9 DVD 与 Minimal 的官方校验码。",
+          "en": "Added the official checksums for Rocky Linux 9.9 DVD and Minimal."
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "items": [
+      {
+        "type": "added",
+        "text": {
+          "cn": "首批收录 15 个镜像版本：Windows 11 25H2 / 24H2、Windows 10 22H2、Windows Server 2025、Ubuntu 24.04 LTS、Debian 13、Rocky 9.9、Fedora 44、Arch、Office 2021 与 Office LTSC 2024。",
+          "en": "First batch of 15 images: Windows 11 25H2 / 24H2, Windows 10 22H2, Windows Server 2025, Ubuntu 24.04 LTS, Debian 13, Rocky 9.9, Fedora 44, Arch, Office 2021 and Office LTSC 2024."
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "接入 123 网盘、夸克、百度、迅雷、光鸭、eD2k 与 BT 共 8 类下载来源。",
+          "en": "Connected eight kinds of download sources: 123Pan, Quark, Baidu, Xunlei, Guangya, eD2k and BitTorrent."
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "链接巡检脚本上线，GitHub Actions 每周探测一次分享页有效性。",
+          "en": "Link checker launched; GitHub Actions probes every share page weekly."
+        }
+      }
+    ]
+  }
+]

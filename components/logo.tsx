@@ -3,22 +3,30 @@ import { cn } from "@/lib/utils";
 /** ISOLib 标识：光盘意象 */
 export function Logo({
   tone = "brand",
+  size = 36,
   className,
 }: {
   tone?: "brand" | "light";
+  size?: number;
   className?: string;
 }) {
   return (
     <span
       className={cn(
-        "grid size-9 place-items-center rounded-[10px]",
+        "grid place-items-center rounded-[10px]",
         tone === "light"
           ? "bg-white text-amethyst-500"
           : "bg-amethyst-500 text-white shadow-[0_8px_20px_-10px_rgb(48_38_137/0.7)]",
         className,
       )}
+      style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 24 24" fill="none" className="size-5" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        style={{ width: size * 0.56, height: size * 0.56 }}
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="7.2" stroke="currentColor" strokeWidth="1.8" />
         <circle cx="12" cy="12" r="3.1" stroke="currentColor" strokeWidth="1.8" />
         <circle cx="12" cy="12" r="0.9" fill="currentColor" />
@@ -38,7 +46,7 @@ export function Wordmark({
     <span className={cn("flex items-center gap-2", className)}>
       <span
         className={cn(
-          "text-[15px] font-bold tracking-tight",
+          "text-[17px] font-bold tracking-tight",
           tone === "light" ? "text-white" : "text-ink-900",
         )}
       >
