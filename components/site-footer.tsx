@@ -9,13 +9,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer className="footer-cta">
-      <div className="container-page py-16">
-        <div className="flex justify-center text-amethyst-500">
+      <div className="container-page py-14">
+        <div className="flex justify-center text-white">
           <IsoDisc className="size-16" strokeWidth={1.5} />
         </div>
 
-        <p className="mt-4 text-[2.5rem] font-extrabold leading-none tracking-tight">{SITE.name}</p>
-        <p className="mx-auto mt-5 max-w-[620px] text-[1.125rem] font-medium leading-8 sm:text-[1.375rem] sm:leading-9 text-ink-600">
+        <p className="mt-4 text-[2.25rem] font-extrabold leading-none tracking-tight text-white">{SITE.name}</p>
+        <p className="mx-auto mt-5 max-w-[620px] text-[1.125rem] font-medium leading-8 sm:text-[1.375rem] sm:leading-9 text-white/85">
           {dict.footer.tagline1}
           <br />
           {dict.footer.tagline2}
@@ -44,7 +44,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           ) : null}
         </div>
 
-        <p className="mt-8 text-[0.875rem] text-ink-400">
+        <p className="mt-8 text-[0.875rem] text-white/65">
           © {new Date().getFullYear()} {SITE.domain}
           {SITE.icp ? ` · ${SITE.icp}` : ""}
         </p>

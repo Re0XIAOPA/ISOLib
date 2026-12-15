@@ -11,7 +11,7 @@ export function ContentPage({
   children: ReactNode;
 }) {
   return (
-    <div className="container-page pb-24 pt-16">
+    <div className="content-page container-page pb-20 pt-12">
       <h1 className="page-title">{title}</h1>
       {lead ? (
         <div className="mt-4 max-w-[720px] text-[1.0625rem] leading-8 text-ink-600">{lead}</div>

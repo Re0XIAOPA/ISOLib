@@ -5,8 +5,8 @@
       {
         "type": "updated",
         "text": {
-          "cn": "界面按 toolstd 品牌蓝重做：顶栏、分步向导、内页大标题与页脚 CTA 统一配色，字号整体放大。",
-          "en": "Reworked the interface around the toolstd blue: one palette for the top bar, step wizard, page titles and footer CTA, with larger type throughout."
+          "cn": "顶栏与页脚改为品牌蓝紫渐变，字号与内容宽度按 os.click 实测收紧，并补上分步淡入与平滑滚动动画；拉丁字体改用自托管 Archivo。",
+          "en": "The top bar and footer now use a blue-to-violet brand gradient; type sizes and content widths were tightened to match os.click, with staged fade-in and smooth scrolling, and self-hosted Archivo for Latin text."
         }
       },
       {

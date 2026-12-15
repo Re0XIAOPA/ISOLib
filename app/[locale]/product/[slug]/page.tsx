@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Archive, ChevronRight, ExternalLink } from "lucide-react";
+import { ChevronRight, Tag } from "lucide-react";
 import {
   formatBytes,
   formatDate,
@@ -92,7 +92,7 @@ export default async function ProductPage({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Archive className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
+              <Tag className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
               <span className="text-[1.1875rem] font-bold text-ink-900">
                 {versionLabel(locale, lead.version)}
               </span>
@@ -191,15 +191,6 @@ export default async function ProductPage({
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-6 text-[0.9375rem]">
-            <a
-              href={product.official_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-amethyst-600 hover:underline"
-            >
-              {dict.product.officialPage}
-              <ExternalLink className="size-3.5" />
-            </a>
             <span className="text-ink-400">
               {dict.product.cadence} · {local.cadence}
             </span>

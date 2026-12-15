@@ -95,12 +95,14 @@ function StepBlock({
   title,
   hint,
   innerRef,
+  wide,
   children,
 }: {
   index: number;
   title: string;
   hint?: string;
   innerRef?: React.Ref<HTMLDivElement>;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -110,7 +112,7 @@ function StepBlock({
       </div>
       <h2 className="step-title">{title}</h2>
       {hint ? <p className="step-hint">{hint}</p> : null}
-      <div className="mx-auto mt-8 w-full max-w-[920px] space-y-2.5">{children}</div>
+      <div className={cn("mx-auto mt-7 w-full space-y-3", wide ? "max-w-[512px] md:max-w-[672px]" : "max-w-[512px] md:max-w-[576px]")}>{children}</div>
     </section>
   );
 }
@@ -182,7 +184,7 @@ export function FlowSteps({
   }
 
   return (
-    <div className="container-flow pb-20 pt-20">
+    <div className="container-flow pb-16 pt-10 md:pt-12">
       {/* 1 · 大类 */}
       <StepBlock index={1} title={dict.flow.step1} hint={dict.flow.hint1}>
         {families.map((item) => (
@@ -207,7 +209,7 @@ export function FlowSteps({
 
       {/* 2 · 操作系统 */}
       {family ? (
-        <div ref={step2Ref} className="mt-28">
+        <div ref={step2Ref} className="mt-16 md:mt-20">
           <StepBlock index={2} title={dict.flow.step2} hint={dict.flow.hint2(familyProducts.length)}>
             {familyProducts.map((item) => (
               <button
@@ -233,7 +235,7 @@ export function FlowSteps({
 
       {/* 3 · 版本：同一版本只出现一次 */}
       {product ? (
-        <div ref={step3Ref} className="mt-28">
+        <div ref={step3Ref} className="mt-16 md:mt-20">
           <StepBlock index={3} title={dict.flow.step3} hint={dict.flow.hint3(allGroups.length)}>
             <div className="flex justify-center pb-2">
               <div className="segment" role="tablist" aria-label={dict.flow.step3}>
@@ -292,7 +294,7 @@ export function FlowSteps({
 
       {/* 4 · 语言与版本类型：同一版本存在多个镜像时才出现 */}
       {selectedGroup && needsVariantStep ? (
-        <div ref={step4Ref} className="mt-28">
+        <div ref={step4Ref} className="mt-16 md:mt-20">
           <StepBlock
             index={4}
             title={dict.flow.stepVariant}
@@ -330,8 +332,8 @@ export function FlowSteps({
 
       {/* 4/5 · 下载 */}
       {release ? (
-        <div ref={step5Ref} className="mt-28">
-          <StepBlock index={downloadStep} title={dict.flow.step4} hint={dict.flow.hint4}>
+        <div ref={step5Ref} className="mt-16 md:mt-20">
+          <StepBlock index={downloadStep} title={dict.flow.step4} hint={dict.flow.hint4} wide>
             <div className="download-card">
               <div className="px-5 pb-4 pt-5">
                 <div className="flex items-start justify-between gap-3">
@@ -441,7 +443,7 @@ export function FlowSteps({
       ) : null}
 
       {family ? (
-        <div className="mt-14 flex flex-wrap justify-center gap-3">
+        <div className="mt-12 flex flex-wrap justify-center gap-3">
           {vkey ? (
             <button
               type="button"
