@@ -24,7 +24,7 @@ export const htmlLang: Record<Locale, string> = { cn: "zh-CN", en: "en" };
 export const openGraphLocale: Record<Locale, string> = { cn: "zh_CN", en: "en_US" };
 
 const cn = {
-  nav: { home: "首页", changelog: "更新日志", faq: "常见问题" },
+  nav: { home: "首页", changelog: "更新日志", faq: "常见问题", menu: "打开菜单", close: "收起菜单" },
   langSwitch: "English",
   langButton: "切换语言",
   hero: {
@@ -52,9 +52,18 @@ const cn = {
     latest: "最新",
     emptyGroup: "这一组暂无版本，切换到另一边查看。",
     variantCount: (n: number) => `${n} 个镜像`,
-    stepVariant: "语言与系统架构",
-    hintVariant: (n: number) => `同一版本有 ${n} 个镜像，先选语言，再核对系统架构与版本类型`,
-    autoLang: "已按浏览器语言标出推荐项",
+    stepBuild: "版本构建",
+    stepEdition: "版本类型",
+    stepMedia: "镜像类型",
+    stepLanguage: "语言",
+    stepArch: "系统架构",
+    hintAttr: (n: number) => `${n} 个可选`,
+    hintDownload: "先核对 SHA-256 与体积，再挑一个来源",
+    service: "服务",
+    server: "Server",
+    mirror: "镜像站",
+    pansite: "网盘",
+    download: "下载",
     recommended: "推荐",
     changeVersion: "换一个版本",
     restart: "重新开始",
@@ -129,7 +138,7 @@ const cn = {
     never: "未探测",
     viewAll: "查看全部链接",
     viewAllHint: "按产品与版本展开，逐条查看文件名、校验码与全部来源",
-    allTitle: "全部下载链接",
+    allTitle: "全部镜像",
     allLead: "左侧按产品筛选，右侧展开版本即可查看每个下载源与巡检状态。",
     filterByProduct: "按产品筛选",
     filterAll: "全部产品",
@@ -167,7 +176,7 @@ const cn = {
         title: "为什么有的来源标注「需登录」",
         paragraphs: [
           "夸克、百度、迅雷等网盘的分享页要求先登录对应账号才能查看文件。网页无法判断你是否开通会员，因此只标注「需登录」，不写「需会员」。",
-          "官方直链只保留厂商当前仍在提供的版本；厂商通常不归档旧版本，旧版本只保留网盘镜像与校验码。123 网盘与光鸭可直接打开。是否限速由各家自己的规则决定，本站不做承诺。",
+          "官方直链只保留厂商当前仍在提供的版本；厂商通常不归档旧版本，旧版本只保留网盘镜像与校验码。镜像站（清华、中科大、阿里云、华为云）提供的是官方发布的同名文件直链，下载后同样建议校对 SHA-256。123 网盘与光鸭可直接打开，是否限速由各家规则决定，本站不做承诺。",
         ],
       },
       {
@@ -181,7 +190,7 @@ const cn = {
         title: "版权与免责",
         paragraphs: [
           "Windows、Office 等商业软件的版权归 Microsoft 所有，Linux 发行版归各自社区或基金会所有。本站不主张任何镜像文件的版权，也不提供激活、破解或绕过授权的方法。",
-          "所有链接均指向第三方公开分享页，本站无法保证其内容完整性、可用性与合法性。请在下载后使用 SHA-256 校验，并自行判断来源是否符合你的使用场景与授权条件。",
+          "所有链接均指向第三方公开分享页或公共镜像站，本站无法保证其内容完整性、可用性与合法性。请在下载后使用 SHA-256 校验，并自行判断来源是否符合你的使用场景与授权条件。",
         ],
       },
     ],
@@ -206,10 +215,10 @@ const cn = {
     tagline2: "按系统与版本筛选，即可获取下载地址",
     cta: "开始筛选",
     count: (n: number) => `可用镜像版本：${n}`,
-    license: "关于与免责",
+    license: "关于本站",
     bugs: "巡检状态",
-    allLinks: "全部下载链接",
-    contact: "反馈与建议",
+    allLinks: "全部镜像",
+    contact: "反馈建议",
     mail: "联系",
   },
   notFound: {
@@ -224,7 +233,7 @@ const cn = {
 type Dict = typeof cn;
 
 const en: Dict = {
-  nav: { home: "Home", changelog: "Changelog", faq: "FAQ" },
+  nav: { home: "Home", changelog: "Changelog", faq: "FAQ", menu: "Open menu", close: "Close menu" },
   langSwitch: "中文",
   langButton: "Switch language",
   hero: {
@@ -252,9 +261,18 @@ const en: Dict = {
     latest: "Latest",
     emptyGroup: "No versions in this group. Switch to the other tab.",
     variantCount: (n: number) => `${n} images`,
-    stepVariant: "Language and system architecture",
-    hintVariant: (n: number) => `${n} images for this version; choose a language, then check system architecture and edition`,
-    autoLang: "The recommended image is highlighted from your browser language",
+    stepBuild: "Build",
+    stepEdition: "Edition",
+    stepMedia: "Media",
+    stepLanguage: "Language",
+    stepArch: "Architecture",
+    hintAttr: (n: number) => `${n} options`,
+    hintDownload: "Check the SHA-256 and size, then pick a source",
+    service: "Service",
+    server: "Server",
+    mirror: "Mirror",
+    pansite: "Cloud drive",
+    download: "Download",
     recommended: "Recommended",
     changeVersion: "Change version",
     restart: "Restart",
@@ -329,7 +347,7 @@ const en: Dict = {
     never: "never",
     viewAll: "View all links",
     viewAllHint: "Browse every product and version, with filenames, checksums and all sources",
-    allTitle: "All download links",
+    allTitle: "All images",
     allLead: "Filter by product on the left, then expand a version to inspect every source and its status.",
     filterByProduct: "Filter by product",
     filterAll: "All products",
@@ -367,7 +385,7 @@ const en: Dict = {
         title: "Why some sources say “sign in”",
         paragraphs: [
           "Share pages on Quark, Baidu and Xunlei ask you to sign in before they show a file. A website cannot see whether you hold a paid plan, so the label says “sign in”, not “membership required”.",
-          "Official mirrors are kept only for versions the vendor still publishes; older releases are usually not archived, so they keep cloud-drive copies and checksums only. 123Pan and Guangya open directly. Speed limits are set by each provider and are not promised here.",
+          "Official mirrors are kept only for versions the vendor still publishes; older releases are usually not archived, so they keep cloud-drive copies and checksums only. University and cloud mirrors (TUNA, USTC, Aliyun, Huawei Cloud) serve the same official file directly, so verify its SHA-256 after downloading. 123Pan and Guangya open directly; speed limits are set by each provider.",
         ],
       },
       {
@@ -381,7 +399,7 @@ const en: Dict = {
         title: "Copyright and disclaimer",
         paragraphs: [
           "Windows and Office are Microsoft products; Linux distributions belong to their communities and foundations. This site claims no copyright over any image and provides no activation or cracking method.",
-          "Every link points to a third-party public share page. File integrity, availability and legality cannot be guaranteed. Verify with SHA-256 and judge whether the source fits your licence.",
+          "Every link points to a third-party public share page or a public mirror. File integrity, availability and legality cannot be guaranteed. Verify with SHA-256 and judge whether the source fits your licence.",
         ],
       },
     ],
@@ -406,10 +424,10 @@ const en: Dict = {
     tagline2: "filter by system and version, then download",
     cta: "Pick an ISO",
     count: (n: number) => `ISO versions available: ${n}`,
-    license: "About & disclaimer",
+    license: "About",
     bugs: "Link status",
-    allLinks: "All download links",
-    contact: "Bugs & suggestions",
+    allLinks: "All images",
+    contact: "Feedback",
     mail: "Contact",
   },
   notFound: {
@@ -429,20 +447,24 @@ export function t(locale: Locale): Dict {
 
 export const familyText: Record<Locale, Record<Family, { label: string; zh: string; desc: string }>> = {
   cn: {
-    windows: { label: "Windows", zh: "桌面与服务器系统", desc: "Windows 11 / 10 / Server 的官方 ISO，含 Multi-Edition 与企业评估版。" },
-    linux: { label: "Linux", zh: "发行版镜像", desc: "Ubuntu、Debian、Rocky、Fedora、Arch，覆盖桌面与服务器场景。" },
-    office: { label: "Office", zh: "办公套件", desc: "Office 2021 与 Office LTSC 2024 的批量授权离线镜像。" },
+    windows: { label: "Windows", zh: "桌面与服务器系统", desc: "Windows 11 / 10 与 Server 2025 / 2022 的官方 ISO，含多版本合集、企业评估版与 LTSC。" },
+    linux: { label: "Linux", zh: "发行版镜像", desc: "Ubuntu、Debian、Fedora、Linux Mint、Rocky、AlmaLinux、Arch，桌面与服务器都覆盖。" },
+    office: { label: "Office", zh: "办公套件", desc: "Office 2021 与 Office LTSC 2024 的批量授权离线镜像，含中英文与 32/64 位。" },
   },
   en: {
-    windows: { label: "Windows", zh: "Desktop & server", desc: "Official Windows 11 / 10 / Server ISOs, Multi-Edition and evaluation builds." },
-    linux: { label: "Linux", zh: "Distributions", desc: "Ubuntu, Debian, Rocky, Fedora and Arch for desktop and server use." },
-    office: { label: "Office", zh: "Productivity suites", desc: "Volume-licensed offline images for Office 2021 and Office LTSC 2024." },
+    windows: { label: "Windows", zh: "Desktop & server", desc: "Official ISOs for Windows 11 / 10 and Server 2025 / 2022, including multi-edition, evaluation and LTSC media." },
+    linux: { label: "Linux", zh: "Distributions", desc: "Ubuntu, Debian, Fedora, Linux Mint, Rocky, AlmaLinux and Arch, for desktop and server use." },
+    office: { label: "Office", zh: "Productivity suites", desc: "Volume-licensed offline images for Office 2021 and Office LTSC 2024, in Chinese or English, 32 or 64 bit." },
   },
 };
 
 export const providerNames: Record<Locale, Record<string, string>> = {
   cn: {
     official: "官方直链",
+    tuna: "清华镜像站",
+    ustc: "中科大镜像站",
+    aliyun: "阿里云镜像站",
+    huawei: "华为云镜像站",
     "123": "123 网盘",
     quark: "夸克网盘",
     baidu: "百度网盘",
@@ -451,6 +473,10 @@ export const providerNames: Record<Locale, Record<string, string>> = {
   },
   en: {
     official: "Official mirror",
+    tuna: "TUNA mirror",
+    ustc: "USTC mirror",
+    aliyun: "Aliyun mirror",
+    huawei: "Huawei Cloud mirror",
     "123": "123Pan",
     quark: "Quark",
     baidu: "Baidu Netdisk",
