@@ -4,7 +4,7 @@ export type SupportStatus = "supported" | "discontinued";
 export type Channel = "GAC" | "LTSC" | "LTS" | "Stable" | "Rolling";
 export type LinkStatus = "active" | "dead" | "unchecked";
 export type LinkType = "share" | "direct";
-export type ProviderKind = "pansite" | "official";
+export type ProviderKind = "pansite" | "mirror" | "official";
 
 export interface Product {
   slug: string;

@@ -1,0 +1,139 @@
+/* 首页向导的下载按钮与移动端导航面板 */
+
+/* ---------- 下载按钮：按钮里放文件名，下面一行写来源 ---------- */
+
+.dl-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.95rem 1.05rem;
+  border-radius: 0.75rem;
+  background: var(--color-amethyst-600, #4f5bff);
+  background-image: linear-gradient(180deg, #6b74ff 0%, #4c53f0 100%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  box-shadow: 0 6px 16px -8px rgba(76, 83, 240, 0.75);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.dl-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.dl-btn:active {
+  transform: translateY(0);
+}
+
+.dl-btn[data-dead="true"] {
+  background: #eef2f8;
+  background-image: none;
+  color: var(--color-ink-400);
+  box-shadow: none;
+  justify-content: center;
+  cursor: not-allowed;
+}
+
+.dl-file {
+  min-width: 0;
+  flex: 1;
+  word-break: break-all;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.9375rem;
+}
+
+.dl-src {
+  margin-top: 0.4rem;
+  padding-inline: 0.15rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+/* ---------- 移动端导航：小圆角面板，而不是全屏遮罩 ---------- */
+
+.topbar {
+  position: relative;
+  z-index: 40;
+}
+
+.mobile-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.65rem;
+  border: 1px solid #d9e6f7;
+  background: #fff;
+  color: var(--color-ink-700);
+}
+
+.mobile-menu-btn:active {
+  background: #f2f7ff;
+}
+
+@media (min-width: 768px) {
+  .mobile-menu-btn {
+    display: none;
+  }
+}
+
+.mobile-panel {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: calc(100% + 0.25rem);
+  padding: 0.35rem;
+  border-radius: 1rem;
+  border: 1px solid #e2ecf8;
+  background: #fff;
+  box-shadow: 0 18px 40px -18px rgba(15, 42, 84, 0.35);
+  animation: mobile-panel-in 0.16s ease-out;
+}
+
+@media (min-width: 768px) {
+  .mobile-panel {
+    display: none;
+  }
+}
+
+@keyframes mobile-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mobile-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 0.85rem;
+  border-radius: 0.7rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink-800);
+}
+
+.mobile-link:active {
+  background: #f3f8ff;
+}
+
+.mobile-link[data-active="true"] {
+  color: var(--color-amethyst-600);
+  background: #f1f5ff;
+}
+
+.mobile-panel-sep {
+  height: 1px;
+  margin: 0.3rem 0.6rem;
+  background: #eef4fb;
+}

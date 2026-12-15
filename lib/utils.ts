@@ -53,3 +53,12 @@ export function smoothScrollTo(
   };
   scrollFrame = requestAnimationFrame(tick);
 }
+
+/** 取下载地址的主机名，用于展示 “Server: mirrors.tuna.tsinghua.edu.cn” */
+export function urlHost(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url.replace(/^https?:\/\//, "").split("/")[0];
+  }
+}
