@@ -3,6 +3,7 @@ import {
   formatBytes,
   formatDate,
   getProductReleases,
+  getProvider,
   getReleaseLinks,
   getStats,
   localizedProduct,
@@ -63,12 +64,14 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         latest: Boolean(release.latest),
         supportStatus: release.support_status,
         eol: release.eol ? formatDate(release.eol) : null,
+        releaseDate: release.release_date,
         official: release.official_url,
         href: localeHref(locale, releasePath(release)),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,
           provider: link.provider,
           providerName: providerLabel(link.provider, locale),
+          kind: getProvider(link.provider)?.kind ?? "official",
           url: link.url,
           accessCode: link.access_code,
           status: link.status,
@@ -79,7 +82,11 @@ export function HomeScreen({ locale }: { locale: Locale }) {
     };
   });
 
-  const picks = ["windows-11", "windows-10", "ubuntu", "debian", "office-2021"]
+  // 快捷入口只放“最稳、最多人装”的那个版本：Win 11 26H2 / Win 10 22H2 / Ubuntu 26.04 LTS / Debian 13 / Office LTSC 2024
+  const pickLabels: Record<string, string> = {
+    "office-ltsc-2024": "Office",
+  };
+  const picks = ["windows-11", "windows-10", "ubuntu", "debian", "office-ltsc-2024"]
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p): p is (typeof products)[number] => Boolean(p));
 
@@ -109,8 +116,8 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         name: dict.flow.step3,
         text:
           locale === "cn"
-            ? "按受支持状态、语言与版本号挑选，最新版会标注 Latest。"
-            : "Filter by support status, language and version; the newest build is tagged Latest.",
+            ? "按支持状态与版本号挑选，最新版会标注「最新」。"
+            : "Filter by support status and version; the newest build is tagged Latest.",
       },
       {
         "@type": "HowToStep",
@@ -118,8 +125,8 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         name: dict.flow.step4,
         text:
           locale === "cn"
-            ? "按自己已有的网盘会员选择来源，并用页面上的 SHA-256 校验文件。"
-            : "Choose a source that matches the membership you already have, and verify with the SHA-256 shown.",
+            ? "按你选的系统会出现构建、版本类型、语言、架构等步骤；确认 SHA-256 与体积后再挑来源。"
+            : "Steps such as build, edition, language and architecture appear depending on the system; confirm the checksum and size, then pick a source.",
       },
     ],
     url: absoluteUrl(localeHref(locale)),
@@ -149,7 +156,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
             <QuickPicks
               items={picks.map((product) => ({
                 slug: product.slug,
-                label: localizedProduct(product, locale).name,
+                label: pickLabels[product.slug] ?? localizedProduct(product, locale).name,
               }))}
             />
           </>
