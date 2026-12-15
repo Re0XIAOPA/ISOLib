@@ -42,8 +42,8 @@ data/
 | --- | --- |
 | `id` | 全局唯一，建议 `{release_id}-{provider}` |
 | `provider` | 必须是 `data/site/providers.json` 里存在的 id |
-| `url` | 分享页或直链；BT 填 `.torrent` 地址，eD2k 填 `ed2k://` |
-| `link_type` | `share` / `direct` / `magnet` / `ed2k` / `torrent` |
+| `url` | 分享页或直链 |
+| `link_type` | `share` / `direct` |
 | `speed` | `fast` / `medium` / `slow`，仅作展示参考，可填 `null` |
 | `access_code` | 提取码，没有填 `null` |
 | `status` | `active` 可用 / `unchecked` 待巡检 / `dead` 已失效 |

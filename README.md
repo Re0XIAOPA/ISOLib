@@ -13,16 +13,17 @@
 
 | 页面 | 路径 | 说明 |
 | --- | --- | --- |
-| 首页 | `/cn/`、`/en/` | 蓝色顶栏 + 蓝色 Hero + 四步向导：选系统分类 → 选产品 → 选版本 → 拿下载，选完一步才出现下一步 |
-| 分类页 | `/cn/browse/[family]/` | Windows / Linux / Office 三个家族，按产品列出全部版本 |
-| 产品页 | `/cn/product/[slug]/` | 版本胶囊列表、支持中与已停止支持分组、同族其他产品 |
-| 镜像详情 | `/cn/release/[id]/` | 完整文件信息、SHA-256 一键复制、下载方式按「直接下载 / 需登录网盘」分组、校验命令、其他版本 |
+| 首页 | `/`、`/en/` | 浅蓝纵向渐变顶栏与 Hero + 五步向导：系统类别 → 操作系统 → 版本 → 语言与系统架构 → 下载 |
+| 分类页 | `/cn/[family]/` | Windows / Linux / Office 三个类别，按系统列出全部版本 |
+| 系统页 | `/cn/[family]/[product]/` | 版本分组、支持中与已停止支持分区、每个镜像的语言 / 架构 / 版本类型 |
+| 镜像详情 | `/cn/[family]/[product]/[version]/[edition]/[language]/[arch]/` | 完整文件信息、SHA-256、下载来源、校验命令、同版本其他镜像 |
 | 巡检状态 | `/cn/status/` | 链接健康度看板：按下载源统计、失效清单、巡检机制说明 |
-| 更新日志 | `/cn/changelog/` | 收录、补链接、站改的时间轴，`added` / `updated` 标签 |
+| 全部链接 | `/cn/status/all/` | 左侧按类别 / 系统筛选，右侧按版本展开、逐条查看 |
+| 更新日志 | `/cn/changelog/` | 按新增 / 更新 / 修复 / 移除四类记录 |
 | 常见问题 | `/cn/faq/` | 折叠问答列表（数据在 `data/site/faq.json`） |
 | 关于 | `/cn/about/` | 站点定位、数据来源、版权与免责声明 |
 
-设计上整体照搬 <https://os.click/en> 的布局与交互：整条蓝色顶栏（首页 / 更新日志 / 常见问题 / 语言切换）、880 内容容器、胶囊选项列、圆形数字步骤徽章、选中态与悬停态、白色 CTA 按钮、蓝色 CTA 页脚；配色改用 <https://toolstd.cn/> 的主题色 `#0071E3`（浅底 `#EAF4FE`、正文 `#0F172A`）。
+设计上参照 <https://os.click/en> 的层级与交互：浅蓝纵向渐变顶栏、同色系 Hero、1024 内容容器、胶囊选项列、圆形数字步骤徽章、白色卡片；顶栏底、Hero 顶、内容区顶与页脚顶统一在 `#f6faff` 附近衔接，避免硬边。配色使用 <https://toolstd.cn/> 的主题蓝 `#0071E3`（浅底 `#F6FAFF`、正文 `#0F172A`），品牌标识另用鸢尾紫 `#5B4BFF` 与青色盘心 `#22D3EE`，以便与系统图标蓝区分。
 
 SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替链接，`sitemap.xml`（含 `alternates.languages`）、`robots.txt`、JSON-LD（WebSite、BreadcrumbList、SoftwareApplication、ItemList、HowTo、FAQPage）、`_headers` 安全头。
 
@@ -30,10 +31,10 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 
 ## 多语言
 
-- 默认中文：根路径 `/` 用 `<meta http-equiv="refresh">` + `public/_redirects`（`/ /cn/ 302`）跳到 `/cn/`。
-- 英文与中文路径一一对应：`/cn/product/ubuntu/` ↔ `/en/product/ubuntu/`，顶栏语言胶囊按当前页面路径切换。
+- 中文在根路径 `/` 直接渲染，不再经 `/cn/` 跳转；生产环境由 `public/_redirects` 把旧 `/cn` 与 `/cn/` 以 301 收口到 `/`。
+- 英文与中文路径一一对应：`/cn/windows/windows-11/` ↔ `/en/windows/windows-11/`，顶栏语言胶囊按当前路径切换。
 - 文案集中在 `lib/i18n.ts` 的 `dict`（cn / en 同 key）；产品英文简介写在各自 `product.json` 的 `tagline_en` / `description_en`；问答与更新日志在 `data/site/faq.json`、`data/site/changelog.json`（每条 `q`/`a` 或 `title` 各有 cn / en）。
-- 页面在 `app/[locale]/`，每个路由 `generateStaticParams` 生成 cn / en 两份静态页。
+- 静态生成只输出 `en` 的 `[locale]` 页面，`app/[locale]/page.tsx` 的 `generateStaticParams` 仅返回 `en`；所有路径不带尾斜杠。
 
 ---
 
@@ -42,11 +43,12 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 ```text
 .
 ├── app/
-│   ├── [locale]/                # cn / en 双语言路由（layout 带 hreflang）
-│   │   ├── page.tsx             # 首页（Hero + 四步向导）
-│   │   ├── browse/[family]/     # 分类页（generateStaticParams 静态生成）
-│   │   ├── product/[slug]/      # 产品页
-│   │   ├── release/[id]/        # 镜像详情页
+│   ├── [locale]/                # 英文路由（layout 带 hreflang）
+│   │   ├── page.tsx             # 首页（Hero + 五步向导）
+│   │   ├── [family]/            # 类别页（Windows / Linux / Office）
+│   │   │   ├── page.tsx
+│   │   │   └── [product]/       # 系统页
+│   │   │       └── [version]/[edition]/[language]/[arch]/page.tsx  # 镜像详情
 │   │   ├── status/              # 巡检看板
 │   │   ├── changelog/           # 更新日志
 │   │   ├── faq/                 # 常见问题
@@ -69,7 +71,7 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 │   │   ├── linux/…              # ubuntu / debian / rocky / fedora / arch
 │   │   └── office/…             # office-2021 / office-ltsc-2024
 │   └── site/                    # 站点级数据（与具体系统无关）
-│       ├── providers.json       # 网盘 / P2P / 官方源定义
+│       ├── providers.json       # 官方直链与网盘来源定义（不含 P2P）
 │       ├── faq.json             # 常见问题（cn / en）
 │       └── changelog.json       # 更新日志（cn / en）
 ├── lib/
@@ -146,11 +148,11 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 
 ### `data/site/providers.json`
 
-`id`、`name`、`short`（角标文字）、`color`、`kind`（`pansite` / `p2p` / `official`）、`requires_membership`（默认值）、`homepage`、`note`。`links[].provider` 必须在这里存在。
+`id`、`name`、`short`（角标文字）、`color`、`kind`（`pansite` / `official`）、`requires_membership`（默认值）、`homepage`、`note`。`links[].provider` 必须在这里存在。
 
 > **重要**：仓库里的网盘链接是**示例占位**（`123pan.com/s/...` 等），只用于演示分组与状态展示。上线前请逐条替换成你自己的真实分享链接，否则用户点开会是 404。
 >
-> 官方直链（Ubuntu / Debian / Rocky / Fedora / Arch）与官方 BT 种子是真实地址，可以直接使用。
+> 官方直链只在厂商仍提供当前版本时保留；旧版本不放官方入口，只保留网盘分享与 SHA-256，避免把用户引到已下架或已更新的页面。
 
 ---
 
@@ -160,7 +162,7 @@ SEO 侧：每页独立 `title` / `description` / canonical + `hreflang` 交替�
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # 静态导出到 out/
-npm run preview    # 预览 out/（需要 npx serve）
+npm run preview    # 预览 out/（node scripts/serve-clean.js，无尾斜杠）
 ```
 
 > Windows 上如果 dev server 还开着，直接 `npm run build` 会争用 `.next` 目录并报 `EPERM ... trace`。
@@ -216,7 +218,6 @@ Python 依赖：`pip install requests`。
 | HTTP 200 且页面无失效关键字 | `active` |
 | HTTP 404 / 410，或命中「链接不存在」「分享已取消」「你来晚了」等 | `dead` |
 | HTTP 5xx / 429、请求超时、疑似需要登录验证 | `unchecked`，**保留原状态**，下一轮重试 |
-| `ed2k` / `torrent` 这类 P2P 链接 | 跳过（无法通过 HTTP 判断） |
 
 脚本写回 `status` 与 `last_checked_at` 后提交到 `main`，触发 Cloudflare Pages 重新构建，页面上的状态标签随之更新。
 
@@ -251,7 +252,7 @@ Python 依赖：`pip install requests`。
 - 每个页面独立的 `title`、`description`、canonical、OpenGraph，并输出 `hreflang`（`zh-CN` / `en` / `x-default`）；
 - `sitemap.xml` 覆盖 cn / en 两套首页、3 个分类、10 个产品、15 个镜像详情、状态/关于/更新日志/常见问题，带 `alternates.languages`；
 - `robots.txt` 放行正文，屏蔽 `/_next/`；
-- JSON-LD：`WebSite`（含 SearchAction）、`ItemList`（分类与产品版本）、`SoftwareApplication`（镜像详情）、`BreadcrumbList`、`HowTo`（首页四步向导）；
+- JSON-LD：`WebSite`（含 SearchAction）、`ItemList`（类别与系统版本）、`SoftwareApplication`（镜像详情）、`BreadcrumbList`、`HowTo`（首页五步向导）；
 - 语义化结构：每页一个 `h1`，分类/版本用 `h2`/`h3`，表格用 `dl`；
 - 纯静态输出，首屏无 JS 依赖，LCP 友好。
 

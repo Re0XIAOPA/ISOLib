@@ -21,18 +21,6 @@
       "notes": "Volume 批量授权版本，安装后需 KMS 或 MAK 激活；消费版支持已于 2026 年 10 月结束。",
       "links": [
         {
-          "id": "office2021-en-official",
-          "provider": "official",
-          "url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
-          "access_code": null,
-          "link_type": "direct",
-          "status": "active",
-          "speed": "slow",
-          "requires_signin": false,
-          "note": "批量授权版本需从 VLSC 或部署工具下载，官方页面仅提供部署说明。",
-          "last_checked_at": "2026-12-08T06:23:00Z"
-        },
-        {
           "id": "office2021-en-123",
           "provider": "123",
           "url": "https://www.123pan.com/s/3BiJ-ISOLibO21",
@@ -72,18 +60,6 @@
       "official_url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
       "notes": "简体中文批量版，适合企业离线部署与内网终端。",
       "links": [
-        {
-          "id": "office2021-zh-official",
-          "provider": "official",
-          "url": "https://learn.microsoft.com/zh-cn/deployoffice/office2021/",
-          "access_code": null,
-          "link_type": "direct",
-          "status": "active",
-          "speed": "slow",
-          "requires_signin": false,
-          "note": "官方部署文档入口。",
-          "last_checked_at": "2026-12-08T06:24:00Z"
-        },
         {
           "id": "office2021-zh-123",
           "provider": "123",

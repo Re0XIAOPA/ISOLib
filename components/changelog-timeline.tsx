@@ -9,6 +9,12 @@ export function ChangelogTimeline({
   locale: Locale;
 }) {
   const dict = t(locale);
+  const tags = {
+    added: { className: "tag-added", label: dict.changelog.added },
+    updated: { className: "tag-updated", label: dict.changelog.updated },
+    fixed: { className: "tag-fixed", label: dict.changelog.fixed },
+    removed: { className: "tag-removed", label: dict.changelog.removed },
+  };
 
   return (
     <ol className="timeline mx-auto w-full">
@@ -18,9 +24,7 @@ export function ChangelogTimeline({
           <ul className="mt-3 space-y-2.5">
             {entry.items.map((item, index) => (
               <li key={`${entry.date}-${index}`} className="flex items-start gap-4">
-                <span className={item.type === "added" ? "tag-added" : "tag-updated"}>
-                  {item.type === "added" ? dict.changelog.added : dict.changelog.updated}
-                </span>
+                <span className={tags[item.type].className}>{tags[item.type].label}</span>
                 <p className="min-w-0 flex-1 pt-0.5 text-[0.9375rem] leading-7 text-ink-600">
                   {item.text[locale]}
                 </p>

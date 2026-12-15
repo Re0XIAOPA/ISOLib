@@ -33,18 +33,6 @@
           "last_checked_at": "2026-12-08T06:16:00Z"
         },
         {
-          "id": "ubuntu-2404-desktop-torrent",
-          "provider": "torrent",
-          "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5.1-desktop-amd64.iso.torrent",
-          "access_code": null,
-          "link_type": "torrent",
-          "status": "active",
-          "speed": "fast",
-          "requires_signin": false,
-          "note": "官方种子，长期有源，下载后可用 SHA-256 校验。",
-          "last_checked_at": "2026-12-08T06:16:00Z"
-        },
-        {
           "id": "ubuntu-2404-desktop-123",
           "provider": "123",
           "url": "https://www.123pan.com/s/9RbD-ISOLibUb",

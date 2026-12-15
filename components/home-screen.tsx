@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { ArrowDown } from "lucide-react";
 import {
   families,
   formatBytes,
@@ -9,7 +7,9 @@ import {
   getStats,
   localizedProduct,
   products,
+  productPath,
   providerLabel,
+  releasePath,
 } from "@/lib/data";
 import {
   familyText,
@@ -21,6 +21,8 @@ import {
 import { PageHero } from "@/components/page-hero";
 import { IsoDisc } from "@/components/logo";
 import { FlowSteps, type FlowFamily, type FlowProduct } from "@/components/flow-steps";
+import { QuickPicks } from "@/components/quick-picks";
+import { StartFlowButton } from "@/components/start-flow-button";
 import { absoluteUrl } from "@/lib/utils";
 
 /**
@@ -45,7 +47,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
       name: local.name,
       family: product.family,
       tagline: local.tagline,
-      href: localeHref(locale, `product/${product.slug}/`),
+      href: localeHref(locale, productPath(product.slug)),
       releases: getProductReleases(product.slug).map((release) => ({
         id: release.id,
         version: release.version,
@@ -53,6 +55,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         channel: release.channel,
         edition: release.edition,
         arch: release.arch,
+        language: release.language,
         languageName: languageLabel(locale, release.language, release.language_name),
         filename: release.filename,
         size: `≈ ${formatBytes(release.size_bytes)}`,
@@ -61,7 +64,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         supportStatus: release.support_status,
         eol: release.eol ? formatDate(release.eol) : null,
         official: release.official_url,
-        href: localeHref(locale, `release/${release.id}/`),
+        href: localeHref(locale, releasePath(release)),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,
           provider: link.provider,
@@ -130,7 +133,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
       />
       <PageHero
         size="lg"
-        icon={<IsoDisc className="size-16" strokeWidth={1.7} />}
+        icon={<IsoDisc className="size-16 text-iris" strokeWidth={1.7} />}
         lines={dict.hero.lines.map((text, index) => ({ text, dim: index === 1 }))}
         subtitle={
           <>
@@ -139,30 +142,20 @@ export function HomeScreen({ locale }: { locale: Locale }) {
             {dict.hero.sub2}
           </>
         }
-        action={
-          <a href="#start" className="btn-cta">
-            {dict.hero.cta}
-            <ArrowDown className="size-5" strokeWidth={2.2} />
-          </a>
-        }
+        action={<StartFlowButton label={dict.hero.cta} />}
         meta={
           <>
             <p className="hero-count">{dict.hero.count(stats.releases)}</p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              {picks.map((product) => (
-                <Link
-                  key={product.slug}
-                  href={localeHref(locale, `product/${product.slug}/`)}
-                  className="chip-soft"
-                >
-                  {localizedProduct(product, locale).name}
-                </Link>
-              ))}
-            </div>
+            <QuickPicks
+              items={picks.map((product) => ({
+                slug: product.slug,
+                label: localizedProduct(product, locale).name,
+              }))}
+            />
           </>
         }
       />
-      <div id="start">
+      <div id="flow" className="scroll-mt-24">
         <FlowSteps locale={locale} families={flowFamilies} products={flowProducts} />
       </div>
     </>

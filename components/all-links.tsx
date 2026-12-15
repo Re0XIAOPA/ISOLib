@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ExternalLink, FileText, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { localeHref, t, type Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
 import { ProviderIcon } from "./provider-icon";
@@ -31,6 +31,7 @@ export type AllRelease = {
   date: string;
   size: string;
   sha: string | null;
+  href: string;
   links: AllLink[];
 };
 
@@ -61,7 +62,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
         <p className="mb-3 text-[0.75rem] font-semibold tracking-[0.14em] text-ink-400">
           {dict.status.filterByProduct.toUpperCase()}
         </p>
-        <div className="flex w-full min-w-0 gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
+        <div className="flex w-full min-w-0 flex-wrap gap-2 pb-2 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
           <button
             type="button"
             onClick={() => setSelected(null)}
@@ -119,16 +120,16 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                   <span className="min-w-0 flex-1">
                     <span className="block text-[1.0625rem] font-semibold leading-6 text-ink-900">
                       {release.title}
-                      <span className="ml-2 hidden text-[0.875rem] font-normal text-ink-400 sm:inline">
-                        {release.arch} · {release.language} · {release.edition}
-                      </span>
                     </span>
                     <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                        {dict.release.language} {release.language}
+                      </span>
                       <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
-                        {release.arch}
+                        {dict.release.arch} {release.arch}
                       </span>
                       <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-emerald-700">
-                        {release.edition}
+                        {dict.release.edition} {release.edition}
                       </span>
                       <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[0.75rem] text-ink-400">
                         {release.date.slice(0, 7).replace("-", ".")}
@@ -197,7 +198,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <Link
-                        href={localeHref(locale, `release/${release.id}/`)}
+                        href={release.href}
                         className="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
                       >
                         {locale === "cn" ? "打开详情" : "Open details"}

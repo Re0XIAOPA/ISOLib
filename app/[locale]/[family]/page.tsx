@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import {
   families,
@@ -7,6 +8,7 @@ import {
   getLatestRelease,
   getProductsByFamily,
   localizedProduct,
+  productPath,
 } from "@/lib/data";
 import { familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
@@ -14,7 +16,6 @@ import { FamilyIcon } from "@/components/family-icon";
 import { ProductMark } from "@/components/product-icon";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
-
 
 export function generateStaticParams() {
   return ["cn", "en"].flatMap((locale) => families.map((f) => ({ locale, family: f.id })));
@@ -27,20 +28,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw, family } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
-  const label = familyText[locale][family as Family]?.label ?? family;
+  const meta = familyText[locale][family as Family];
+  if (!meta) return {};
   const count = getProductsByFamily(family as Family).length;
+  const path = family;
 
   return {
-    title: locale === "cn" ? `${label} 镜像` : `${label} ISOs`,
+    title: locale === "cn" ? `${meta.label} 镜像` : `${meta.label} ISOs`,
     description:
       locale === "cn"
-        ? `${label} 下共 ${count} 个产品，收录官方 ISO 与多网盘下载链接，附 SHA-256 校验码。`
-        : `${count} ${label} products with official ISOs, cloud-drive mirrors and SHA-256 checksums.`,
+        ? `${meta.desc} 当前收录 ${count} 个系统，逐级进入版本、语言与架构即可获取下载链接。`
+        : `${meta.desc} ${count} systems, with versions, languages and architectures one level down.`,
     alternates: {
-      canonical: `/${locale}/browse/${family}/`,
-      languages: { "zh-CN": `/cn/browse/${family}/`, en: `/en/browse/${family}/` },
+      canonical: localeHref(locale, path),
+      languages: { "zh-CN": `/cn/${path}`, en: `/en/${path}` },
     },
-    openGraph: { url: absoluteUrl(`/${locale}/browse/${family}/`) },
+    openGraph: { url: absoluteUrl(localeHref(locale, path)) },
   };
 }
 
@@ -53,13 +56,14 @@ export default async function BrowsePage({
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const dict = t(locale);
   const familyId = family as Family;
+  if (!families.some((f) => f.id === familyId)) notFound();
   const list = getProductsByFamily(familyId);
   const meta = familyText[locale][familyId];
 
   return (
     <>
       <PageHero
-        icon={<FamilyIcon family={familyId} className="size-20" />}
+        icon={<FamilyIcon family={familyId} className="size-20 text-amethyst-500" />}
         lines={[{ text: meta.label }]}
         subtitle={
           <>
@@ -82,17 +86,17 @@ export default async function BrowsePage({
           <span className="text-ink-600">{meta.label}</span>
         </nav>
 
-        <div className="mx-auto w-full w-full space-y-2.5">
+        <div className="mx-auto w-full space-y-2.5">
           {list.map((product) => {
             const local = localizedProduct(product, locale);
             const latest = getLatestRelease(product.slug);
             return (
               <Link
                 key={product.slug}
-                href={localeHref(locale, `product/${product.slug}/`)}
+                href={localeHref(locale, productPath(product.slug))}
                 className="option-pill"
               >
-                <ProductMark slug={product.slug} family={product.family} className="size-8" />
+                <ProductMark slug={product.slug} family={product.family} className="size-10" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{local.name}</span>
                   <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">
@@ -117,7 +121,7 @@ export default async function BrowsePage({
             .map((f) => (
               <Link
                 key={f.id}
-                href={localeHref(locale, `browse/${f.id}/`)}
+                href={localeHref(locale, f.id)}
                 className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
               >
                 {familyText[locale][f.id].label}

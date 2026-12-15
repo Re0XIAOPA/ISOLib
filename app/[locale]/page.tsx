@@ -4,7 +4,8 @@ import { isLocale, type Locale } from "@/lib/i18n";
 import { HomeScreen } from "@/components/home-screen";
 
 export function generateStaticParams() {
-  return [{ locale: "cn" }, { locale: "en" }];
+  // 中文首页固定在 /；/cn 不再生成重复首页（生产环境由 _redirects 兜底）
+  return [{ locale: "en" }];
 }
 
 export async function generateMetadata({
@@ -27,13 +28,13 @@ export async function generateMetadata({
     title: { absolute: title },
     description,
     alternates: {
-      canonical: locale === "cn" ? "/" : "/en/",
-      languages: { "zh-CN": "/", en: "/en/", "x-default": "/" },
+      canonical: locale === "cn" ? "/" : "/en",
+      languages: { "zh-CN": "/", en: "/en", "x-default": "/" },
     },
     openGraph: {
       type: "website",
       locale: locale === "cn" ? "zh_CN" : "en_US",
-      url: `${SITE.url}${locale === "cn" ? "/" : "/en/"}`,
+      url: `${SITE.url}${locale === "cn" ? "/" : "/en"}`,
       siteName: SITE.name,
       title,
       description,

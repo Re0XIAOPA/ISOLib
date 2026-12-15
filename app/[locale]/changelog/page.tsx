@@ -22,8 +22,8 @@ export async function generateMetadata({
         ? "ISOLib 收录新镜像、补充链接与站点改动的记录。"
         : "Record of new images, added links and site changes on ISOLib.",
     alternates: {
-      canonical: `/${locale}/changelog/`,
-      languages: { "zh-CN": "/cn/changelog/", en: "/en/changelog/" },
+      canonical: `/${locale}/changelog`,
+      languages: { "zh-CN": "/cn/changelog", en: "/en/changelog" },
     },
   };
 }

@@ -22,8 +22,8 @@ export async function generateMetadata({
         ? "ISOLib 是什么、收录哪些系统、镜像是否可靠、ISO 怎么装系统、为什么要校验，常见问题一次说清。"
         : "What ISOLib is, which systems are listed, whether the images are reliable and how to install from an ISO.",
     alternates: {
-      canonical: `/${locale}/faq/`,
-      languages: { "zh-CN": "/cn/faq/", en: "/en/faq/" },
+      canonical: `/${locale}/faq`,
+      languages: { "zh-CN": "/cn/faq", en: "/en/faq" },
     },
   };
 }

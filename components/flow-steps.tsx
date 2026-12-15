@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Languages, RotateCcw, Shuffle, Tag } from "lucide-react";
+import { ArrowUpRight, RotateCcw, Shuffle, Tag } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
@@ -27,6 +27,7 @@ export type FlowRelease = {
   channel: string;
   edition: string;
   arch: string;
+  language: string;
   languageName: string;
   filename: string;
   size: string;
@@ -163,6 +164,21 @@ export function FlowSteps({
     if (rid) smoothScrollTo(step5Ref.current, "start");
   }, [rid]);
 
+  useEffect(() => {
+    const onPick = (event: Event) => {
+      const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
+      const picked = products.find((item) => item.slug === slug);
+      if (!picked) return;
+      setFamily(picked.family);
+      setSlug(picked.slug);
+      setVkey(null);
+      setRid(null);
+      setTab("supported");
+    };
+    window.addEventListener("isolib:pick", onPick);
+    return () => window.removeEventListener("isolib:pick", onPick);
+  }, [products]);
+
   const grouped = {
     supported: allGroups.filter((g) => g.supportStatus === "supported"),
     discontinued: allGroups.filter((g) => g.supportStatus === "discontinued"),
@@ -181,7 +197,18 @@ export function FlowSteps({
   function chooseVersion(group: VersionGroup) {
     setVkey(group.key);
     setTab(group.supportStatus);
-    setRid(group.releases.length === 1 ? group.releases[0].id : null);
+    if (group.releases.length === 1) {
+      setRid(group.releases[0].id);
+      return;
+    }
+
+    // 多语言镜像：先按浏览器语言预选，用户仍可在第 4 步更换
+    const browser = navigator.language.toLowerCase();
+    const wanted = browser.startsWith("zh") ? "zh-cn" : browser.startsWith("en") ? "en-us" : browser;
+    const matched =
+      group.releases.find((item) => item.language.toLowerCase() === wanted) ??
+      group.releases.find((item) => item.language.toLowerCase().startsWith(wanted.slice(0, 2)));
+    setRid(matched?.id ?? null);
   }
 
   return (
@@ -202,29 +229,31 @@ export function FlowSteps({
             className="option-pill"
           >
             <span className="option-radio" />
-            <FamilyIcon family={item.id} className="size-8" />
+            <FamilyIcon family={item.id} className="size-10" />
             <span className="flex-1 font-bold">{item.name}</span>
           </button>
         ))}
       </StepBlock>
 
-      {/* 下一步预览：未选择类别时以半透明状态提示后续内容 */}
+      {/* 下一步预览：只露出每个选项的上半截，提示后面还有内容 */}
       {!family ? (
-        <div className="mt-16 opacity-45 md:mt-20" aria-hidden="true">
-          <StepBlock index={2} title={dict.flow.step2} hint={dict.flow.ghost2}>
+        <div className="ghost-preview mt-16 md:mt-20" aria-hidden="true">
+          <div className="flex justify-center">
+            <span className="step-num">2</span>
+          </div>
+          <h2 className="step-title">{dict.flow.step2}</h2>
+          <p className="step-hint">{dict.flow.ghost2}</p>
+          <div className="mx-auto mt-6 w-full max-w-[512px] space-y-0 md:max-w-[576px]">
             {products.slice(0, 3).map((item) => (
-              <div key={item.slug} className="option-pill pointer-events-none">
-                <span className="option-radio" />
-                <ProductMark slug={item.slug} family={item.family} className="size-8" />
-                <span className="flex-1 font-bold">{item.name}</span>
+              <div key={item.slug} className="ghost-row">
+                <div className="option-pill pointer-events-none">
+                  <span className="option-radio" />
+                  <ProductMark slug={item.slug} family={item.family} className="size-10" />
+                  <span className="flex-1 font-bold">{item.name}</span>
+                </div>
               </div>
             ))}
-            <p className="pt-1 text-center text-[0.9375rem] text-ink-400">
-              {locale === "cn"
-                ? `其余 ${Math.max(products.length - 3, 0)} 个系统将在选择类别后展开`
-                : `${Math.max(products.length - 3, 0)} more systems appear after you choose`}
-            </p>
-          </StepBlock>
+          </div>
         </div>
       ) : null}
 
@@ -246,7 +275,7 @@ export function FlowSteps({
                 className="option-pill"
               >
                 <span className="option-radio" />
-                <ProductMark slug={item.slug} family={item.family} className="size-8" />
+                <ProductMark slug={item.slug} family={item.family} className="size-10" />
                 <span className="flex-1 font-bold">{item.name}</span>
               </button>
             ))}
@@ -313,7 +342,7 @@ export function FlowSteps({
         </div>
       ) : null}
 
-      {/* 4 · 语言与版本类型：同一版本存在多个镜像时才出现 */}
+      {/* 4 · 语言与架构：同一版本存在多个镜像时才出现 */}
       {selectedGroup && needsVariantStep ? (
         <div ref={step4Ref} className="mt-16 md:mt-20">
           <StepBlock
@@ -331,22 +360,27 @@ export function FlowSteps({
               >
                 <span className="option-radio mt-1.5" />
                 <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Languages className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
+                  <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-bold">{item.languageName}</span>
-                    <span className="rounded-md bg-amethyst-50 px-2 py-0.5 text-[0.875rem] font-semibold text-amethyst-600">
-                      {item.edition}
-                    </span>
-                    <span className="rounded-md bg-amethyst-50 px-2 py-0.5 text-[0.875rem] font-semibold text-amethyst-600">
-                      {item.arch}
+                    <span className="text-[0.8125rem] font-medium uppercase tracking-wide text-ink-400">
+                      {item.language}
                     </span>
                   </span>
-                  <span className="mt-1.5 block break-all font-mono text-[0.9375rem] leading-6 text-ink-600">
+                  <span className="mt-2 block text-[0.875rem] leading-6">
+                    <span className="text-ink-400">{dict.release.arch}</span>{" "}
+                    <span className="font-medium text-ink-900">{item.arch}</span>
+                  </span>
+                  <span className="block text-[0.875rem] leading-6">
+                    <span className="text-ink-400">{dict.release.edition}</span>{" "}
+                    <span className="font-medium text-ink-900">{item.edition}</span>
+                  </span>
+                  <span className="mt-1 block break-all font-mono text-[0.9375rem] leading-6 text-ink-600">
                     {item.filename}
                   </span>
                 </span>
               </button>
             ))}
+            <p className="pt-1 text-center text-[0.8125rem] text-ink-400">{dict.flow.autoLang}</p>
           </StepBlock>
         </div>
       ) : null}
@@ -390,10 +424,16 @@ export function FlowSteps({
                   </dd>
                 </div>
                 <div className="meta-row">
+                  <dt>{dict.release.language}</dt>
+                  <dd>{release.languageName}</dd>
+                </div>
+                <div className="meta-row">
                   <dt>{dict.release.arch}</dt>
-                  <dd>
-                    {release.arch} · {release.languageName}
-                  </dd>
+                  <dd>{release.arch}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>{dict.release.edition}</dt>
+                  <dd>{release.edition}</dd>
                 </div>
               </dl>
 
@@ -431,13 +471,6 @@ export function FlowSteps({
                       </span>
                       {link.status === "dead" ? (
                         <span className="shrink-0 text-[0.875rem] font-medium text-ink-400">{dict.flow.dead}</span>
-                      ) : link.url.startsWith("ed2k://") || link.url.startsWith("magnet:") ? (
-                        <CopyButton
-                          value={link.url}
-                          label={dict.flow.copyLink}
-                          variant="primary"
-                          className="shrink-0"
-                        />
                       ) : (
                         <a
                           href={link.url}

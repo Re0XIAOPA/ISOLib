@@ -3,15 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, ChevronRight, TriangleAlert } from "lucide-react";
 import {
+  findReleaseByRoute,
   formatBytes,
   formatDate,
   getLinkGroups,
   getProduct,
   getProductReleases,
-  getRelease,
+  getReleaseLinks,
   localizedProduct,
   providerLabel,
-  releaseSummary,
+  releasePath,
+  releaseRoute,
   releases,
 } from "@/lib/data";
 import { familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
@@ -21,21 +23,31 @@ import { ProviderBadge } from "@/components/provider-icon";
 import { absoluteUrl } from "@/lib/utils";
 
 export function generateStaticParams() {
-  return ["cn", "en"].flatMap((locale) => releases.map((r) => ({ locale, id: r.id })));
+  return ["cn", "en"].flatMap((locale) => releases.map((release) => ({ locale, ...releaseRoute(release) })));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string; id: string }>;
+  params: Promise<{
+    locale: string;
+    family: string;
+    product: string;
+    version: string;
+    edition: string;
+    language: string;
+    arch: string;
+  }>;
 }): Promise<Metadata> {
-  const { locale: raw, id } = await params;
+  const { locale: raw, ...route } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
-  const release = getRelease(id);
+  const release = findReleaseByRoute(route);
   if (!release) return {};
   const product = getProduct(release.product_slug);
   if (!product) return {};
   const local = localizedProduct(product, locale);
+  const path = releasePath(release);
+
   const title =
     locale === "cn"
       ? `${local.name} ${versionLabel(locale, release.version)} ${release.arch} ${languageLabel(locale, release.language, release.language_name)} 下载`
@@ -47,15 +59,17 @@ export async function generateMetadata({
       locale === "cn"
         ? `文件 ${release.filename}，约 ${formatBytes(release.size_bytes)}，${
             release.sha256 ? "SHA-256 已收录，" : ""
-          }提供官方直链、网盘镜像与 eD2k 等多种下载方式。`
-        : `${release.filename}, about ${formatBytes(release.size_bytes)}. Official mirror, cloud-drive copies and eD2k links available.`,
+          }可按语言、架构查看网盘来源。官方直链仅保留厂商当前提供的版本。`
+        : `${release.filename}, about ${formatBytes(release.size_bytes)}. ${
+            release.sha256 ? "Official SHA-256 recorded. " : ""
+          }Cloud-drive sources are listed by language and architecture; official links remain only for the vendor's current release.`,
     alternates: {
-      canonical: `/${locale}/release/${id}/`,
-      languages: { "zh-CN": `/cn/release/${id}/`, en: `/en/release/${id}/` },
+      canonical: localeHref(locale, path),
+      languages: { "zh-CN": `/cn/${path}`, en: `/en/${path}` },
     },
     openGraph: {
-      url: absoluteUrl(`/${locale}/release/${id}/`),
-      description: releaseSummary(release),
+      url: absoluteUrl(localeHref(locale, path)),
+      description: `${languageLabel(locale, release.language, release.language_name)} · ${release.arch} · ${release.edition}`,
     },
   };
 }
@@ -69,20 +83,30 @@ const statusTone: Record<string, string> = {
 export default async function ReleasePage({
   params,
 }: {
-  params: Promise<{ locale: string; id: string }>;
+  params: Promise<{
+    locale: string;
+    family: string;
+    product: string;
+    version: string;
+    edition: string;
+    language: string;
+    arch: string;
+  }>;
 }) {
-  const { locale: raw, id } = await params;
+  const { locale: raw, ...route } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const dict = t(locale);
-  const release = getRelease(id);
+  const release = findReleaseByRoute(route);
   if (!release) notFound();
   const product = getProduct(release.product_slug);
-  if (!product) notFound();
+  if (!product || product.family !== route.family) notFound();
 
   const local = localizedProduct(product, locale);
   const groups = getLinkGroups(release.id);
+  const allLinks = getReleaseLinks(release.id);
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
-  const usable = [...groups.direct, ...groups.signin].filter((l) => l.status === "active").length;
+  const usable = allLinks.filter((l) => l.status === "active").length;
+  const path = releasePath(release);
 
   const cmd = {
     windows: `certutil -hashfile "${release.filename}" SHA256`,
@@ -98,9 +122,11 @@ export default async function ReleasePage({
     operatingSystem: product.family === "office" ? "Windows" : local.name,
     softwareVersion: versionLabel(locale, release.version),
     fileSize: formatBytes(release.size_bytes),
-    downloadUrl: release.official_url,
+    downloadUrl:
+      allLinks.find((l) => l.status === "active" && !l.requires_signin)?.url ??
+      allLinks.find((l) => l.status === "active")?.url,
     offers: { "@type": "Offer", price: "0", priceCurrency: "CNY" },
-    url: absoluteUrl(`/${locale}/release/${id}/`),
+    url: absoluteUrl(localeHref(locale, path)),
   };
 
   const linkRow = (link: (typeof groups.direct)[number]) => (
@@ -135,8 +161,6 @@ export default async function ReleasePage({
       </span>
       {link.status === "dead" ? (
         <span className="shrink-0 text-[12px] font-medium text-ink-400">{dict.flow.dead}</span>
-      ) : link.url.startsWith("ed2k://") || link.url.startsWith("magnet:") ? (
-        <CopyButton value={link.url} label={dict.flow.copyLink} variant="primary" />
       ) : (
         <a
           href={link.url}
@@ -161,9 +185,31 @@ export default async function ReleasePage({
         title={`${local.name} ${versionLabel(locale, release.version)}`}
         lead={
           <>
-            {release.arch} · {languageLabel(locale, release.language, release.language_name)} · {release.edition} · {dict.release.usable(usable)}
-            <br />
-            {release.sha256 ? dict.release.shaHintYes : dict.release.shaHintNo}
+            <span className="flex flex-wrap gap-x-9 gap-y-2">
+              <span className="block">
+                <span className="block text-[0.75rem] font-medium tracking-wide text-ink-400">
+                  {dict.release.language}
+                </span>
+                <span className="mt-0.5 block text-[1rem] text-ink-600">
+                  {languageLabel(locale, release.language, release.language_name)}
+                </span>
+              </span>
+              <span className="block">
+                <span className="block text-[0.75rem] font-medium tracking-wide text-ink-400">
+                  {dict.release.arch}
+                </span>
+                <span className="mt-0.5 block text-[1rem] text-ink-600">{release.arch}</span>
+              </span>
+              <span className="block">
+                <span className="block text-[0.75rem] font-medium tracking-wide text-ink-400">
+                  {dict.release.edition}
+                </span>
+                <span className="mt-0.5 block text-[1rem] text-ink-600">{release.edition}</span>
+              </span>
+            </span>
+            <span className="mt-2 block text-[0.9375rem] text-ink-400">
+              {dict.release.usable(usable)} · {release.sha256 ? dict.release.shaHintYes : dict.release.shaHintNo}
+            </span>
           </>
         }
       >
@@ -175,17 +221,11 @@ export default async function ReleasePage({
             {dict.common.home}
           </Link>
           <ChevronRight className="size-3" />
-          <Link
-            href={localeHref(locale, `browse/${product.family}/`)}
-            className="hover:text-amethyst-500"
-          >
+          <Link href={localeHref(locale, product.family)} className="hover:text-amethyst-500">
             {familyText[locale][product.family].label}
           </Link>
           <ChevronRight className="size-3" />
-          <Link
-            href={localeHref(locale, `product/${product.slug}/`)}
-            className="hover:text-amethyst-500"
-          >
+          <Link href={localeHref(locale, `${product.family}/${product.slug}`)} className="hover:text-amethyst-500">
             {local.name}
           </Link>
           <ChevronRight className="size-3" />
@@ -234,10 +274,14 @@ export default async function ReleasePage({
               <dd>{release.edition}</dd>
             </div>
             <div className="meta-row">
-              <dt>{dict.release.arch}</dt>
+              <dt>{dict.release.language}</dt>
               <dd>
-                {release.arch} · {languageLabel(locale, release.language, release.language_name)} ({release.language})
+                {languageLabel(locale, release.language, release.language_name)} ({release.language})
               </dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.arch}</dt>
+              <dd>{release.arch}</dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.releaseDate}</dt>
@@ -310,7 +354,7 @@ export default async function ReleasePage({
               {others.map((item) => (
                 <Link
                   key={item.id}
-                  href={localeHref(locale, `release/${item.id}/`)}
+                  href={localeHref(locale, releasePath(item))}
                   className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
                 >
                   {versionLabel(locale, item.version)} · {item.arch}

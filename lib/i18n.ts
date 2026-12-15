@@ -8,12 +8,12 @@ export function isLocale(value: string | undefined): value is Locale {
   return value === "cn" || value === "en";
 }
 
-/** `localeHref("en", "product/ubuntu/")` → `/en/product/ubuntu/` */
+/** `localeHref("en", "windows/ubuntu")` → `/en/windows/ubuntu`（无尾斜杠） */
 export function localeHref(locale: Locale, path = ""): string {
   const clean = path.replace(/^\/+|\/+$/g, "");
-  // 中文首页直接落在根路径 /，不再经过 /cn/
-  if (!clean) return locale === "cn" ? "/" : "/en/";
-  return `/${locale}/${clean}/`;
+  // 中文首页直接落在根路径 /，不再经过 /cn
+  if (!clean) return locale === "cn" ? "/" : "/en";
+  return `/${locale}/${clean}`;
 }
 
 export function otherLocale(locale: Locale): Locale {
@@ -52,8 +52,9 @@ const cn = {
     latest: "最新",
     emptyGroup: "这一组暂无版本，切换到另一边查看。",
     variantCount: (n: number) => `${n} 个镜像`,
-    stepVariant: "语言与版本类型",
-    hintVariant: (n: number) => `同一版本有 ${n} 个镜像，按语言、版本类型与架构选择`,
+    stepVariant: "语言与系统架构",
+    hintVariant: (n: number) => `同一版本有 ${n} 个镜像，先选语言，再核对系统架构与版本类型`,
+    autoLang: "已按浏览器语言预选，可随时更换",
     changeVersion: "换一个版本",
     restart: "重新开始",
     downloadLink: "下载链接",
@@ -74,7 +75,8 @@ const cn = {
     version: "版本",
     channel: "版本通道",
     edition: "版本类型",
-    arch: "架构 / 语言",
+    language: "语言",
+    arch: "架构",
     releaseDate: "发布日期",
     eol: "支持终止",
     supportUntil: "支持至",
@@ -164,7 +166,7 @@ const cn = {
         title: "为什么有的来源标注「需登录」",
         paragraphs: [
           "夸克、百度、迅雷等网盘的分享页要求先登录对应账号才能查看文件。网页无法判断你是否开通会员，因此只标注「需登录」，不写「需会员」。",
-          "官方直链、BT 种子与 eD2k 不需要网盘账号；123 网盘与光鸭可直接打开。是否限速由各家自己的规则决定，本站不做承诺。",
+          "官方直链只保留厂商当前仍在提供的版本；厂商通常不归档旧版本，旧版本只保留网盘镜像与校验码。123 网盘与光鸭可直接打开。是否限速由各家自己的规则决定，本站不做承诺。",
         ],
       },
       {
@@ -188,9 +190,11 @@ const cn = {
   },
   changelog: {
     title: "更新日志",
-    lead: "镜像收录、链接补充与站点改动的记录。",
+    lead: "站点结构、镜像收录与链接维护的记录。",
     added: "新增",
     updated: "更新",
+    fixed: "修复",
+    removed: "移除",
   },
   faq: {
     title: "常见问题",
@@ -203,6 +207,7 @@ const cn = {
     count: (n: number) => `可用镜像版本：${n}`,
     license: "关于与免责",
     bugs: "巡检状态",
+    allLinks: "全部下载链接",
     contact: "反馈与建议",
     mail: "联系",
   },
@@ -246,8 +251,9 @@ const en: Dict = {
     latest: "Latest",
     emptyGroup: "No versions in this group. Switch to the other tab.",
     variantCount: (n: number) => `${n} images`,
-    stepVariant: "Language and edition",
-    hintVariant: (n: number) => `${n} images for this version; pick by language, edition and architecture`,
+    stepVariant: "Language and system architecture",
+    hintVariant: (n: number) => `${n} images for this version; choose a language, then check system architecture and edition`,
+    autoLang: "Preselected from your browser language — change it anytime",
     changeVersion: "Change version",
     restart: "Restart",
     downloadLink: "Download",
@@ -268,7 +274,8 @@ const en: Dict = {
     version: "Version",
     channel: "Release channel",
     edition: "Edition",
-    arch: "Arch / Language",
+    language: "Language",
+    arch: "Architecture",
     releaseDate: "Release date",
     eol: "End of support",
     supportUntil: "Supported until",
@@ -358,7 +365,7 @@ const en: Dict = {
         title: "Why some sources say “sign in”",
         paragraphs: [
           "Share pages on Quark, Baidu and Xunlei ask you to sign in before they show a file. A website cannot see whether you hold a paid plan, so the label says “sign in”, not “membership required”.",
-          "Official mirrors, torrents and eD2k need no cloud account; 123Pan and Guangya open directly. Speed limits are set by each provider and are not promised here.",
+          "Official mirrors are kept only for versions the vendor still publishes; older releases are usually not archived, so they keep cloud-drive copies and checksums only. 123Pan and Guangya open directly. Speed limits are set by each provider and are not promised here.",
         ],
       },
       {
@@ -382,9 +389,11 @@ const en: Dict = {
   },
   changelog: {
     title: "Changelog",
-    lead: "New images, added links and site changes.",
+    lead: "Site structure, image catalogue and link maintenance.",
     added: "added",
     updated: "updated",
+    fixed: "fixed",
+    removed: "removed",
   },
   faq: {
     title: "FAQ",
@@ -397,6 +406,7 @@ const en: Dict = {
     count: (n: number) => `ISO versions available: ${n}`,
     license: "About & disclaimer",
     bugs: "Link status",
+    allLinks: "All download links",
     contact: "Bugs & suggestions",
     mail: "Contact",
   },
@@ -436,8 +446,6 @@ export const providerNames: Record<Locale, Record<string, string>> = {
     baidu: "百度网盘",
     xunlei: "迅雷云盘",
     guangya: "光鸭云盘",
-    ed2k: "eD2k 链接",
-    torrent: "BT 种子",
   },
   en: {
     official: "Official mirror",
@@ -446,8 +454,6 @@ export const providerNames: Record<Locale, Record<string, string>> = {
     baidu: "Baidu Netdisk",
     xunlei: "Xunlei",
     guangya: "Guangya",
-    ed2k: "eD2k link",
-    torrent: "BitTorrent",
   },
 };
 

@@ -15,7 +15,7 @@ export default function NotFound() {
           <Link href="/" className="btn-cta">
             中文站
           </Link>
-          <Link href="/en/" className="btn-outline">
+          <Link href="/en" className="btn-outline">
             English site
           </Link>
         </div>

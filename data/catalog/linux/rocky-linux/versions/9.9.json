@@ -18,7 +18,7 @@
       "sha1": null,
       "latest": true,
       "official_url": "https://rockylinux.org/download",
-      "notes": "完整 DVD 内置全部软件仓库，适合内网与离线部署；体积超过 15 GB，建议用网盘会员或 eD2k。",
+      "notes": "完整 DVD 内置全部软件仓库，适合内网与离线部署；体积超过 15 GB，建议使用不限速网盘。",
       "links": [
         {
           "id": "rocky-9-9-dvd-official",
@@ -30,30 +30,6 @@
           "speed": "slow",
           "requires_signin": false,
           "note": "官方 15.9 GB DVD，海外源。",
-          "last_checked_at": "2026-12-08T06:19:00Z"
-        },
-        {
-          "id": "rocky-9-9-dvd-torrent",
-          "provider": "torrent",
-          "url": "https://download.rockylinux.org/pub/rocky/9/isos/x86_64/Rocky-9.9-x86_64-dvd.iso.torrent",
-          "access_code": null,
-          "link_type": "torrent",
-          "status": "active",
-          "speed": "fast",
-          "requires_signin": false,
-          "note": "官方种子，适合大文件。",
-          "last_checked_at": "2026-12-08T06:19:00Z"
-        },
-        {
-          "id": "rocky-9-9-dvd-ed2k",
-          "provider": "ed2k",
-          "url": "ed2k://|file|Rocky-9.9-x86_64-dvd.iso|15918825472|ACE30C575470160D8F6BAD42E751BDE4|/",
-          "access_code": null,
-          "link_type": "ed2k",
-          "status": "active",
-          "speed": "slow",
-          "requires_signin": false,
-          "note": "P2P 源，适合长期保种。",
           "last_checked_at": "2026-12-08T06:19:00Z"
         },
         {
@@ -94,18 +70,6 @@
           "speed": "slow",
           "requires_signin": false,
           "note": "官方最小化镜像直链。",
-          "last_checked_at": "2026-12-08T06:20:00Z"
-        },
-        {
-          "id": "rocky-9-9-minimal-torrent",
-          "provider": "torrent",
-          "url": "https://download.rockylinux.org/pub/rocky/9/isos/x86_64/Rocky-9.9-x86_64-minimal.iso.torrent",
-          "access_code": null,
-          "link_type": "torrent",
-          "status": "active",
-          "speed": "fast",
-          "requires_signin": false,
-          "note": "官方种子。",
           "last_checked_at": "2026-12-08T06:20:00Z"
         },
         {

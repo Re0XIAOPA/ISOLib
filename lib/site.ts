@@ -19,6 +19,6 @@ export const SITE = {
   /** 部署后请替换为真实仓库地址，留空则不展示 GitHub 入口 */
   github: "",
   /** 站点最近一次数据更新时间（由巡检脚本写入） */
-  updatedAt: "2026-12-08",
+  updatedAt: "2026-12-15",
   icp: "",
 } as const;

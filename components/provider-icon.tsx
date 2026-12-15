@@ -6,7 +6,6 @@ import {
   FolderDown,
   Globe,
   Link2,
-  Magnet,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -17,8 +16,6 @@ const iconMap: Record<string, ComponentType<{ className?: string; strokeWidth?: 
   baidu: FolderDown,
   xunlei: Bird,
   guangya: Cloudy,
-  ed2k: Link2,
-  torrent: Magnet,
   other: Link2,
 };
 

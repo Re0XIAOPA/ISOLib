@@ -275,7 +275,7 @@ export function formatDate(value: string | null | undefined): string {
 }
 
 export function releaseSummary(release: Release): string {
-  return [release.arch, release.language_name, release.edition]
+  return [release.language_name, release.arch, release.edition]
     .filter(Boolean)
     .join(" · ");
 }
@@ -285,17 +285,69 @@ export function releaseTitle(release: Release): string {
   return `${product?.name ?? release.product_slug} ${release.version}`;
 }
 
-export function releaseHref(releaseId: string): string {
-  return `/release/${releaseId}/`;
+/** 版本名转 URL 段：25H2 → 25h2，24.04.5 LTS → 24.04.5-lts */
+export function routeSlug(value: string): string {
+  if (value === "滚动版") return "rolling";
+  return value
+    .toLowerCase()
+    .replace(/[()]/g, " ")
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-export function productHref(slug: string): string {
-  return `/product/${slug}/`;
+export type ReleaseRoute = {
+  family: string;
+  product: string;
+  version: string;
+  edition: string;
+  language: string;
+  arch: string;
+};
+
+export function releaseRoute(release: Release): ReleaseRoute {
+  const product = getProduct(release.product_slug);
+  return {
+    family: product?.family ?? "windows",
+    product: release.product_slug,
+    version: routeSlug(release.version),
+    edition: routeSlug(release.edition),
+    language: release.language.toLowerCase(),
+    arch: release.arch.toLowerCase(),
+  };
 }
 
-export function familyHref(family: Family): string {
-  return `/browse/${family}/`;
+export function releasePath(release: Release): string {
+  const r = releaseRoute(release);
+  return [r.family, r.product, r.version, r.edition, r.language, r.arch].join("/");
 }
+
+export function productPath(slug: string): string {
+  const product = getProduct(slug);
+  return product ? `${product.family}/${slug}` : slug;
+}
+
+export function familyPath(family: Family): string {
+  return family;
+}
+
+function routeKey(route: ReleaseRoute): string {
+  return [
+    route.family,
+    route.product,
+    route.version,
+    route.edition,
+    route.language,
+    route.arch,
+  ].join("/");
+}
+
+const releaseRouteMap = new Map(releases.map((release) => [routeKey(releaseRoute(release)), release]));
+
+export function findReleaseByRoute(route: ReleaseRoute): Release | undefined {
+  return releaseRouteMap.get(routeKey(route));
+}
+
 
 export const linkStatusLabel: Record<LinkStatus, string> = {
   active: "可用",
@@ -329,7 +381,7 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
       type: "release",
       title: versionInName ? name : `${name} ${release.version}`,
       subtitle: releaseSummary(release),
-      href: localeHref(locale, `release/${release.id}/`),
+      href: localeHref(locale, releasePath(release)),
       family: product?.family ?? "windows",
       keywords: [
         product?.name ?? "",
@@ -357,7 +409,7 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
       type: "product",
       title: localized.name,
       subtitle: localized.tagline,
-      href: localeHref(locale, `product/${product.slug}/`),
+      href: localeHref(locale, productPath(product.slug)),
       family: product.family,
       keywords: [
         localized.name,

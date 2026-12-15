@@ -7,8 +7,9 @@ import {
   localizedProduct,
   products,
   providerLabel,
+  releasePath,
 } from "@/lib/data";
-import { isLocale, t, type Locale } from "@/lib/i18n";
+import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { AllLinks, type AllProduct } from "@/components/all-links";
 import { SITE } from "@/lib/site";
@@ -31,8 +32,8 @@ export async function generateMetadata({
         ? `${SITE.name} 收录的全部下载链接：按产品与版本展开，查看文件名、SHA-256 与每个下载源的巡检状态。`
         : `Every download link indexed by ${SITE.name}: filter by product, expand a version and inspect filenames, SHA-256 and source status.`,
     alternates: {
-      canonical: `/${locale}/status/all/`,
-      languages: { "zh-CN": "/cn/status/all/", en: "/en/status/all/" },
+      canonical: `/${locale}/status/all`,
+      languages: { "zh-CN": "/cn/status/all", en: "/en/status/all" },
     },
   };
 }
@@ -62,6 +63,7 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
         date: formatDate(release.release_date),
         size: `≈ ${formatBytes(release.size_bytes)}`,
         sha: release.sha256,
+        href: localeHref(locale, releasePath(release)),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,
           provider: link.provider,

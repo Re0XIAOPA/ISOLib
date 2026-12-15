@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "npx serve out",
+    "preview": "node scripts/serve-clean.js",
     "lint": "next lint",
     "check:links": "python scripts/check_links.py",
     "check:data": "python scripts/validate_data.py"

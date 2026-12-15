@@ -23,8 +23,8 @@ export async function generateMetadata({
         ? `${SITE.name} 是什么、镜像信息从哪里来、为什么不做文件托管，以及版权与免责说明。`
         : `What ${SITE.name} is, where the data comes from, why it does not host files, and the copyright disclaimer.`,
     alternates: {
-      canonical: `/${locale}/about/`,
-      languages: { "zh-CN": "/cn/about/", en: "/en/about/" },
+      canonical: `/${locale}/about`,
+      languages: { "zh-CN": "/cn/about", en: "/en/about" },
     },
   };
 }
@@ -70,7 +70,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           {dict.about.outroHome}
         </Link>
         {" · "}
-        <Link href={localeHref(locale, "status/")} className="text-amethyst-600 hover:underline">
+        <Link href={localeHref(locale, "status")} className="text-amethyst-600 hover:underline">
           {dict.about.outroStatus}
         </Link>
       </p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ChevronRight, Tag } from "lucide-react";
 import {
   formatBytes,
@@ -7,55 +8,61 @@ import {
   getProduct,
   getProductReleases,
   localizedProduct,
+  productPath,
   products,
+  releasePath,
 } from "@/lib/data";
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
 import { absoluteUrl } from "@/lib/utils";
+import type { Family } from "@/lib/types";
 
 export function generateStaticParams() {
-  return ["cn", "en"].flatMap((locale) => products.map((p) => ({ locale, slug: p.slug })));
+  return ["cn", "en"].flatMap((locale) =>
+    products.map((p) => ({ locale, family: p.family, product: p.slug })),
+  );
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ locale: string; slug: string }>;
+  params: Promise<{ locale: string; family: string; product: string }>;
 }): Promise<Metadata> {
-  const { locale: raw, slug } = await params;
+  const { locale: raw, family, product: slug } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const product = getProduct(slug);
-  if (!product) return {};
+  if (!product || product.family !== family) return {};
   const local = localizedProduct(product, locale);
+  const path = productPath(product.slug);
 
   return {
     title:
       locale === "cn"
         ? `${local.name} 镜像下载（全部版本与校验码）`
         : `${local.name} ISO downloads (all versions and checksums)`,
-    description: local.tagline,
+    description: `${local.tagline} ${local.description}`.slice(0, 180),
     alternates: {
-      canonical: `/${locale}/product/${slug}/`,
-      languages: { "zh-CN": `/cn/product/${slug}/`, en: `/en/product/${slug}/` },
+      canonical: localeHref(locale, path),
+      languages: { "zh-CN": `/cn/${path}`, en: `/en/${path}` },
     },
-    openGraph: { url: absoluteUrl(`/${locale}/product/${slug}/`), description: local.tagline },
+    openGraph: { url: absoluteUrl(localeHref(locale, path)), description: local.tagline },
   };
 }
 
 export default async function ProductPage({
   params,
 }: {
-  params: Promise<{ locale: string; slug: string }>;
+  params: Promise<{ locale: string; family: string; product: string }>;
 }) {
-  const { locale: raw, slug } = await params;
+  const { locale: raw, family, product: slug } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const dict = t(locale);
   const product = getProduct(slug);
-  if (!product) return null;
+  if (!product || product.family !== family) notFound();
 
   const local = localizedProduct(product, locale);
-  const family = familyText[locale][product.family];
+  const familyMeta = familyText[locale][product.family as Family];
   const releaseList = getProductReleases(slug);
   const supported = releaseList.filter((r) => r.support_status === "supported");
   const discontinued = releaseList.filter((r) => r.support_status === "discontinued");
@@ -71,11 +78,11 @@ export default async function ProductPage({
       "@type": "ListItem",
       position: index + 1,
       name: `${local.name} ${versionLabel(locale, release.version)} ${release.arch} ${languageLabel(locale, release.language, release.language_name)}`,
-      url: absoluteUrl(localeHref(locale, `release/${release.id}/`)),
+      url: absoluteUrl(localeHref(locale, releasePath(release))),
     })),
   };
 
-  // 同一版本的多语言 / 多架构合并成一行，语言用独立的可点击标签展开
+  // 同一版本的多语言 / 多架构合并成一行，语言标签单独进入具体镜像
   const groupsOf = (list: typeof releaseList) => {
     const map = new Map<string, typeof releaseList>();
     for (const release of list) {
@@ -113,16 +120,23 @@ export default async function ProductPage({
             ) : null}
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {items.map((release) => (
             <Link
               key={release.id}
-              href={localeHref(locale, `release/${release.id}/`)}
-              className="version-chip"
+              href={localeHref(locale, releasePath(release))}
+              className="version-tile justify-between text-left"
             >
-              {languageLabel(locale, release.language, release.language_name)}
-              <span className="text-ink-400">{release.arch}</span>
-              <ChevronRight className="size-3.5 text-amethyst-400" />
+              <span className="min-w-0">
+                <span className="block">{languageLabel(locale, release.language, release.language_name)}</span>
+                <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
+                  {dict.release.arch} {release.arch}
+                </span>
+                <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
+                  {dict.release.edition} {release.edition}
+                </span>
+              </span>
+              <ChevronRight className="size-3.5 shrink-0 text-amethyst-400" />
             </Link>
           ))}
         </div>
@@ -143,7 +157,7 @@ export default async function ProductPage({
           <>
             {local.tagline}
             <br />
-            {product.vendor} · {family.label} · {dict.product.count(versionCount)}
+            {product.vendor} · {familyMeta.label} · {dict.product.count(versionCount)}
           </>
         }
       />
@@ -158,16 +172,16 @@ export default async function ProductPage({
           </Link>
           <ChevronRight className="size-3" />
           <Link
-            href={localeHref(locale, `browse/${product.family}/`)}
+            href={localeHref(locale, product.family)}
             className="hover:text-amethyst-500"
           >
-            {family.label}
+            {familyMeta.label}
           </Link>
           <ChevronRight className="size-3" />
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <div className="mx-auto w-full w-full space-y-2.5">
+        <div className="mx-auto w-full space-y-2.5">
           {supported.length ? (
             <>
               <p className="group-divider mt-0">{dict.product.supportedGroup(supported.length)}</p>
@@ -185,7 +199,7 @@ export default async function ProductPage({
           ) : null}
         </div>
 
-        <div className="mx-auto w-full w-full pt-10">
+        <div className="mx-auto w-full pt-10">
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>
@@ -200,13 +214,13 @@ export default async function ProductPage({
         {others.length ? (
           <>
             <p className="mt-10 text-center text-[0.8125rem] text-ink-400">
-              {dict.product.otherProducts(family.label)}
+              {dict.product.otherProducts(familyMeta.label)}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               {others.map((item) => (
                 <Link
                   key={item.slug}
-                  href={localeHref(locale, `product/${item.slug}/`)}
+                  href={localeHref(locale, productPath(item.slug))}
                   className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
                 >
                   {localizedProduct(item, locale).name}

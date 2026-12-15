@@ -10,14 +10,14 @@ export function TopBar({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const pathname = usePathname() ?? "";
 
-  // /en/product/ubuntu/ → product/ubuntu，语言切换时保留当前页面
+  // 语言切换时保留当前层级路径
   const segments = pathname.split("/").filter(Boolean);
   const tail = segments.length > 1 ? segments.slice(1).join("/") : "";
 
   const nav = [
     { href: localeHref(locale), label: dict.nav.home },
-    { href: localeHref(locale, "changelog/"), label: dict.nav.changelog },
-    { href: localeHref(locale, "faq/"), label: dict.nav.faq },
+    { href: localeHref(locale, "changelog"), label: dict.nav.changelog },
+    { href: localeHref(locale, "faq"), label: dict.nav.faq },
   ];
 
   const isActive = (href: string) =>
@@ -32,7 +32,7 @@ export function TopBar({ locale }: { locale: Locale }) {
             className="flex items-center gap-2.5"
             aria-label={`${dict.nav.home} · ${htmlLang[locale]}`}
           >
-            <IsoDisc className="size-6 text-amethyst-600" />
+            <IsoDisc className="size-7 text-iris" />
             <Wordmark />
           </Link>
 

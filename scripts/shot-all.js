@@ -13,13 +13,13 @@ const OUT = "D:\\TXX\\Desktop\\ISOLib\\docs\\preview";
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
   const pages = [
-    ["home-cn", "/cn/", "full"],
-    ["home-en", "/en/", "full"],
-    ["product", "/cn/product/windows-11/", "full"],
-    ["release", "/cn/release/win11-25h2-zh-cn-x64/", "full"],
-    ["faq", "/cn/faq/", "full"],
-    ["changelog", "/cn/changelog/", "full"],
-    ["status", "/cn/status/", "full"],
+    ["home-cn", "/", "full"],
+    ["home-en", "/en", "full"],
+    ["product", "/cn/windows/windows-11", "full"],
+    ["release", "/cn/windows/windows-11/25h2/multi-edition/zh-cn/x64", "full"],
+    ["faq", "/cn/faq", "full"],
+    ["changelog", "/cn/changelog", "full"],
+    ["status", "/cn/status", "full"],
   ];
 
   for (const [name, path] of pages) {
@@ -30,7 +30,7 @@ const OUT = "D:\\TXX\\Desktop\\ISOLib\\docs\\preview";
   }
 
   // flow
-  await page.goto(BASE + "/cn/", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Windows", exact: false }).first().click();
   await page.waitForTimeout(600);
   await page.getByRole("button", { name: /Windows 11/ }).first().click();

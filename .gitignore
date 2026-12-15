@@ -38,3 +38,6 @@ __pycache__/
 
 # local dev logs
 devlog*.txt
+
+# TypeScript build cache
+*.tsbuildinfo

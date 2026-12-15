@@ -1,14 +1,39 @@
 import type { MetadataRoute } from "next";
-import { families, products, releases } from "@/lib/data";
+import { families, familyPath, products, productPath, releasePath, releases } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 const LOCALES = ["cn", "en"] as const;
+const base = SITE.url;
+
+function url(locale: (typeof LOCALES)[number], path: string) {
+  if (!path) return locale === "cn" ? `${base}/` : `${base}/en`;
+  return `${base}/${locale}/${path}`;
+}
+
+function alternates(path: string) {
+  return { languages: { "zh-CN": url("cn", path), en: url("en", path) } };
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = SITE.url;
   const updated = new Date(`${SITE.updatedAt}T00:00:00+08:00`);
+  const entries: MetadataRoute.Sitemap = [
+    {
+      url: `${base}/`,
+      lastModified: updated,
+      changeFrequency: "daily",
+      priority: 1,
+      alternates: alternates(""),
+    },
+    {
+      url: `${base}/en`,
+      lastModified: updated,
+      changeFrequency: "daily",
+      priority: 1,
+      alternates: alternates(""),
+    },
+  ];
 
   const extra: { path: string; priority: number; freq: "weekly" | "monthly" | "yearly" }[] = [
     { path: "status", priority: 0.5, freq: "weekly" },
@@ -18,58 +43,47 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "faq", priority: 0.5, freq: "yearly" },
   ];
 
-  // 中文首页的规范地址是根路径 /，其余中文页仍在 /cn/ 下
-  const languages = (path: string) => ({
-    languages: {
-      "zh-CN": path ? `${base}/cn/${path}/` : `${base}/`,
-      en: path ? `${base}/en/${path}/` : `${base}/en/`,
-    },
-  });
-
-  const entries: MetadataRoute.Sitemap = [];
-
   for (const locale of LOCALES) {
-    const root = locale === "cn" ? `${base}/` : `${base}/en/`;
-
-    entries.push({ url: root, lastModified: updated, changeFrequency: "daily", priority: 1, alternates: languages("") });
-
     for (const family of families) {
+      const path = familyPath(family.id);
       entries.push({
-        url: `${base}/${locale}/browse/${family.id}/`,
+        url: url(locale, path),
         lastModified: updated,
         changeFrequency: "weekly",
         priority: 0.9,
-        alternates: languages(`browse/${family.id}`),
+        alternates: alternates(path),
       });
     }
 
     for (const product of products) {
+      const path = productPath(product.slug);
       entries.push({
-        url: `${base}/${locale}/product/${product.slug}/`,
+        url: url(locale, path),
         lastModified: updated,
         changeFrequency: "weekly",
         priority: 0.8,
-        alternates: languages(`product/${product.slug}`),
+        alternates: alternates(path),
       });
     }
 
     for (const release of releases) {
+      const path = releasePath(release);
       entries.push({
-        url: `${base}/${locale}/release/${release.id}/`,
+        url: url(locale, path),
         lastModified: new Date(`${release.release_date}T00:00:00+08:00`),
         changeFrequency: "monthly",
         priority: 0.7,
-        alternates: languages(`release/${release.id}`),
+        alternates: alternates(path),
       });
     }
 
     for (const item of extra) {
       entries.push({
-        url: `${base}/${locale}/${item.path}/`,
+        url: url(locale, item.path),
         lastModified: updated,
         changeFrequency: item.freq,
         priority: item.priority,
-        alternates: languages(item.path),
+        alternates: alternates(item.path),
       });
     }
   }

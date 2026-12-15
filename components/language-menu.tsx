@@ -37,9 +37,9 @@ function FlagUS() {
   );
 }
 
-const options: { id: Locale; label: string; short: string; flag: React.ReactNode }[] = [
-  { id: "cn", label: "简体中文", short: "中文", flag: <FlagCN /> },
-  { id: "en", label: "English", short: "EN", flag: <FlagUS /> },
+const options: { id: Locale; label: string; flag: React.ReactNode }[] = [
+  { id: "cn", label: "简体中文", flag: <FlagCN /> },
+  { id: "en", label: "English", flag: <FlagUS /> },
 ];
 
 export function LanguageMenu({ locale, tail }: { locale: Locale; tail: string }) {
@@ -74,7 +74,7 @@ export function LanguageMenu({ locale, tail }: { locale: Locale; tail: string })
         onClick={() => setOpen((value) => !value)}
       >
         {current.flag}
-        <span>{current.short}</span>
+        <span>{current.label}</span>
         <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 

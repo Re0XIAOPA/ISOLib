@@ -21,18 +21,6 @@
       "notes": "消费版已于 2026 年 10 月结束支持，仍适合回退旧版本或保留特定兼容环境。",
       "links": [
         {
-          "id": "win11-24h2-zh-cn-official",
-          "provider": "official",
-          "url": "https://www.microsoft.com/zh-cn/software-download/windows11",
-          "access_code": null,
-          "link_type": "direct",
-          "status": "active",
-          "speed": "medium",
-          "requires_signin": false,
-          "note": "官方页面当前只提供 25H2，24H2 需通过媒体创建工具的历史版本入口获取。",
-          "last_checked_at": "2026-12-08T06:12:00Z"
-        },
-        {
           "id": "win11-24h2-zh-cn-123",
           "provider": "123",
           "url": "https://www.123pan.com/s/3KmA-ISOLib24",
@@ -54,18 +42,6 @@
           "speed": "slow",
           "requires_signin": true,
           "note": "分享已失效，等待重新上传后替换。",
-          "last_checked_at": "2026-12-08T06:12:00Z"
-        },
-        {
-          "id": "win11-24h2-zh-cn-ed2k",
-          "provider": "ed2k",
-          "url": "ed2k://|file|Win11_24H2_Chinese_Simplified_x64.iso|5700000000|C3D9E1F7A2B5084C6D1E2F3A4B5C6D7E|/",
-          "access_code": null,
-          "link_type": "ed2k",
-          "status": "active",
-          "speed": "slow",
-          "requires_signin": false,
-          "note": "长期保种的 P2P 源。",
           "last_checked_at": "2026-12-08T06:12:00Z"
         }
       ]

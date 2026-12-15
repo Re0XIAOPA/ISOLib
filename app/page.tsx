@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "ISOLib 收录 Windows、Linux 与 Office 的官方镜像信息与多网盘分享链接：选系统、选版本、比对 SHA-256，再挑自己已开通的来源。只做索引，不托管镜像文件。",
   alternates: {
     canonical: "/",
-    languages: { "zh-CN": "/", en: "/en/", "x-default": "/" },
+    languages: { "zh-CN": "/", en: "/en", "x-default": "/" },
   },
   openGraph: {
     type: "website",

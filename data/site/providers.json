@@ -7,7 +7,7 @@
     "kind": "official",
     "requires_signin": false,
     "homepage": "",
-    "note": "厂商官方页面或官方 CDN，最可靠，但国内速度不稳定"
+    "note": "厂商当前仍在提供的版本，最可靠，但国内速度不稳定；旧版本通常没有官方存档"
   },
   {
     "id": "123",
@@ -58,25 +58,5 @@
     "requires_signin": false,
     "homepage": "https://www.guangyapan.com/",
     "note": "新兴网盘，免费用户不限速，适合备用"
-  },
-  {
-    "id": "ed2k",
-    "name": "eD2k 链接",
-    "short": "eD2k",
-    "color": "#10b981",
-    "kind": "p2p",
-    "requires_signin": false,
-    "homepage": "https://www.emule-project.com/",
-    "note": "P2P 方式，无需网盘账号，人越多越快；可用迅雷 / eMule 打开"
-  },
-  {
-    "id": "torrent",
-    "name": "BT 种子",
-    "short": "BT",
-    "color": "#a855f7",
-    "kind": "p2p",
-    "requires_signin": false,
-    "homepage": "",
-    "note": "官方种子的镜像缓存，适合长期保种与校验"
   }
 ]

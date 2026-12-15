@@ -1,33 +1,80 @@
 [
   {
+    "date": "2026-12-16",
+    "items": [
+      {
+        "type": "updated",
+        "text": {
+          "cn": "标识重做：圆角镜像库卡片内放一张索引过的光盘，主色改为鸢尾紫 #5B4BFF、盘心一点青色；顶栏、页脚、首屏图标与站点图标同步替换。",
+          "en": "The mark was redesigned: an indexed disc inside a rounded library card, in iris #5B4BFF with a cyan disc core. The top bar, footer, hero and site icon all use it."
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "items": [
       {
-        "type": "added",
+        "type": "updated",
         "text": {
-          "cn": "巡检页新增「查看全部链接」入口：左侧按产品筛选，右侧逐版本展开，可查看文件名、大小、SHA-256 与全部来源状态。",
-          "en": "The status page now links to All download links: filter by product on the left, expand each version on the right to see its filename, size, SHA-256 and every source status."
+          "cn": "站点路径改为「类别 / 系统 / 版本 / 版本类型 / 语言 / 架构」，去掉 release、product、browse 三个中转段，下载页直接落在完整层级下。",
+          "en": "Paths now follow category / system / version / edition / language / architecture. The release, product and browse segments are gone, so a download page sits directly under the full hierarchy."
         }
       },
       {
         "type": "updated",
         "text": {
-          "cn": "顶栏与页脚改为与首屏同系的浅色蓝紫自然渐变；Windows、Linux、Office 及各发行版改用真实品牌图标并放大，内容宽度解除 920px 限制。",
-          "en": "The top bar and footer now use the same pale blue-violet gradient as the hero; Windows, Linux, Office and each distribution use their real brand marks at a larger size, and the 920px content cap is removed."
+          "cn": "顶栏、内页顶部与页脚统一为同一组浅蓝渐变，去掉横向蓝紫色差和接缝；页脚不再压暗。",
+          "en": "The top bar, page tops and footer now share one pale-blue gradient with no horizontal hue shift or visible seam."
         }
       },
       {
         "type": "updated",
         "text": {
-          "cn": "移除站内搜索页与顶栏搜索框，改由分步向导直达版本，减少一次跳转。",
-          "en": "Removed the search page and the search field in the top bar; the step wizard now leads straight to the version."
+          "cn": "Windows、Linux、Office 及各发行版图标统一为品牌蓝单色，选项内 40px，产品与分类首屏 80px。",
+          "en": "Windows, Linux, Office and every distribution mark now use the single brand blue; 40px in options and 80px on product and category heroes."
         }
       },
       {
-        "type": "added",
+        "type": "updated",
         "text": {
-          "cn": "新增英文站点 /en 与更新日志、常见问题两个页面；icon 全部换成线性图标。",
-          "en": "Added the English site at /en plus Changelog and FAQ pages, and replaced every emoji icon with line icons."
+          "cn": "首屏快捷标签改为站内选择并直接落到版本步骤；选择类别前，下一步只露出每个选项的上半截。",
+          "en": "Hero shortcuts now select in place and jump to the version step; before a category is chosen, the next step only shows the upper half of each option."
+        }
+      },
+      {
+        "type": "updated",
+        "text": {
+          "cn": "语言菜单与顶栏触发统一显示「简体中文」「English」；多语言版本按浏览器语言预选，仍可更换。",
+          "en": "The language menu and top-bar trigger now both read 简体中文 and English; multilingual releases preselect the browser language and remain changeable."
+        }
+      },
+      {
+        "type": "removed",
+        "text": {
+          "cn": "下线 eD2k 与 BT 种子两类下载方式，只保留官方直链与网盘分享。",
+          "en": "eD2k and BitTorrent are retired; only official mirrors and cloud-drive shares remain."
+        }
+      },
+      {
+        "type": "updated",
+        "text": {
+          "cn": "官方直链只保留厂商当前仍在提供的版本；旧版本与 Office 仅保留网盘镜像和校验码。",
+          "en": "Official mirrors are kept only for versions the vendor still publishes; older releases and Office keep cloud-drive copies and checksums only."
+        }
+      },
+      {
+        "type": "removed",
+        "text": {
+          "cn": "移除巡检页正文里的大号「查看全部链接」入口，改为页脚的低调文字链接。",
+          "en": "The oversized All links block is removed from the status page and replaced by a quiet footer link."
+        }
+      },
+      {
+        "type": "updated",
+        "text": {
+          "cn": "更新日志改用「新增 / 更新 / 修复 / 移除」四类，不再把功能下线写成新增。",
+          "en": "Changelog entries now use four categories: added, updated, fixed and removed."
         }
       }
     ]
@@ -57,15 +104,15 @@
       {
         "type": "added",
         "text": {
-          "cn": "首批收录 15 个镜像版本：Windows 11 25H2 / 24H2、Windows 10 22H2、Windows Server 2025、Ubuntu 24.04 LTS、Debian 13、Rocky 9.9、Fedora 44、Arch、Office 2021 与 Office LTSC 2024。",
-          "en": "First batch of 15 images: Windows 11 25H2 / 24H2, Windows 10 22H2, Windows Server 2025, Ubuntu 24.04 LTS, Debian 13, Rocky 9.9, Fedora 44, Arch, Office 2021 and Office LTSC 2024."
+          "cn": "项目立项：完成 Next.js 静态导出骨架、双语路由与镜像目录的数据结构。",
+          "en": "Project started: static-export skeleton, bilingual routes and the image catalogue data model."
         }
       },
       {
         "type": "added",
         "text": {
-          "cn": "接入 123 网盘、夸克、百度、迅雷、光鸭、eD2k 与 BT 共 8 类下载来源。",
-          "en": "Connected eight kinds of download sources: 123Pan, Quark, Baidu, Xunlei, Guangya, eD2k and BitTorrent."
+          "cn": "页面骨架与下载源字段先以占位数据跑通，系统条目留待后续逐批人工录入。",
+          "en": "Page shells and source fields were wired with placeholder data; system entries are added manually in later batches."
         }
       },
       {

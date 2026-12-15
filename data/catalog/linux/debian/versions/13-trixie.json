@@ -33,18 +33,6 @@
           "last_checked_at": "2026-12-08T06:18:00Z"
         },
         {
-          "id": "debian-13-netinst-torrent",
-          "provider": "torrent",
-          "url": "https://cdimage.debian.org/debian-cd/current/amd64/bt-cd/debian-13-amd64-netinst.iso.torrent",
-          "access_code": null,
-          "link_type": "torrent",
-          "status": "active",
-          "speed": "medium",
-          "requires_signin": false,
-          "note": "官方 BT 种子。",
-          "last_checked_at": "2026-12-08T06:18:00Z"
-        },
-        {
           "id": "debian-13-netinst-123",
           "provider": "123",
           "url": "https://www.123pan.com/s/5XcE-ISOLibDeb",

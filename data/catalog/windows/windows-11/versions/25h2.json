@@ -67,18 +67,6 @@
           "requires_signin": true,
           "note": "新补的链接，等待下一轮巡检确认。",
           "last_checked_at": null
-        },
-        {
-          "id": "win11-25h2-zh-cn-ed2k",
-          "provider": "ed2k",
-          "url": "ed2k://|file|Win11_25H2_Chinese_Simplified_x64.iso|5900000000|4DA4A0C9035DA8E68A59A838674F403F|/",
-          "access_code": null,
-          "link_type": "ed2k",
-          "status": "active",
-          "speed": "slow",
-          "requires_signin": false,
-          "note": "eD2k 链接，用迅雷或 eMule 打开，人越多速度越快。",
-          "last_checked_at": "2026-12-08T06:10:00Z"
         }
       ]
     },
@@ -119,18 +107,6 @@
           "requires_signin": true,
           "note": "英文原版，适合需要纯净英文环境的机器。",
           "last_checked_at": "2026-12-08T06:11:00Z"
-        },
-        {
-          "id": "win11-25h2-en-us-ed2k",
-          "provider": "ed2k",
-          "url": "ed2k://|file|Win11_25H2_English_x64.iso|5800000000|8F5C2B7A1D4E36F9C0A2B5D8E1F4A7C3|/",
-          "access_code": null,
-          "link_type": "ed2k",
-          "status": "unchecked",
-          "speed": "slow",
-          "requires_signin": false,
-          "note": "备用 P2P 源。",
-          "last_checked_at": null
         }
       ]
     }

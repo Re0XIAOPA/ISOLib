@@ -3,8 +3,8 @@ export type Family = "windows" | "linux" | "office";
 export type SupportStatus = "supported" | "discontinued";
 export type Channel = "GAC" | "LTSC" | "LTS" | "Stable" | "Rolling";
 export type LinkStatus = "active" | "dead" | "unchecked";
-export type LinkType = "share" | "direct" | "magnet" | "ed2k" | "torrent";
-export type ProviderKind = "pansite" | "p2p" | "official";
+export type LinkType = "share" | "direct";
+export type ProviderKind = "pansite" | "official";
 
 export interface Product {
   slug: string;
@@ -117,5 +117,5 @@ export interface FaqItem {
 
 export interface ChangelogEntry {
   date: string;
-  items: { type: "added" | "updated"; text: { cn: string; en: string } }[];
+  items: { type: "added" | "updated" | "fixed" | "removed"; text: { cn: string; en: string } }[];
 }

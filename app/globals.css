@@ -45,6 +45,7 @@
   --color-amethyst-900: #002d5a;
 
   --color-chip: #0d3b63;
+  --color-iris: #5b4bff;
   --color-ink-900: #0f172a;
   --color-ink-600: #475569;
   --color-ink-400: #94a3b8;
@@ -88,10 +89,9 @@ body {
 /* ---------- 顶栏 ---------- */
 
 .topbar {
-  background: linear-gradient(112deg, #e9f4ff 0%, #edefff 48%, #f7efff 100%);
+  background: linear-gradient(180deg, #e6f2ff 0%, #eff7ff 58%, #f6faff 100%);
   color: var(--color-ink-900);
-  border-bottom: 1px solid rgb(0 113 227 / 0.1);
-  box-shadow: 0 8px 24px -28px rgb(0 45 90 / 0.45);
+  border-bottom: 0;
 }
 
 .topbar-inner {
@@ -156,7 +156,7 @@ body {
   justify-content: center;
   gap: 1.75rem;
   height: 2.5rem;
-  border-top: 1px solid rgb(0 113 227 / 0.1);
+  border-top: 0;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-ink-600);
@@ -220,7 +220,7 @@ body {
   border-radius: 0.5rem;
   background: rgb(255 255 255 / 0.72);
   border: 1px solid #dbeafe;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: var(--color-ink-900);
   transition: background-color 0.16s ease;
@@ -269,7 +269,7 @@ body {
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(180deg, #edf5ff 0%, #f8fbff 55%, #fbfbfd 100%);
+  background: linear-gradient(180deg, #f6faff 0%, #edf5ff 24%, #f8fbff 70%, #ffffff 100%);
   color: var(--color-ink-900);
   text-align: center;
 }
@@ -637,8 +637,8 @@ body {
 /* ---------- 页脚 CTA ---------- */
 
 .footer-cta {
-  background: linear-gradient(180deg, #f4faff 0%, #eff3ff 48%, #faf4ff 100%);
-  border-top: 1px solid rgb(0 113 227 / 0.1);
+  background: linear-gradient(180deg, #ffffff 0%, #f5faff 48%, #e8f3ff 100%);
+  border-top: 0;
   color: var(--color-ink-900);
   text-align: center;
 }
@@ -721,6 +721,32 @@ body {
   font-weight: 700;
 }
 
+.tag-fixed {
+  display: inline-grid;
+  place-items: center;
+  min-width: 4.75rem;
+  height: 1.875rem;
+  padding-inline: 0.65rem;
+  border-radius: 9999px;
+  background: #b45309;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.tag-removed {
+  display: inline-grid;
+  place-items: center;
+  min-width: 4.75rem;
+  height: 1.875rem;
+  padding-inline: 0.65rem;
+  border-radius: 9999px;
+  background: #64748b;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
 /* ---------- FAQ ---------- */
 
 .faq-item {
@@ -786,6 +812,27 @@ body {
 }
 
 .version-chip:hover {
+  background: var(--color-amethyst-50);
+  border-color: var(--color-amethyst-300);
+}
+
+.version-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #dbe8f7;
+  border-radius: 0.75rem;
+  background: #f6faff;
+  color: var(--color-ink-900);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.version-tile:hover {
   background: var(--color-amethyst-50);
   border-color: var(--color-amethyst-300);
 }
@@ -888,9 +935,40 @@ body {
   animation: fade-in 0.5s ease both;
 }
 
+.content-ambient {
+  background: linear-gradient(180deg, #f6faff 0%, #ffffff 12rem);
+}
+
 .content-page {
   animation: fade-in 0.45s ease both;
 }
+
+/* 未进入下一步时，下一步只露出每个选项的上半截 */
+.ghost-preview {
+  opacity: 0.48;
+  user-select: none;
+}
+
+.ghost-row {
+  height: 2.5rem;
+  overflow: hidden;
+}
+
+.ghost-row + .ghost-row {
+  margin-top: 0;
+}
+
+.ghost-row .option-pill {
+  min-height: 3.75rem;
+  animation: none;
+  box-shadow: none;
+}
+
+.ghost-row .option-pill:hover {
+  border-color: #cbd9e8;
+  background: #fff;
+}
+
 @media (max-width: 767px) {
   .hero-pattern {
     display: none;

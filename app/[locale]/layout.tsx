@@ -31,8 +31,8 @@ export async function generateMetadata({
     description,
     applicationName: SITE.name,
     alternates: {
-      canonical: `/${l}/`,
-      languages: { "zh-CN": "/cn/", en: "/en/", "x-default": "/cn/" },
+      canonical: l === "cn" ? "/" : `/${l}`,
+      languages: { "zh-CN": "/", en: "/en", "x-default": "/" },
     },
     openGraph: {
       type: "website",

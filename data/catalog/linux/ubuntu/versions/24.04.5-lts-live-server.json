@@ -33,18 +33,6 @@
           "last_checked_at": "2026-12-08T06:17:00Z"
         },
         {
-          "id": "ubuntu-2404-server-torrent",
-          "provider": "torrent",
-          "url": "https://releases.ubuntu.com/24.04/ubuntu-24.04.5-live-server-amd64.iso.torrent",
-          "access_code": null,
-          "link_type": "torrent",
-          "status": "active",
-          "speed": "fast",
-          "requires_signin": false,
-          "note": "官方种子。",
-          "last_checked_at": "2026-12-08T06:17:00Z"
-        },
-        {
           "id": "ubuntu-2404-server-guangya",
           "provider": "guangya",
           "url": "https://www.guangyapan.com/s/gy-isolib-ubuntu24",

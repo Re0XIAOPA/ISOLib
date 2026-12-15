@@ -33,18 +33,6 @@
           "last_checked_at": "2026-12-08T06:22:00Z"
         },
         {
-          "id": "arch-2026-12-torrent",
-          "provider": "torrent",
-          "url": "https://archlinux.org/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso.torrent",
-          "access_code": null,
-          "link_type": "torrent",
-          "status": "active",
-          "speed": "fast",
-          "requires_signin": false,
-          "note": "官方种子。",
-          "last_checked_at": "2026-12-08T06:22:00Z"
-        },
-        {
           "id": "arch-2026-12-123",
           "provider": "123",
           "url": "https://www.123pan.com/s/7AhH-ISOLibArch",

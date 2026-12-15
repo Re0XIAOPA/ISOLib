@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLinkSummary, getProduct, getRelease, lastCheckedAt, links, localizedProduct, providers, providerLabel } from "@/lib/data";
+import { getLinkSummary, getProduct, getRelease, lastCheckedAt, links, localizedProduct, providers, providerLabel, releasePath } from "@/lib/data";
 import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { ProviderBadge } from "@/components/provider-icon";
-import { ArrowRight, ListFilter } from "lucide-react";
 import { SITE } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -25,8 +24,8 @@ export async function generateMetadata({
         ? `${SITE.name} 的下载链接健康度看板：定期自动探测网盘分享页有效性，标记可用、待巡检与已失效的链接。`
         : `${SITE.name} link health dashboard: share pages are probed on a schedule and marked alive, pending or dead.`,
     alternates: {
-      canonical: `/${locale}/status/`,
-      languages: { "zh-CN": "/cn/status/", en: "/en/status/" },
+      canonical: `/${locale}/status`,
+      languages: { "zh-CN": "/cn/status", en: "/en/status" },
     },
   };
 }
@@ -65,7 +64,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
       return {
         link,
         title: `${name} ${release?.version ?? ""}`.trim(),
-        href: release ? localeHref(locale, `release/${release.id}/`) : localeHref(locale),
+        href: release ? localeHref(locale, releasePath(release)) : localeHref(locale),
       };
     });
 
@@ -81,20 +80,6 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
       }
     >
       <div>
-        <Link
-          href={localeHref(locale, "status/all/")}
-          className="group mb-8 flex items-center gap-4 rounded-xl border-[1.5px] border-amethyst-100 bg-white px-5 py-4 transition-colors hover:border-amethyst-300 hover:bg-amethyst-50/40"
-        >
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amethyst-50 text-amethyst-600">
-            <ListFilter className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[1.0625rem] font-semibold text-ink-900">{dict.status.viewAll}</span>
-            <span className="mt-0.5 block text-[0.875rem] leading-6 text-ink-400">{dict.status.viewAllHint}</span>
-          </span>
-          <ArrowRight className="size-5 shrink-0 text-amethyst-500 transition-transform group-hover:translate-x-0.5" />
-        </Link>
-
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: dict.status.stats[0], value: summary.active },
@@ -177,7 +162,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
 
         <p className="mt-8 text-center text-[0.875rem] leading-6 text-ink-400">{dict.status.note}</p>
         <p className="mt-2 text-center">
-          <Link href={localeHref(locale, "about/")} className="text-[0.8125rem] text-amethyst-600 hover:underline">
+          <Link href={localeHref(locale, "about")} className="text-[0.8125rem] text-amethyst-600 hover:underline">
             {dict.status.aboutLink}
           </Link>
         </p>
