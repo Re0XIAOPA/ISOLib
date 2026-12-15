@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "LTSC 2024 官方说明与 VLSC 下载入口。",
           "last_checked_at": "2026-12-08T06:25:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "LTSC 2024 英文批量版，免登录。",
           "last_checked_at": "2026-12-08T06:25:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "会员加速。",
           "last_checked_at": "2026-12-08T06:25:00Z"
         }

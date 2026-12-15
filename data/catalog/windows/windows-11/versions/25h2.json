@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "微软官方介质创建工具与 ISO 直链页面，需通过浏览器校验后下载。",
           "last_checked_at": "2026-12-08T06:10:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "免登录下载，单文件 5.9 GB，免费额度可直接拉取。",
           "last_checked_at": "2026-12-08T06:10:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "非会员限速，会员可跑满带宽。",
           "last_checked_at": "2026-12-08T06:10:00Z"
         },
@@ -64,7 +64,7 @@
           "link_type": "share",
           "status": "unchecked",
           "speed": "slow",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "新补的链接，等待下一轮巡检确认。",
           "last_checked_at": null
         },
@@ -76,7 +76,7 @@
           "link_type": "ed2k",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "eD2k 链接，用迅雷或 eMule 打开，人越多速度越快。",
           "last_checked_at": "2026-12-08T06:10:00Z"
         }
@@ -104,7 +104,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "微软国际站官方页面。",
           "last_checked_at": "2026-12-08T06:11:00Z"
         },
@@ -116,7 +116,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "英文原版，适合需要纯净英文环境的机器。",
           "last_checked_at": "2026-12-08T06:11:00Z"
         },
@@ -128,7 +128,7 @@
           "link_type": "ed2k",
           "status": "unchecked",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "备用 P2P 源。",
           "last_checked_at": null
         }

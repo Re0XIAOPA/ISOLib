@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "Debian 官方 cdimage 源，建议搭配镜像站使用。",
           "last_checked_at": "2026-12-08T06:18:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "torrent",
           "status": "active",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方 BT 种子。",
           "last_checked_at": "2026-12-08T06:18:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "unchecked",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "本周新补的网盘镜像。",
           "last_checked_at": null
         }

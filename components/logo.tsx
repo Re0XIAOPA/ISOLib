@@ -1,5 +1,32 @@
 import { cn } from "@/lib/utils";
 
+/** ISO 光盘 + 下载箭头：本站所有「镜像 / 下载」意象的统一来源 */
+export function IsoDisc({
+  className,
+  strokeWidth = 2.2,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("size-6", className)}
+      aria-hidden="true"
+    >
+      <path d="M8 4h12.5l4.5 4.5V28H8z" />
+      <path d="M20.5 4v4.5H25" />
+      <circle cx="16" cy="19" r="4.4" />
+      <circle cx="16" cy="19" r="1.5" />
+    </svg>
+  );
+}
+
 /** ISOLib 标识：光盘意象 */
 export function Logo({
   tone = "brand",
@@ -21,16 +48,7 @@ export function Logo({
       )}
       style={{ width: size, height: size }}
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        style={{ width: size * 0.56, height: size * 0.56 }}
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="7.2" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="12" cy="12" r="3.1" stroke="currentColor" strokeWidth="1.8" />
-        <circle cx="12" cy="12" r="0.9" fill="currentColor" />
-      </svg>
+      <IsoDisc className="text-current" />
     </span>
   );
 }

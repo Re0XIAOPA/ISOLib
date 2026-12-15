@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ChevronRight, ExternalLink, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, ChevronRight, TriangleAlert } from "lucide-react";
 import {
   formatBytes,
   formatDate,
@@ -82,7 +82,7 @@ export default async function ReleasePage({
   const local = localizedProduct(product, locale);
   const groups = getLinkGroups(release.id);
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
-  const usable = [...groups.free, ...groups.member].filter((l) => l.status === "active").length;
+  const usable = [...groups.direct, ...groups.signin].filter((l) => l.status === "active").length;
 
   const cmd = {
     windows: `certutil -hashfile "${release.filename}" SHA256`,
@@ -103,7 +103,7 @@ export default async function ReleasePage({
     url: absoluteUrl(`/${locale}/release/${id}/`),
   };
 
-  const linkRow = (link: (typeof groups.free)[number]) => (
+  const linkRow = (link: (typeof groups.direct)[number]) => (
     <div
       key={link.id}
       className={`flex items-center gap-3 rounded-xl border border-[#dcebf9] px-3.5 py-2.5 ${
@@ -116,9 +116,9 @@ export default async function ReleasePage({
           <span className="text-[0.9375rem] font-semibold text-ink-900">
             {providerLabel(link.provider, locale)}
           </span>
-          {link.requires_membership ? (
+          {link.requires_signin ? (
             <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
-              {dict.flow.membership}
+              {dict.flow.signin}
             </span>
           ) : null}
           <span className={`text-[11.5px] ${statusTone[link.status]}`}>
@@ -135,6 +135,8 @@ export default async function ReleasePage({
       </span>
       {link.status === "dead" ? (
         <span className="shrink-0 text-[12px] font-medium text-ink-400">{dict.flow.dead}</span>
+      ) : link.url.startsWith("ed2k://") || link.url.startsWith("magnet:") ? (
+        <CopyButton value={link.url} label={dict.flow.copyLink} variant="primary" />
       ) : (
         <a
           href={link.url}
@@ -255,36 +257,23 @@ export default async function ReleasePage({
 
           <div className="border-t border-[#eff5fb] px-5 py-4">
             <p className="text-[1rem] font-bold text-amethyst-600">
-              {dict.release.freeSources(groups.free.length)}
+              {dict.release.freeSources(groups.direct.length)}
             </p>
-            <div className="mt-3 space-y-2">{groups.free.map(linkRow)}</div>
+            <div className="mt-3 space-y-2">{groups.direct.map(linkRow)}</div>
 
-            {groups.member.length ? (
+            {groups.signin.length ? (
               <>
                 <p className="mt-6 text-[0.8125rem] font-semibold text-amethyst-600">
-                  {dict.release.memberSources(groups.member.length)}
+                  {dict.release.memberSources(groups.signin.length)}
                 </p>
-                <div className="mt-3 space-y-2">{groups.member.map(linkRow)}</div>
+                <div className="mt-3 space-y-2">{groups.signin.map(linkRow)}</div>
               </>
             ) : null}
 
-            <div className="mt-5 flex flex-wrap items-center gap-4">
-              <a
-                href={release.official_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-amethyst-600 hover:underline"
-              >
-                {dict.release.officialPage}
-                <ExternalLink className="size-3.5" />
-              </a>
-              <Link
-                href={localeHref(locale, "status/")}
-                className="text-[0.875rem] text-ink-400 hover:text-amethyst-600"
-              >
-                {dict.release.statusPage}
-              </Link>
-            </div>
+            <details className="status-note mt-5">
+              <summary>{dict.release.statusNoteTitle}</summary>
+              <p>{dict.release.statusNote}</p>
+            </details>
           </div>
         </div>
 

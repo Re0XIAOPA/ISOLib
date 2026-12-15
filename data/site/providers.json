@@ -5,7 +5,7 @@
     "short": "官网",
     "color": "#64748b",
     "kind": "official",
-    "requires_membership": false,
+    "requires_signin": false,
     "homepage": "",
     "note": "厂商官方页面或官方 CDN，最可靠，但国内速度不稳定"
   },
@@ -15,7 +15,7 @@
     "short": "123",
     "color": "#3b82f6",
     "kind": "pansite",
-    "requires_membership": false,
+    "requires_signin": false,
     "homepage": "https://www.123pan.com/",
     "note": "免登录可下载，免费额度够用，国内直连速度好"
   },
@@ -25,7 +25,7 @@
     "short": "夸克",
     "color": "#06b6d4",
     "kind": "pansite",
-    "requires_membership": true,
+    "requires_signin": true,
     "homepage": "https://pan.quark.cn/",
     "note": "非会员限速，会员下载速度较快"
   },
@@ -35,7 +35,7 @@
     "short": "百度",
     "color": "#2b3fe0",
     "kind": "pansite",
-    "requires_membership": true,
+    "requires_signin": true,
     "homepage": "https://pan.baidu.com/",
     "note": "资源最全，非会员限速明显，建议配合会员使用"
   },
@@ -45,7 +45,7 @@
     "short": "迅雷",
     "color": "#0ea5e9",
     "kind": "pansite",
-    "requires_membership": true,
+    "requires_signin": true,
     "homepage": "https://pan.xunlei.com/",
     "note": "大文件下载稳定，支持断点续传"
   },
@@ -55,7 +55,7 @@
     "short": "光鸭",
     "color": "#f59e0b",
     "kind": "pansite",
-    "requires_membership": false,
+    "requires_signin": false,
     "homepage": "https://www.guangyapan.com/",
     "note": "新兴网盘，免费用户不限速，适合备用"
   },
@@ -65,7 +65,7 @@
     "short": "eD2k",
     "color": "#10b981",
     "kind": "p2p",
-    "requires_membership": false,
+    "requires_signin": false,
     "homepage": "https://www.emule-project.com/",
     "note": "P2P 方式，无需网盘账号，人越多越快；可用迅雷 / eMule 打开"
   },
@@ -75,7 +75,7 @@
     "short": "BT",
     "color": "#a855f7",
     "kind": "p2p",
-    "requires_membership": false,
+    "requires_signin": false,
     "homepage": "",
     "note": "官方种子的镜像缓存，适合长期保种与校验"
   }

@@ -138,7 +138,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
                     {item.link.last_checked_at ? stamp(item.link.last_checked_at) : dict.status.never}
                   </span>
                 </span>
-                <span className="badge-latest bg-rose-500">{dict.status.stats[2]}</span>
+                <span className="badge-latest bg-rose-500!">{dict.status.stats[2]}</span>
               </Link>
             ))}
           </div>

@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "批量授权版本需从 VLSC 或部署工具下载，官方页面仅提供部署说明。",
           "last_checked_at": "2026-12-08T06:23:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "英文批量版镜像，免登录。",
           "last_checked_at": "2026-12-08T06:23:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "会员加速。",
           "last_checked_at": "2026-12-08T06:23:00Z"
         }
@@ -80,7 +80,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方部署文档入口。",
           "last_checked_at": "2026-12-08T06:24:00Z"
         },
@@ -92,7 +92,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "简体中文批量版。",
           "last_checked_at": "2026-12-08T06:24:00Z"
         },
@@ -104,7 +104,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "slow",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "百度网盘归档，适合长期保存。",
           "last_checked_at": "2026-12-08T06:24:00Z"
         }

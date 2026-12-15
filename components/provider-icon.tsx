@@ -1,5 +1,5 @@
 import {
-  BadgeCheck,
+  Bird,
   Cloud,
   CloudDownload,
   Cloudy,
@@ -7,20 +7,19 @@ import {
   Globe,
   Link2,
   Magnet,
-  Zap,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
 const iconMap: Record<string, ComponentType<{ className?: string; strokeWidth?: number }>> = {
-  official: BadgeCheck,
+  official: Globe,
   "123": Cloud,
   quark: CloudDownload,
   baidu: FolderDown,
-  xunlei: Zap,
+  xunlei: Bird,
   guangya: Cloudy,
   ed2k: Link2,
   torrent: Magnet,
-  other: Globe,
+  other: Link2,
 };
 
 /** 下载源图标：每个来源一个语义明确的图标，避免云端类来源都用同一个云朵 */

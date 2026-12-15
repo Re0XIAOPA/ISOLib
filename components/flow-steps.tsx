@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Archive, ArrowUpRight, ExternalLink, Languages, RotateCcw, Shuffle } from "lucide-react";
+import { ArrowUpRight, Languages, RotateCcw, Shuffle, Tag } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProviderBadge } from "./provider-icon";
-import { cn } from "@/lib/utils";
+import { cn, smoothScrollTo } from "@/lib/utils";
 import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
 export type FlowLink = {
@@ -16,7 +15,7 @@ export type FlowLink = {
   url: string;
   accessCode: string | null;
   status: "active" | "dead" | "unchecked";
-  requiresMembership: boolean;
+  requiresSignin: boolean;
   note: string;
 };
 
@@ -146,19 +145,19 @@ export function FlowSteps({
   const downloadStep = needsVariantStep ? 5 : 4;
 
   useEffect(() => {
-    if (family && !slug) step2Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
+    if (family && !slug) smoothScrollTo(step2Ref.current, "center");
   }, [family, slug]);
 
   useEffect(() => {
-    if (slug) step3Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
+    if (slug) smoothScrollTo(step3Ref.current, "center");
   }, [slug]);
 
   useEffect(() => {
-    if (vkey && needsVariantStep) step4Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
+    if (vkey && needsVariantStep) smoothScrollTo(step4Ref.current, "center");
   }, [vkey, needsVariantStep]);
 
   useEffect(() => {
-    if (rid) step5Ref.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    if (rid) smoothScrollTo(step5Ref.current, "start");
   }, [rid]);
 
   const grouped = {
@@ -173,7 +172,7 @@ export function FlowSteps({
     setVkey(null);
     setRid(null);
     setTab("supported");
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function chooseVersion(group: VersionGroup) {
@@ -272,7 +271,7 @@ export function FlowSteps({
                   <span className="option-radio mt-1.5" />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <Archive className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
+                      <Tag className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
                       <span className="font-bold">{versionLabel(locale, group.version)}</span>
                       {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                     </span>
@@ -392,9 +391,9 @@ export function FlowSteps({
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="text-[1.0625rem] font-semibold text-ink-900">{link.providerName}</span>
-                          {link.requiresMembership ? (
+                          {link.requiresSignin ? (
                             <span className="rounded bg-amber-50 px-2 py-px text-[0.8125rem] font-semibold text-amber-700">
-                              {dict.flow.membership}
+                              {dict.flow.signin}
                             </span>
                           ) : null}
                           <span className={cn("text-[0.8125rem]", statusTone[link.status])}>
@@ -409,6 +408,13 @@ export function FlowSteps({
                       </span>
                       {link.status === "dead" ? (
                         <span className="shrink-0 text-[0.875rem] font-medium text-ink-400">{dict.flow.dead}</span>
+                      ) : link.url.startsWith("ed2k://") || link.url.startsWith("magnet:") ? (
+                        <CopyButton
+                          value={link.url}
+                          label={dict.flow.copyLink}
+                          variant="primary"
+                          className="shrink-0"
+                        />
                       ) : (
                         <a
                           href={link.url}
@@ -424,24 +430,10 @@ export function FlowSteps({
                   ))}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <a
-                    href={release.official}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-amethyst-600 hover:underline"
-                  >
-                    {dict.release.officialPage}
-                    <ExternalLink className="size-4" />
-                  </a>
-                  <Link
-                    href={release.href}
-                    className="inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-amethyst-600 hover:underline"
-                  >
-                    {dict.release.breadcrumb}
-                    <ArrowUpRight className="size-4" />
-                  </Link>
-                </div>
+                <details className="status-note mt-4">
+                  <summary>{dict.release.statusNoteTitle}</summary>
+                  <p>{dict.release.statusNote}</p>
+                </details>
               </div>
             </div>
           </StepBlock>
@@ -456,7 +448,7 @@ export function FlowSteps({
               onClick={() => {
                 setRid(null);
                 setVkey(null);
-                step3Ref.current?.scrollIntoView({ behavior: "auto", block: "center" });
+                smoothScrollTo(step3Ref.current, "center");
               }}
               className="btn-outline"
             >

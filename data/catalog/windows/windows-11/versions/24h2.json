@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方页面当前只提供 25H2，24H2 需通过媒体创建工具的历史版本入口获取。",
           "last_checked_at": "2026-12-08T06:12:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "免登录可下载。",
           "last_checked_at": "2026-12-08T06:12:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "dead",
           "speed": "slow",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "分享已失效，等待重新上传后替换。",
           "last_checked_at": "2026-12-08T06:12:00Z"
         },
@@ -64,7 +64,7 @@
           "link_type": "ed2k",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "长期保种的 P2P 源。",
           "last_checked_at": "2026-12-08T06:12:00Z"
         }

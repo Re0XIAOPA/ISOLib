@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "Fedora 官方下载站，海外源。",
           "last_checked_at": "2026-12-08T06:21:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "torrent",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方种子站。",
           "last_checked_at": "2026-12-08T06:21:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "国内镜像，免登录。",
           "last_checked_at": "2026-12-08T06:21:00Z"
         }

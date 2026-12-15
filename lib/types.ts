@@ -59,7 +59,7 @@ export interface Link {
   link_type: LinkType;
   status: LinkStatus;
   last_checked_at: string | null;
-  requires_membership: boolean;
+  requires_signin: boolean;
   /** 云端测速参考：fast / medium / slow */
   speed?: "fast" | "medium" | "slow";
   note?: string;
@@ -71,7 +71,7 @@ export interface Provider {
   short: string;
   color: string;
   kind: ProviderKind;
-  requires_membership: boolean;
+  requires_signin: boolean;
   homepage: string;
   note: string;
 }

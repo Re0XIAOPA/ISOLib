@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mail, ShieldAlert, Activity, Download } from "lucide-react";
+import { Mail, ShieldAlert, Activity } from "lucide-react";
+import { IsoDisc } from "./logo";
 import { localeHref, t, type Locale } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
@@ -10,7 +11,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="footer-cta">
       <div className="container-page py-16">
         <div className="flex justify-center text-amethyst-500">
-          <Download className="size-16" strokeWidth={1.5} />
+          <IsoDisc className="size-16" strokeWidth={1.5} />
         </div>
 
         <p className="mt-4 text-[2.5rem] font-extrabold leading-none tracking-tight">{SITE.name}</p>

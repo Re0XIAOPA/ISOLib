@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, FileText } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import {
   families,
   formatBytes,
@@ -19,6 +19,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
+import { IsoDisc } from "@/components/logo";
 import { FlowSteps, type FlowFamily, type FlowProduct } from "@/components/flow-steps";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -68,7 +69,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
           url: link.url,
           accessCode: link.access_code,
           status: link.status,
-          requiresMembership: link.requires_membership,
+          requiresSignin: link.requires_signin,
           note: link.note ?? "",
         })),
       })),
@@ -129,7 +130,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
       />
       <PageHero
         size="lg"
-        icon={<FileText className="size-16" strokeWidth={1.3} />}
+        icon={<IsoDisc className="size-16" strokeWidth={1.7} />}
         lines={dict.hero.lines.map((text, index) => ({ text, dim: index === 1 }))}
         subtitle={
           <>

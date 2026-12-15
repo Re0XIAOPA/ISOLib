@@ -63,7 +63,7 @@ office/office-ltsc-2024/
   "access_code": "abcd",
   "link_type": "share",
   "status": "active",
-  "requires_membership": false,
+  "requires_signin": false,
   "note": "免登录下载，单文件 5.9 GB。",
   "last_checked_at": "2026-12-14T06:25:00+08:00"
 }

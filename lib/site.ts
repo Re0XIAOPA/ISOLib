@@ -5,7 +5,7 @@ export const SITE = {
   domain: "isolib.toolstd.cn",
   tagline: "一次找到能下载的系统镜像",
   description:
-    "ISOLib 收录 Windows、Linux 与 Office 的官方镜像信息、SHA-256 校验码与多网盘下载链接，按会员状态分组展示，链接状态定期巡检，失效即标注。",
+    "ISOLib 收录 Windows、Linux 与 Office 的官方镜像信息、SHA-256 校验码与多网盘下载链接，按系统、版本与语言筛选，链接状态定期巡检，失效即标注。",
   keywords: [
     "系统镜像下载",
     "Windows 11 ISO",

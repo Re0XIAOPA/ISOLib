@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方 Live Server 直链。",
           "last_checked_at": "2026-12-08T06:17:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "torrent",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方种子。",
           "last_checked_at": "2026-12-08T06:17:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "unchecked",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "备用免费网盘，不限速。",
           "last_checked_at": null
         }

@@ -180,6 +180,61 @@ body {
   background: var(--color-amethyst-100);
 }
 
+.lang-menu {
+  position: relative;
+}
+
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.375rem;
+  padding-inline: 0.85rem;
+  border-radius: 0.5rem;
+  background: var(--color-amethyst-50);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-amethyst-700);
+  transition: background-color 0.16s ease;
+}
+
+.lang-trigger:hover {
+  background: var(--color-amethyst-100);
+}
+
+.lang-pop {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 50;
+  width: 12.5rem;
+  padding: 0.4rem;
+  border: 1px solid #e3eefb;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 18px 42px -18px rgb(15 23 42 / 0.28);
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.55rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-900);
+  transition: background-color 0.14s ease;
+}
+
+.lang-option:hover {
+  background: #f2f7fe;
+}
+
+.lang-option[data-current="true"] {
+  background: var(--color-amethyst-50);
+  font-weight: 600;
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -704,4 +759,33 @@ body {
 .version-chip:hover {
   background: var(--color-amethyst-50);
   border-color: var(--color-amethyst-300);
+}
+
+/* 链接状态说明：默认折叠，避免长段落挤在下载卡里 */
+.status-note {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--color-ink-400);
+}
+
+.status-note summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-amethyst-600);
+  list-style: none;
+}
+
+.status-note summary::-webkit-details-marker {
+  display: none;
+}
+
+.status-note p {
+  margin-top: 0.35rem;
+  color: var(--color-ink-600);
+}
+/* 锚点与浏览器原生滚动使用平滑缓动；步骤切换仍由 smoothScrollTo 接管 */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

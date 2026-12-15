@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "微软官方页面，2025 年 10 月后仍提供 22H2 ISO 下载。",
           "last_checked_at": "2026-12-08T06:14:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "老设备重装首选，免登录。",
           "last_checked_at": "2026-12-08T06:14:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "dead",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "链接已失效，等待补档。",
           "last_checked_at": "2026-12-08T06:14:00Z"
         }

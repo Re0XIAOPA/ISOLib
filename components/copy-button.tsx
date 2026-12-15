@@ -9,11 +9,13 @@ export function CopyButton({
   label = "复制",
   className,
   compact = false,
+  variant = "soft",
 }: {
   value: string;
   label?: string;
   className?: string;
   compact?: boolean;
+  variant?: "soft" | "primary";
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,13 +55,17 @@ export function CopyButton({
       title={copied ? "已复制" : label}
       aria-label={copied ? "已复制" : label}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2 py-1 text-[11px] font-medium text-amethyst-600 transition-colors hover:border-amethyst-400 hover:bg-amethyst-100",
-        copied && "border-emerald-300 bg-emerald-50 text-emerald-700",
+        variant === "primary"
+          ? "btn-primary shrink-0"
+          : "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2 py-1 text-[11px] font-medium text-amethyst-600 transition-colors hover:border-amethyst-400 hover:bg-amethyst-100",
+        copied && (variant === "primary" ? "bg-emerald-600!" : "border-emerald-300 bg-emerald-50 text-emerald-700"),
         className,
       )}
     >
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-      {!compact && <span>{copied ? "已复制" : label}</span>}
+      {(!compact || variant === "primary") && (
+        <span>{copied ? "已复制" : label}</span>
+      )}
     </button>
   );
 }

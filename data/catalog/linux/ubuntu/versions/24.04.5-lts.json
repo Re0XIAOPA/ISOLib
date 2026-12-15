@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "Ubuntu 官方 releases 服务器直链，国内访问速度不稳定。",
           "last_checked_at": "2026-12-08T06:16:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "torrent",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方种子，长期有源，下载后可用 SHA-256 校验。",
           "last_checked_at": "2026-12-08T06:16:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "国内直连速度较好，免登录。",
           "last_checked_at": "2026-12-08T06:16:00Z"
         },
@@ -64,7 +64,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "会员下载较快。",
           "last_checked_at": "2026-12-08T06:16:00Z"
         }

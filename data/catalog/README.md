@@ -47,7 +47,7 @@ data/
 | `speed` | `fast` / `medium` / `slow`，仅作展示参考，可填 `null` |
 | `access_code` | 提取码，没有填 `null` |
 | `status` | `active` 可用 / `unchecked` 待巡检 / `dead` 已失效 |
-| `requires_membership` | 是否必须网盘会员 |
+| `requires_signin` | 是否需要登录该网盘账号；不代表必须开通会员 |
 | `note` | 一句说明，中文站展示；英文站不展示 |
 | `last_checked_at` | 最近一次巡检时间，ISO 8601 |
 

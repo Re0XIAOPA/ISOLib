@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方 15.9 GB DVD，海外源。",
           "last_checked_at": "2026-12-08T06:19:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "torrent",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方种子，适合大文件。",
           "last_checked_at": "2026-12-08T06:19:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "ed2k",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "P2P 源，适合长期保种。",
           "last_checked_at": "2026-12-08T06:19:00Z"
         },
@@ -64,7 +64,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "会员下载 15.9 GB 大文件更稳。",
           "last_checked_at": "2026-12-08T06:19:00Z"
         }
@@ -92,7 +92,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "slow",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方最小化镜像直链。",
           "last_checked_at": "2026-12-08T06:20:00Z"
         },
@@ -104,7 +104,7 @@
           "link_type": "torrent",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "官方种子。",
           "last_checked_at": "2026-12-08T06:20:00Z"
         },
@@ -116,7 +116,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "免登录直下。",
           "last_checked_at": "2026-12-08T06:20:00Z"
         }

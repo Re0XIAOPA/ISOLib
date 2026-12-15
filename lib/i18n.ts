@@ -57,8 +57,9 @@ const cn = {
     restart: "重新开始",
     downloadLink: "下载链接",
     open: "打开",
-    dead: "失效",
-    membership: "需会员",
+    copyLink: "复制链接",
+    dead: "不可访问",
+    signin: "需登录",
     accessCode: (code: string) => `提取码 ${code}`,
   },
   release: {
@@ -78,14 +79,17 @@ const cn = {
     supportUntil: "支持至",
     eolUnknown: "以官方公告为准",
     notes: "安装说明",
-    freeSources: (n: number) => `无需会员 · ${n} 个来源`,
-    memberSources: (n: number) => `适合已有会员 · ${n} 个来源`,
+    freeSources: (n: number) => `直接下载 · ${n} 个来源`,
+    memberSources: (n: number) => `需登录网盘 · ${n} 个来源`,
     officialPage: "厂商官方页面",
     statusPage: "链接巡检状态",
     verifyTitle: "下载后先校验",
     verifyDesc: "在命令行执行下面任意一条命令，输出与上方 SHA-256 完全一致，即说明文件未被改动。",
     otherVersions: (name: string) => `${name} 的其他版本`,
-    usable: (n: number) => `${n} 个来源当前可用`,
+    usable: (n: number) => `${n} 个链接可访问`,
+    statusNote:
+      "状态由每周巡检脚本自动写入：可访问指最近一次请求返回 HTTP 200；待巡检指尚未探测或服务端无法判定；不可访问指返回 404、410 或页面出现失效提示。该结果只说明链接能打开，不代表分享内容一定仍在。",
+    statusNoteTitle: "状态说明：可访问 / 待巡检 / 不可访问",
     shaHintYes: "含官方 SHA-256 校验码",
     shaHintNo: "校验码待补充，下载后请自行核对",
     breadcrumb: "镜像详情",
@@ -101,14 +105,14 @@ const cn = {
   },
   status: {
     title: "链接巡检状态",
-    lead: (active: number, unchecked: number, dead: number) => `${active} 条可用 · ${unchecked} 条待巡检 · ${dead} 条已失效`,
+    lead: (active: number, unchecked: number, dead: number) => `${active} 条可访问 · ${unchecked} 条待巡检 · ${dead} 条不可访问`,
     checked: (date: string) => `最近一次巡检 ${date}`,
     waiting: "等待首轮巡检",
-    stats: ["可用", "待巡检", "已失效", "链接总数"],
+    stats: ["可访问", "待巡检", "不可访问", "链接总数"],
     byProvider: "按下载源统计",
-    table: ["来源", "可用", "待巡检", "失效", "最后探测"],
-    deadTitle: (n: number) => `已失效的链接 · ${n}`,
-    noneDead: "当前没有标记为失效的链接。",
+    table: ["来源", "可访问", "待巡检", "不可访问", "最后探测"],
+    deadTitle: (n: number) => `不可访问的链接 · ${n}`,
+    noneDead: "当前没有标记为不可访问的链接。",
     mechanism: "巡检流程",
     steps: [
       "GitHub Actions 按周定时运行 scripts/check_links.py。",
@@ -142,17 +146,17 @@ const cn = {
         ],
       },
       {
-        title: "为什么分会员与免会员",
+        title: "为什么有的来源标注「需登录」",
         paragraphs: [
-          "国内网盘普遍对非会员限速。与其指定一个「主盘」强迫所有人注册，不如把多个来源都列出来，由你根据自己已有的会员选择。",
-          "官方直链、BT 种子与 eD2k 始终免费；123 网盘、光鸭等在不限速额度内也可直接下载；夸克、百度、迅雷更适合已有会员的用户。",
+          "夸克、百度、迅雷等网盘的分享页要求先登录对应账号才能查看文件。网页无法判断你是否开通会员，因此只标注「需登录」，不写「需会员」。",
+          "官方直链、BT 种子与 eD2k 不需要网盘账号；123 网盘与光鸭可直接打开。是否限速由各家自己的规则决定，本站不做承诺。",
         ],
       },
       {
         title: "链接失效怎么处理",
         paragraphs: [
-          "巡检脚本按周期探测分享页，发现失效会把状态改为「已失效」，但不会自动替换成来源不明的链接——那正是镜像站最容易出安全问题的地方。",
-          "失效链接会保留在页面上并标注，等待人工重新上传后更新；新补的链接先标记为「待巡检」，验证通过后再转为「可用」。",
+          "巡检脚本按周期探测分享页，发现失效会把状态改为「不可访问」，但不会自动替换成来源不明的链接——那正是镜像站最容易出安全问题的地方。",
+          "失效链接会保留在页面上并标注，等待人工重新上传后更新；新补的链接先标记为「待巡检」，确认能打开后再转为「可访问」。",
         ],
       },
       {
@@ -232,8 +236,9 @@ const en: Dict = {
     restart: "Restart",
     downloadLink: "Download",
     open: "Open",
-    dead: "Dead",
-    membership: "Members",
+    copyLink: "Copy link",
+    dead: "Unreachable",
+    signin: "Sign in",
     accessCode: (code: string) => `Code ${code}`,
   },
   release: {
@@ -253,14 +258,17 @@ const en: Dict = {
     supportUntil: "Supported until",
     eolUnknown: "See vendor announcement",
     notes: "Install notes",
-    freeSources: (n: number) => `No membership · ${n} sources`,
-    memberSources: (n: number) => `Best with membership · ${n} sources`,
+    freeSources: (n: number) => `Direct download · ${n} sources`,
+    memberSources: (n: number) => `Cloud drives · ${n} sources`,
     officialPage: "Vendor page",
     statusPage: "Link status",
     verifyTitle: "Verify before installing",
     verifyDesc: "Run any command below. The output must match the SHA-256 above exactly.",
     otherVersions: (name: string) => `Other ${name} versions`,
-    usable: (n: number) => `${n} sources currently available`,
+    usable: (n: number) => `${n} links reachable`,
+    statusNote:
+      "Statuses are written by the weekly checker. Reachable means the last request returned HTTP 200; pending means it has not been probed or the site could not be judged; unreachable means HTTP 404, 410 or a dead-share notice. This only reflects whether the link opens, not whether the shared file still exists.",
+    statusNoteTitle: "Status: reachable / pending / unreachable",
     shaHintYes: "Includes the official SHA-256",
     shaHintNo: "Checksum not recorded yet — verify it yourself",
     breadcrumb: "Release",
@@ -276,14 +284,14 @@ const en: Dict = {
   },
   status: {
     title: "Link status",
-    lead: (active: number, unchecked: number, dead: number) => `${active} alive · ${unchecked} pending · ${dead} dead`,
+    lead: (active: number, unchecked: number, dead: number) => `${active} reachable · ${unchecked} pending · ${dead} unreachable`,
     checked: (date: string) => `Last check ${date}`,
     waiting: "Awaiting the first check",
-    stats: ["Alive", "Pending", "Dead", "Total links"],
+    stats: ["Reachable", "Pending", "Unreachable", "Total links"],
     byProvider: "By download source",
-    table: ["Source", "Alive", "Pending", "Dead", "Last check"],
-    deadTitle: (n: number) => `Dead links · ${n}`,
-    noneDead: "No link is currently marked as dead.",
+    table: ["Source", "Reachable", "Pending", "Unreachable", "Last check"],
+    deadTitle: (n: number) => `Unreachable links · ${n}`,
+    noneDead: "No link is currently marked as unreachable.",
     mechanism: "Check process",
     steps: [
       "GitHub Actions runs scripts/check_links.py on a weekly schedule.",
@@ -317,17 +325,17 @@ const en: Dict = {
         ],
       },
       {
-        title: "Why links are split by membership",
+        title: "Why some sources say “sign in”",
         paragraphs: [
-          "Chinese cloud drives throttle free users. Instead of forcing one provider on everyone, every source is listed so you can use the membership you already have.",
-          "Official mirrors, torrents and eD2k are always free; 123Pan and Guangya work within their free quota; Quark, Baidu and Xunlei suit users who already pay for them.",
+          "Share pages on Quark, Baidu and Xunlei ask you to sign in before they show a file. A website cannot see whether you hold a paid plan, so the label says “sign in”, not “membership required”.",
+          "Official mirrors, torrents and eD2k need no cloud account; 123Pan and Guangya open directly. Speed limits are set by each provider and are not promised here.",
         ],
       },
       {
         title: "What happens when a link dies",
         paragraphs: [
-          "The checker probes share pages on a schedule. A dead page is marked dead but never silently replaced with an unknown source — that is exactly where mirror sites get unsafe.",
-          "Dead links stay visible with a label until a human uploads a replacement; new links start as pending and become alive after verification.",
+          "The checker probes share pages on a schedule. An unreachable page is marked unreachable but never silently replaced with an unknown source — that is exactly where mirror sites get unsafe.",
+          "Unreachable links stay visible with a label until a human uploads a replacement; new links start as pending and become reachable after a successful probe.",
         ],
       },
       {
@@ -414,8 +422,8 @@ export const providerNames: Record<Locale, Record<string, string>> = {
 };
 
 export const statusNames: Record<Locale, Record<string, string>> = {
-  cn: { active: "可用", dead: "已失效", unchecked: "待巡检" },
-  en: { active: "Alive", dead: "Dead", unchecked: "Pending" },
+  cn: { active: "可访问", dead: "不可访问", unchecked: "待巡检" },
+  en: { active: "Reachable", dead: "Unreachable", unchecked: "Pending" },
 };
 
 /** 语言代码 → 当前界面语言下的写法，避免英文站出现「简体中文」这类中文串 */

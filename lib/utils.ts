@@ -10,3 +10,46 @@ export function absoluteUrl(path: string): string {
   if (!path.startsWith("/")) return `${base}/${path}`;
   return `${base}${path}`;
 }
+
+let scrollFrame = 0;
+
+/** 自定义缓动滚动：比原生 smooth 更可控，连续点击时自动接管上一次动画 */
+export function smoothScrollTo(
+  el: HTMLElement | null,
+  block: "center" | "start" = "center",
+) {
+  if (!el) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.scrollIntoView({ behavior: "auto", block });
+    return;
+  }
+
+  const rect = el.getBoundingClientRect();
+  const viewport = window.innerHeight;
+  const raw =
+    block === "center"
+      ? window.scrollY + rect.top + rect.height / 2 - viewport / 2
+      : window.scrollY + rect.top - 96;
+  const target = Math.max(0, Math.min(raw, document.body.scrollHeight - viewport));
+  const start = window.scrollY;
+  const distance = target - start;
+
+  if (Math.abs(distance) < 2) {
+    window.scrollTo({ top: target, behavior: "instant" as unknown as ScrollBehavior });
+    return;
+  }
+
+  if (scrollFrame) cancelAnimationFrame(scrollFrame);
+  const duration = Math.min(900, Math.max(420, Math.abs(distance) * 0.12));
+  const startedAt = performance.now();
+  const ease = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const tick = (now: number) => {
+    const t = Math.min(1, (now - startedAt) / duration);
+    window.scrollTo({ top: start + distance * ease(t), behavior: "instant" as unknown as ScrollBehavior });
+    if (t < 1) scrollFrame = requestAnimationFrame(tick);
+    else scrollFrame = 0;
+  };
+  scrollFrame = requestAnimationFrame(tick);
+}

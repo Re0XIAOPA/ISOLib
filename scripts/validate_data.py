@@ -27,7 +27,7 @@ REQUIRED_VARIANT = [
     "id", "edition", "language", "language_name", "arch", "filename",
     "size_bytes", "official_url",
 ]
-REQUIRED_LINK = ["id", "provider", "url", "link_type", "status", "requires_membership"]
+REQUIRED_LINK = ["id", "provider", "url", "link_type", "status", "requires_signin"]
 REQUIRED_PROVIDER = ["id", "name", "short", "color", "kind"]
 
 HEX64 = re.compile(r"^[a-fA-F0-9]{64}$")

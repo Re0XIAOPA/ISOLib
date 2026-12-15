@@ -57,12 +57,23 @@
   {
     "id": "membership",
     "q": {
-      "cn": "为什么有的链接标注「需会员」？",
-      "en": "Why do some links need a membership?"
+      "cn": "「需登录」是什么意思，为什么不是「需会员」？",
+      "en": "What does “sign in” mean, and why not “membership required”?"
     },
     "a": {
-      "cn": "国内网盘普遍对非会员限速。本站不指定「主盘」，而是把官方直链、BT、eD2k、123 网盘、光鸭、夸克、百度、迅雷全部列出来，你可以直接用自己已经开通的那一家。官方直链与 P2P 来源始终免费。",
-      "en": "Chinese cloud drives throttle free accounts. Instead of naming one \"main\" provider, every source is listed — official mirror, torrent, eD2k, 123Pan, Guangya, Quark, Baidu and Xunlei — so you can use whichever you already pay for. Official mirrors and P2P sources are always free."
+      "cn": "夸克、百度、迅雷等网盘的分享页要求先登录对应账号，网页只能确认这一步，无法判断你是否开通了会员，因此统一标注「需登录」，不写「需会员」。下载是否限速由各网盘自己的规则决定。官方直链、BT 种子与 eD2k 不需要网盘账号。",
+      "en": "Quark, Baidu and Xunlei require you to sign in to their account before a share page opens. A website cannot tell whether you hold a paid plan, so every such source is marked “sign in”, not “membership required”. Speed limits are set by each provider. Official mirrors, torrents and eD2k need no cloud account."
+    }
+  },
+  {
+    "id": "link-status",
+    "q": {
+      "cn": "「可访问」是否代表文件一定还在？状态怎么来的？",
+      "en": "Does “reachable” mean the file is still there? How is the status produced?"
+    },
+    "a": {
+      "cn": "状态由 scripts/check_links.py 每周自动探测并写回 JSON：请求返回 200 记为可访问，返回 404 或 410、或页面出现「分享已取消」「文件已删除」等提示记为不可访问，超时、限流或需要验证码则保持待巡检。探测只判断链接能否打开，网盘仍可能在通过校验后才发现文件被删除，所以下载前请再核对文件名、体积与 SHA-256。",
+      "en": "A weekly script, scripts/check_links.py, probes each link and writes the result back to JSON. HTTP 200 becomes reachable; HTTP 404/410 or a dead-share notice becomes unreachable; timeouts, rate limits or CAPTCHA pages stay pending. The check only proves the link opens — a drive can still reveal a deleted file after you pass its gate, so confirm the filename, size and SHA-256 before installing."
     }
   },
   {

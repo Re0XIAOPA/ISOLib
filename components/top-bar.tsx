@@ -2,19 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Download } from "lucide-react";
-import { LOCALES, htmlLang, localeHref, otherLocale, t, type Locale } from "@/lib/i18n";
-import { Wordmark } from "./logo";
+import { LOCALES, htmlLang, localeHref, t, type Locale } from "@/lib/i18n";
+import { IsoDisc, Wordmark } from "./logo";
+import { LanguageMenu } from "./language-menu";
 
 export function TopBar({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const pathname = usePathname() ?? "";
-  const other = otherLocale(locale);
 
-  // /en/product/ubuntu/ → /cn/product/ubuntu/
+  // /en/product/ubuntu/ → product/ubuntu，语言切换时保留当前页面
   const segments = pathname.split("/").filter(Boolean);
   const tail = segments.length > 1 ? segments.slice(1).join("/") : "";
-  const switchHref = !tail && other === "cn" ? "/" : `/${other}/${tail ? `${tail}/` : ""}`;
 
   const nav = [
     { href: localeHref(locale), label: dict.nav.home },
@@ -34,7 +32,7 @@ export function TopBar({ locale }: { locale: Locale }) {
             className="flex items-center gap-2.5"
             aria-label={`${dict.nav.home} · ${htmlLang[locale]}`}
           >
-            <Download className="size-5 text-amethyst-500" strokeWidth={2} />
+            <IsoDisc className="size-[26px] text-amethyst-500" />
             <Wordmark />
           </Link>
 
@@ -47,9 +45,7 @@ export function TopBar({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link href={switchHref} className="lang-pill" aria-label={dict.langButton}>
-              {dict.langSwitch}
-            </Link>
+            <LanguageMenu locale={locale} tail={tail} />
           </div>
         </div>
       </div>

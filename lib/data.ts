@@ -211,15 +211,15 @@ export function getReleaseLinks(releaseId: string): Link[] {
 }
 
 export interface LinkGroups {
-  free: Link[];
-  member: Link[];
+  direct: Link[];
+  signin: Link[];
 }
 
 export function getLinkGroups(releaseId: string): LinkGroups {
   const all = getReleaseLinks(releaseId);
   return {
-    free: all.filter((l) => !l.requires_membership),
-    member: all.filter((l) => l.requires_membership),
+    direct: all.filter((l) => !l.requires_signin),
+    signin: all.filter((l) => l.requires_signin),
   };
 }
 

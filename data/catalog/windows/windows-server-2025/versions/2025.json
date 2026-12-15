@@ -28,7 +28,7 @@
           "link_type": "direct",
           "status": "active",
           "speed": "medium",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "评估中心官方下载，180 天试用。",
           "last_checked_at": "2026-12-08T06:15:00Z"
         },
@@ -40,7 +40,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": false,
+          "requires_signin": false,
           "note": "Datacenter 评估版，含桌面体验。",
           "last_checked_at": "2026-12-08T06:15:00Z"
         },
@@ -52,7 +52,7 @@
           "link_type": "share",
           "status": "active",
           "speed": "fast",
-          "requires_membership": true,
+          "requires_signin": true,
           "note": "大文件稳定，支持断点续传。",
           "last_checked_at": "2026-12-08T06:15:00Z"
         }
