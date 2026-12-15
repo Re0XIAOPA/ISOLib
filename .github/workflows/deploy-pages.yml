@@ -28,17 +28,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 有 CNAME（自定义域）就部署在根路径，否则按仓库名挂到 /<repo>/ 子路径
+      # 默认按根路径构建（Cloudflare Pages 直接发布本分支，挂在 isolib.toolstd.cn 根域）。
+      # 若同时启用 GitHub 项目页（/<repo>/ 子路径），在仓库 Variables 里设置
+      # PAGES_BASE_PATH=/ISOLib 即可，无需改代码。
       - name: Resolve base path
         id: base
+        env:
+          PAGES_BASE_PATH: ${{ vars.PAGES_BASE_PATH }}
         run: |
-          if [ -f CNAME ] || [ -f public/CNAME ]; then
-            echo "path=" >> "$GITHUB_OUTPUT"
-            echo "检测到 CNAME，使用根路径构建"
-          else
-            echo "path=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
-            echo "使用子路径 /${GITHUB_REPOSITORY#*/} 构建"
-          fi
+          echo "path=${PAGES_BASE_PATH:-}" >> "$GITHUB_OUTPUT"
+          echo "base path: '${PAGES_BASE_PATH:-}'"
 
       - name: Build static site
         env:
@@ -49,8 +48,6 @@ jobs:
       - name: Prepare Pages files
         run: |
           touch out/.nojekyll
-          if [ -f CNAME ]; then cp CNAME out/CNAME; fi
-          if [ -f public/CNAME ]; then cp public/CNAME out/CNAME; fi
 
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
