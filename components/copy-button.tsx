@@ -53,8 +53,8 @@ export function CopyButton({
       title={copied ? "已复制" : label}
       aria-label={copied ? "已复制" : label}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white/80 px-2 py-1 text-[12px] font-medium text-zinc-500 transition-colors hover:border-brand-300 hover:text-brand-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-zinc-400 dark:hover:border-brand-400/40 dark:hover:text-brand-300",
-        copied && "border-emerald-400/50 text-emerald-600 dark:text-emerald-300",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2 py-1 text-[11px] font-medium text-amethyst-600 transition-colors hover:border-amethyst-400 hover:bg-amethyst-100",
+        copied && "border-emerald-300 bg-emerald-50 text-emerald-700",
         className,
       )}
     >

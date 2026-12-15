@@ -196,10 +196,12 @@ export function buildSearchIndex(): SearchEntry[] {
   for (const release of releases) {
     const product = getProduct(release.product_slug);
     const group = familyMeta(product?.family ?? "windows");
+    const name = product?.name ?? release.product_slug;
+    const versionInName = name.toLowerCase().includes(release.version.toLowerCase());
     entries.push({
       id: release.id,
       type: "release",
-      title: `${product?.name ?? release.product_slug} ${release.version}`,
+      title: versionInName ? name : `${name} ${release.version}`,
       subtitle: releaseSummary(release),
       href: releaseHref(release.id),
       family: product?.family ?? "windows",

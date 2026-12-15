@@ -13,14 +13,15 @@
 
 | 页面 | 路径 | 说明 |
 | --- | --- | --- |
-| 首页 | `/` | 分步引导、搜索入口、分类卡、热门版本、特性介绍 |
-| 分步挑选 | `/wizard/` | 参考 os.click 的四步向导：选系统 → 选产品 → 选版本 → 拿下载，侧栏实时汇总所选版本 |
+| 首页 | `/` | 紫色 Hero + 四步向导：选系统分类 → 选产品 → 选版本 → 拿下载，每步选完自动滚到下一步 |
 | 分类页 | `/browse/[family]/` | Windows / Linux / Office 三个家族，按产品列出全部版本 |
-| 产品页 | `/product/[slug]/` | 版本档案、支持中与已停止支持分组、同族其他产品 |
+| 产品页 | `/product/[slug]/` | 版本胶囊列表、支持中与已停止支持分组、同族其他产品 |
 | 镜像详情 | `/release/[id]/` | 完整文件信息、SHA-256 一键复制、下载方式按「免会员 / 需会员」分组、校验命令、其他版本 |
 | 搜索 | `/search/` | 客户端即时搜索（系统名 / 版本 / 语言 / 文件名 / 哈希），可按家族筛选 |
 | 巡检状态 | `/status/` | 链接健康度看板：按下载源统计、失效清单、巡检机制说明 |
 | 关于 | `/about/` | 站点定位、数据来源、版权与免责声明 |
+
+设计上整体对标 <https://os.click/en>：无导航栏的浮动顶栏 + 全宽紫色 Hero + 纵向步骤流 + 胶囊选项 + 分段控件，主色 `#675FFF`（amethyst-500）。
 
 SEO 侧：每页独立 `title` / `description` / canonical，`sitemap.xml`、`robots.txt`、JSON-LD（WebSite、BreadcrumbList、SoftwareApplication、ItemList、HowTo）、`_headers` 安全头。
 
@@ -31,9 +32,8 @@ SEO 侧：每页独立 `title` / `description` / canonical，`sitemap.xml`、`ro
 ```text
 .
 ├── app/
-│   ├── page.tsx                 # 首页
+│   ├── page.tsx                 # 首页（Hero + 四步向导）
 │   ├── browse/[family]/         # 分类页（generateStaticParams 静态生成）
-│   ├── wizard/                  # 分步挑选向导（客户端交互，静态外壳）
 │   ├── product/[slug]/          # 产品页
 │   ├── release/[id]/            # 镜像详情页
 │   ├── search/                  # 搜索页（自建即时索引 + Suspense）
@@ -41,9 +41,9 @@ SEO 侧：每页独立 `title` / `description` / canonical，`sitemap.xml`、`ro
 │   ├── about/                   # 关于与免责
 │   ├── not-found.tsx            # 404
 │   ├── sitemap.ts / robots.ts   # 构建时生成 sitemap.xml / robots.txt
-│   ├── layout.tsx               # 全局布局、SEO、主题脚本
-│   └── globals.css              # Tailwind v4 主题令牌与基础样式
-├── components/                  # Header / Footer / 卡片 / 复制按钮 / 搜索 / 向导等
+│   ├── layout.tsx               # 全局布局与 SEO
+│   └── globals.css              # Tailwind v4 令牌与 os.click 风格样式类
+├── components/                  # 顶栏 / Hero / 步骤向导 / 页脚 / 复制按钮 / 搜索
 ├── data/
 │   ├── products.json            # 产品定义
 │   ├── releases.json            # 版本元数据 + 官方校验码
@@ -83,7 +83,7 @@ SEO 侧：每页独立 `title` / `description` / canonical，`sitemap.xml`、`ro
 | `accent` | 卡片主色 `#RRGGBB` |
 | `cadence` | 版本策略，如“每年一次功能更新” |
 | `tags` | 标签数组 |
-| `featured` | 是否进入首页热门 |
+| `featured` | 是否进入首页快捷入口 |
 | `mark` | 卡片角标文字（如 `11`、`U`） |
 
 ### `data/releases.json`
@@ -223,7 +223,7 @@ Python 依赖：`pip install requests`。
 - 每个页面独立的 `title`、`description`、canonical、OpenGraph；
 - `sitemap.xml` 覆盖首页、3 个分类、10 个产品、15 个镜像详情、搜索/状态/关于；
 - `robots.txt` 放行正文，屏蔽 `/_next/` 与 `/pagefind/`；
-- JSON-LD：`WebSite`（含 SearchAction）、`ItemList`（分类与产品版本）、`SoftwareApplication`（镜像详情）、`BreadcrumbList`、`HowTo`（分步挑选向导）；
+- JSON-LD：`WebSite`（含 SearchAction）、`ItemList`（分类与产品版本）、`SoftwareApplication`（镜像详情）、`BreadcrumbList`、`HowTo`（首页四步向导）；
 - 语义化结构：每页一个 `h1`，分类/版本用 `h2`/`h3`，表格用 `dl`；
 - 纯静态输出，首屏无 JS 依赖，LCP 友好。
 

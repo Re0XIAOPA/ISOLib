@@ -34,12 +34,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     {
-      url: `${base}/wizard/`,
-      lastModified: updated,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
       url: `${base}/search/`,
       lastModified: updated,
       changeFrequency: "weekly",

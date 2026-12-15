@@ -1,37 +1,56 @@
 import { cn } from "@/lib/utils";
 
-/** ISOLib 标识：光盘意象 + 靛蓝渐变 */
-export function Logo({ className }: { className?: string }) {
+/** ISOLib 标识：光盘意象 */
+export function Logo({
+  tone = "brand",
+  className,
+}: {
+  tone?: "brand" | "light";
+  className?: string;
+}) {
   return (
     <span
       className={cn(
-        "relative grid size-9 place-items-center overflow-hidden rounded-[11px] bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 shadow-[0_6px_16px_-6px_rgb(90_72_232/0.6)]",
+        "grid size-9 place-items-center rounded-[10px]",
+        tone === "light"
+          ? "bg-white text-amethyst-500"
+          : "bg-amethyst-500 text-white shadow-[0_8px_20px_-10px_rgb(48_38_137/0.7)]",
         className,
       )}
     >
-      <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.35),transparent_60%)]" />
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="relative size-5 text-white"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="7.2" stroke="currentColor" strokeWidth="1.7" />
-        <circle cx="12" cy="12" r="3.1" stroke="currentColor" strokeWidth="1.7" />
+      <svg viewBox="0 0 24 24" fill="none" className="size-5" aria-hidden="true">
+        <circle cx="12" cy="12" r="7.2" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="12" r="3.1" stroke="currentColor" strokeWidth="1.8" />
         <circle cx="12" cy="12" r="0.9" fill="currentColor" />
       </svg>
     </span>
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({
+  tone = "brand",
+  className,
+}: {
+  tone?: "brand" | "light";
+  className?: string;
+}) {
   return (
-    <span className={cn("flex items-baseline gap-1.5", className)}>
-      <span className="text-[19px] font-semibold tracking-tight text-zinc-900 dark:text-white">
+    <span className={cn("flex items-center gap-2", className)}>
+      <span
+        className={cn(
+          "text-[15px] font-bold tracking-tight",
+          tone === "light" ? "text-white" : "text-ink-900",
+        )}
+      >
         ISOLib
       </span>
-      <span className="hidden text-[11px] font-medium tracking-wide text-zinc-400 sm:inline dark:text-zinc-500">
-        镜像索引
+      <span
+        className={cn(
+          "rounded px-1.5 py-0.5 text-[10px] font-medium leading-none",
+          tone === "light" ? "bg-amethyst-900/45 text-white/85" : "bg-amethyst-50 text-amethyst-600",
+        )}
+      >
+        beta
       </span>
     </span>
   );

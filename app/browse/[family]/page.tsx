@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ChevronRight, FileText, Terminal } from "lucide-react";
+import { ChevronRight, FileText, Terminal } from "lucide-react";
 import {
   families,
-  familyMeta,
   familyHref,
+  familyMeta,
+  formatBytes,
+  getLatestRelease,
   getProductsByFamily,
   getProductReleases,
 } from "@/lib/data";
 import { SITE } from "@/lib/site";
 import type { Family } from "@/lib/types";
-import { ReleaseRow } from "@/components/release-card";
-import { ProductMark } from "@/components/product-mark";
-import { Badge } from "@/components/ui/badge";
+import { PageHero } from "@/components/page-hero";
 import { WindowsMark } from "@/components/logo";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -40,7 +40,7 @@ export async function generateMetadata({
   );
   return {
     title: `${meta.name} 镜像下载 · ${count} 个版本`,
-    description: `${meta.desc} 全部版本均提供 SHA-256 校验码与多网盘下载来源。${SITE.name} 只做索引，不托管镜像文件。`,
+    description: `${meta.desc} 全部版本提供 SHA-256 校验码与多来源下载链接。${SITE.name} 只做索引，不托管镜像文件。`,
     alternates: { canonical: familyHref(family) },
     openGraph: {
       title: `${meta.name} 镜像下载 · ${SITE.name}`,
@@ -58,7 +58,6 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
   const meta = familyMeta(family);
   const items = getProductsByFamily(family);
   const totalVersions = items.reduce((n, p) => n + getProductReleases(p.slug).length, 0);
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -82,109 +81,93 @@ export default async function FamilyPage({ params }: { params: Promise<{ family:
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container-page pt-8">
-        <nav className="flex items-center gap-1.5 text-[12px] text-zinc-400 dark:text-zinc-500" aria-label="面包屑">
-          <Link href="/" className="transition-colors hover:text-brand-600 dark:hover:text-brand-300">
+
+      <PageHero
+        lines={[{ text: meta.name }]}
+        subtitle={
+          <>
+            {meta.zh} · {items.length} 个产品 · {totalVersions} 个版本
+            <br />
+            {meta.desc}
+          </>
+        }
+      />
+
+      <div className="container-flow pb-20 pt-12">
+        <nav
+          className="mb-6 flex items-center justify-center gap-1.5 text-[12px] text-ink-400"
+          aria-label="面包屑"
+        >
+          <Link href="/" className="transition-colors hover:text-amethyst-500">
             首页
           </Link>
           <ChevronRight className="size-3" />
-          <span className="text-zinc-600 dark:text-zinc-300">{meta.name}</span>
+          <span className="text-ink-600">{meta.name}</span>
         </nav>
-      </div>
 
-      {/* header */}
-      <section className="container-page pt-6">
-        <div className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white p-7 sm:p-9 dark:border-white/10 dark:bg-white/[0.035]">
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-            <span
-              className={`grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-white shadow-[0_14px_32px_-18px_rgb(16_16_40/0.9)] ${meta.gradient}`}
+        <div className="mx-auto max-w-[520px] space-y-2.5">
+          {items.map((product) => {
+            const latest = getLatestRelease(product.slug);
+            return (
+              <Link
+                key={product.slug}
+                href={`/product/${product.slug}/`}
+                className="option-pill"
+              >
+                <span className="option-radio" />
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-amethyst-50 text-amethyst-500">
+                  {family === "windows" ? (
+                    <WindowsMark className="size-3.5" />
+                  ) : family === "linux" ? (
+                    <Terminal className="size-3.5" strokeWidth={2} />
+                  ) : (
+                    <FileText className="size-3.5" strokeWidth={2} />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">{product.name}</span>
+                  <span className="mt-0.5 block truncate text-[11.5px] text-ink-400">
+                    {product.tagline}
+                  </span>
+                </span>
+                {latest ? (
+                  <span className="shrink-0 text-right text-[11px] text-ink-400">
+                    <span className="block">{latest.version}</span>
+                    <span className="block">≈ {formatBytes(latest.size_bytes)}</span>
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mx-auto mt-10 max-w-[520px]">
+          <p className="text-center text-[11.5px] text-ink-400">其他分类</p>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            {families
+              .filter((f) => f.id !== family)
+              .map((f) => (
+                <Link
+                  key={f.id}
+                  href={familyHref(f.id)}
+                  className="rounded-full border-2 border-amethyst-300 px-3.5 py-1.5 text-[12.5px] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                >
+                  {f.name}
+                </Link>
+              ))}
+            <Link
+              href="/search/"
+              className="rounded-full border-2 border-amethyst-300 px-3.5 py-1.5 text-[12.5px] text-amethyst-600 transition-colors hover:bg-amethyst-50"
             >
-              {family === "windows" ? (
-                <WindowsMark className="size-7" />
-              ) : family === "linux" ? (
-                <Terminal className="size-7" strokeWidth={1.9} />
-              ) : (
-                <FileText className="size-7" strokeWidth={1.9} />
-              )}
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[27px] font-semibold tracking-tight text-zinc-900 dark:text-white">
-                  {meta.name}
-                </h1>
-                <Badge variant="neutral">{meta.zh}</Badge>
-              </div>
-              <p className="mt-2 max-w-2xl text-[13.5px] leading-6 text-zinc-500 dark:text-zinc-400">
-                {meta.desc}
-              </p>
-              <p className="mt-3 text-[12px] text-zinc-400 dark:text-zinc-500">
-                {items.length} 个产品 · {totalVersions} 个版本 · 每个版本提供多来源下载与校验码
-              </p>
-            </div>
+              搜索全部
+            </Link>
           </div>
         </div>
-      </section>
 
-      {/* products */}
-      <div className="container-page space-y-12 pt-12">
-        {items.map((product) => {
-          const releases = getProductReleases(product.slug);
-          return (
-            <section key={product.slug} id={product.slug}>
-              <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <ProductMark product={product} />
-                  <div>
-                    <Link
-                      href={`/product/${product.slug}/`}
-                      className="group inline-flex items-center gap-1.5 text-[18px] font-semibold tracking-tight text-zinc-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-300"
-                    >
-                      {product.name}
-                      <ArrowUpRight className="size-3.5 text-zinc-300 transition-colors group-hover:text-brand-500 dark:text-zinc-600" />
-                    </Link>
-                    <p className="mt-1 text-[12.5px] text-zinc-500 dark:text-zinc-400">
-                      {product.tagline}
-                    </p>
-                  </div>
-                </div>
-                <a
-                  href={product.official_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[12px] text-zinc-400 underline-offset-4 transition-colors hover:text-brand-600 hover:underline dark:text-zinc-500"
-                >
-                  官方页面 ↗
-                </a>
-              </div>
-
-              <div className="grid gap-3">
-                {releases.map((release) => (
-                  <ReleaseRow key={release.id} release={release} versions={releases.length} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        <p className="mx-auto mt-10 max-w-[520px] text-center text-[11.5px] leading-5 text-ink-400">
+          点产品进入版本列表，或直接用 <Link href="/" className="text-amethyst-500 hover:underline">首页的分步向导</Link> 逐步挑选。
+        </p>
       </div>
-
-      {/* other families */}
-      <section className="container-page pt-16">
-        <h2 className="text-[15px] font-semibold text-zinc-900 dark:text-white">其他分类</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {families
-            .filter((f) => f.id !== family)
-            .map((f) => (
-              <Link
-                key={f.id}
-                href={familyHref(f.id)}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-4 py-2.5 text-[13px] font-medium text-zinc-700 transition-colors hover:border-brand-300 hover:text-brand-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:border-brand-400/40"
-              >
-                {f.name}
-                <span className="text-[11px] text-zinc-400">{f.zh}</span>
-              </Link>
-            ))}
-        </div>
-      </section>
     </>
   );
 }
