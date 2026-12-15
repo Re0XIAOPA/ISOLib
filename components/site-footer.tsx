@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, ShieldAlert, Activity, Search, Download } from "lucide-react";
+import { ArrowRight, Mail, ShieldAlert, Activity, Download } from "lucide-react";
 import { getStats, products } from "@/lib/data";
 import { localeHref, t, type Locale } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
@@ -14,20 +14,20 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     <footer className="footer-cta">
       <div className="container-page py-16">
         <div className="flex justify-center text-white">
-          <Download className="size-14" strokeWidth={1.4} />
+          <Download className="size-16" strokeWidth={1.5} />
         </div>
 
-        <p className="mt-4 text-[2.25rem] font-bold leading-none">{SITE.name}</p>
-        <p className="mx-auto mt-5 max-w-[420px] text-[1.375rem] leading-8 text-white/90">
+        <p className="mt-4 text-[2.5rem] font-extrabold leading-none tracking-tight">{SITE.name}</p>
+        <p className="mx-auto mt-5 max-w-[580px] text-[1.25rem] font-medium leading-8 sm:text-[1.5rem] sm:leading-9 text-white/90">
           {dict.footer.tagline1}
           <br />
           {dict.footer.tagline2}
         </p>
 
-        <div className="mt-7 flex justify-center">
+        <div className="mt-8 flex justify-center">
           <Link href={localeHref(locale)} className="btn-white">
             {dict.footer.cta}
-            <span aria-hidden="true">✨</span>
+            <ArrowRight className="size-5" strokeWidth={2.2} />
           </Link>
         </div>
 
@@ -56,10 +56,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link href={localeHref(locale, "status/")} className="footer-link">
             <Activity className="size-4" />
             {dict.footer.bugs}
-          </Link>
-          <Link href={localeHref(locale, "search/")} className="footer-link">
-            <Search className="size-4" />
-            {dict.footer.search}
           </Link>
           {SITE.github ? (
             <a

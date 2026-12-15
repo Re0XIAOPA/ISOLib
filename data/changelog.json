@@ -5,22 +5,22 @@
       {
         "type": "updated",
         "text": {
-          "cn": "站点界面重做：紫色顶栏与步骤式向导、内页白底大标题、紫色页脚 CTA。",
-          "en": "Redesigned the whole interface: purple top bar, step wizard, light content pages and a purple footer CTA."
+          "cn": "界面按 toolstd 品牌蓝重做：顶栏、分步向导、内页大标题与页脚 CTA 统一配色，字号整体放大。",
+          "en": "Reworked the interface around the toolstd blue: one palette for the top bar, step wizard, page titles and footer CTA, with larger type throughout."
+        }
+      },
+      {
+        "type": "updated",
+        "text": {
+          "cn": "移除站内搜索页与顶栏搜索框，改由分步向导直达版本，减少一次跳转。",
+          "en": "Removed the search page and the search field in the top bar; the step wizard now leads straight to the version."
         }
       },
       {
         "type": "added",
         "text": {
-          "cn": "新增英文站点 /en，与中文站点 /cn 同步更新；顶栏可一键切换语言。",
-          "en": "Added the English site at /en alongside the Chinese /cn, with a one-click language switch in the top bar."
-        }
-      },
-      {
-        "type": "added",
-        "text": {
-          "cn": "新增更新日志与常见问题两个页面。",
-          "en": "Added the Changelog and FAQ pages."
+          "cn": "新增英文站点 /en 与更新日志、常见问题两个页面；icon 全部换成线性图标。",
+          "en": "Added the English site at /en plus Changelog and FAQ pages, and replaced every emoji icon with line icons."
         }
       }
     ]

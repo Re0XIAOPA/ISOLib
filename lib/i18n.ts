@@ -22,15 +22,15 @@ export const htmlLang: Record<Locale, string> = { cn: "zh-CN", en: "en" };
 export const openGraphLocale: Record<Locale, string> = { cn: "zh_CN", en: "en_US" };
 
 const cn = {
-  nav: { home: "首页", changelog: "更新日志", faq: "常见问题", search: "搜索" },
+  nav: { home: "首页", changelog: "更新日志", faq: "常见问题" },
   langSwitch: "English",
   langButton: "切换语言",
   hero: {
     docLabel: "ISO 文档",
-    lines: ["下载你要的系统镜像", "不必翻遍十几家官网", "点几下", "下载链接就到手"],
+    lines: ["下载你要的系统镜像", "不必翻遍十几家官网", "选几步", "下载链接就到手"],
     sub1: "要重装系统？",
     sub2: "还是想换 Linux 发行版？",
-    cta: "帮我挑 ISO",
+    cta: "帮我选 ISO",
     count: (n: number) => `已收录 ${n} 个镜像版本`,
     chips: "热门直达",
   },
@@ -39,18 +39,16 @@ const cn = {
     step2: "操作系统",
     step3: "版本",
     step4: "下载",
-    hint1: "先挑一大类",
+    hint1: "Windows、Linux、Office 三类",
     hint2: (n: number) => `${n} 个系统`,
     hint3: (n: number) => `${n} 个版本`,
-    hint4: "对上校验码，再挑来源",
+    hint4: "先核对校验码，再选择来源",
     productsCount: (n: number) => `${n} 个产品`,
     supported: "受支持",
     discontinued: "已停止支持",
     latest: "最新",
-    emptyGroup: "这组里暂时没有版本，翻到另一边看看。",
+    emptyGroup: "这一组暂无版本，切换到另一边查看。",
     restart: "重新开始",
-    changeVersion: "换个版本",
-    locked: "先把上一步选完",
     downloadLink: "下载链接",
     open: "打开",
     dead: "失效",
@@ -71,6 +69,7 @@ const cn = {
     arch: "架构 / 语言",
     releaseDate: "发布日期",
     eol: "支持终止",
+    supportUntil: "支持至",
     eolUnknown: "以官方公告为准",
     notes: "安装说明",
     freeSources: (n: number) => `无需会员 · ${n} 个来源`,
@@ -78,14 +77,14 @@ const cn = {
     officialPage: "厂商官方页面",
     statusPage: "链接巡检状态",
     verifyTitle: "下载后先校验",
-    verifyDesc: "在命令行执行下面任意一条，输出的哈希与上方 SHA-256 完全一致，才说明文件未被篡改。",
+    verifyDesc: "在命令行执行下面任意一条命令，输出与上方 SHA-256 完全一致，即说明文件未被改动。",
     otherVersions: (name: string) => `${name} 的其他版本`,
     usable: (n: number) => `${n} 个来源当前可用`,
     shaHintYes: "含官方 SHA-256 校验码",
     shaHintNo: "校验码待补充，下载后请自行核对",
     breadcrumb: "镜像详情",
   },
-  browse: { leading: "个产品", otherFamilies: "其他分类", searchAll: "搜索全部", tip: "点产品进入版本列表，或回首页分步挑选。" },
+  browse: { leading: "个产品", otherFamilies: "其他分类", tip: "点产品进入版本列表，或回首页分步挑选。" },
   product: {
     supportedGroup: (n: number) => `受支持 · ${n}`,
     stoppedGroup: (n: number) => `已停止支持 · ${n}`,
@@ -93,19 +92,6 @@ const cn = {
     officialPage: "厂商官方页面",
     cadence: "版本策略",
     count: (n: number) => `${n} 个版本`,
-  },
-  search: {
-    title: "搜索镜像",
-    lead: (releases: number, links: number) => `收了 ${releases} 个版本、${links} 条下载链接，打系统名、版本号、语言或文件名，边打边出结果`,
-    placeholder: "系统名、版本号、语言或文件名",
-    all: "全部",
-    common: "常用搜索",
-    found: (n: number) => `找到 ${n} 个结果`,
-    none: "没有匹配的版本，换个关键词试试",
-    truncated: (n: number) => `仅显示前 8 个，输入关键词可查看全部 ${n} 个`,
-    browse: "按分类浏览",
-    kindRelease: "镜像",
-    kindProduct: "产品",
   },
   status: {
     title: "链接巡检状态",
@@ -117,7 +103,7 @@ const cn = {
     table: ["来源", "可用", "待巡检", "失效", "最后探测"],
     deadTitle: (n: number) => `已失效的链接 · ${n}`,
     noneDead: "当前没有标记为失效的链接。",
-    mechanism: "巡检是怎么跑的",
+    mechanism: "巡检流程",
     steps: [
       "GitHub Actions 按周定时运行 scripts/check_links.py。",
       "脚本并发请求每个分享页，按关键字与状态码判断是否仍可访问。",
@@ -186,13 +172,12 @@ const cn = {
     lead: "关于 ISOLib、ISO 文件与安装的几个高频问题。",
   },
   footer: {
-    tagline1: "Windows 与 Linux 的镜像都在这",
-    tagline2: "点名系统，挑几步就能拿链接",
-    cta: "帮我挑 ISO",
+    tagline1: "Windows、Linux 与 Office 的镜像都在这里",
+    tagline2: "选好系统，几步就能拿到链接",
+    cta: "帮我选 ISO",
     count: (n: number) => `可用镜像版本：${n}`,
     license: "关于与免责",
     bugs: "巡检状态",
-    search: "搜索镜像",
     contact: "反馈与建议",
     mail: "联系",
   },
@@ -208,7 +193,7 @@ const cn = {
 type Dict = typeof cn;
 
 const en: Dict = {
-  nav: { home: "Home", changelog: "Changelog", faq: "FAQ", search: "Search" },
+  nav: { home: "Home", changelog: "Changelog", faq: "FAQ" },
   langSwitch: "中文",
   langButton: "Switch language",
   hero: {
@@ -216,7 +201,7 @@ const en: Dict = {
     lines: ["Download the ISO", "for the system you want", "pick a few options", "and grab the link"],
     sub1: "Reinstalling your PC?",
     sub2: "Or switching to Linux?",
-    cta: "Pick my ISO",
+    cta: "Pick an ISO",
     count: (n: number) => `${n} ISO versions available`,
     chips: "Popular",
   },
@@ -225,18 +210,16 @@ const en: Dict = {
     step2: "Operating System",
     step3: "Version",
     step4: "Download",
-    hint1: "Pick a family first",
+    hint1: "Three families: Windows, Linux, Office",
     hint2: (n: number) => `${n} systems`,
     hint3: (n: number) => `${n} versions`,
-    hint4: "Match the hash, then pick a source",
+    hint4: "Match the checksum, then pick a source",
     productsCount: (n: number) => `${n} products`,
     supported: "Supported",
     discontinued: "Discontinued",
     latest: "Latest",
-    emptyGroup: "Nothing in this group — try the other tab.",
+    emptyGroup: "No versions in this group. Switch to the other tab.",
     restart: "Restart",
-    changeVersion: "Change version",
-    locked: "Finish the step above first",
     downloadLink: "Download",
     open: "Open",
     dead: "Dead",
@@ -257,6 +240,7 @@ const en: Dict = {
     arch: "Arch / Language",
     releaseDate: "Release date",
     eol: "End of support",
+    supportUntil: "Supported until",
     eolUnknown: "See vendor announcement",
     notes: "Install notes",
     freeSources: (n: number) => `No membership · ${n} sources`,
@@ -268,10 +252,10 @@ const en: Dict = {
     otherVersions: (name: string) => `Other ${name} versions`,
     usable: (n: number) => `${n} sources currently available`,
     shaHintYes: "Includes the official SHA-256",
-    shaHintNo: "Checksum pending, verify on your own",
+    shaHintNo: "Checksum not recorded yet — verify it yourself",
     breadcrumb: "Release",
   },
-  browse: { leading: "products", otherFamilies: "Other families", searchAll: "Search all", tip: "Pick a product to see versions, or use the home wizard." },
+  browse: { leading: "products", otherFamilies: "Other families", tip: "Pick a product to see versions, or use the home wizard." },
   product: {
     supportedGroup: (n: number) => `Supported · ${n}`,
     stoppedGroup: (n: number) => `Discontinued · ${n}`,
@@ -279,20 +263,6 @@ const en: Dict = {
     officialPage: "Vendor page",
     cadence: "Cadence",
     count: (n: number) => `${n} versions`,
-  },
-  search: {
-    title: "Search",
-    lead: (releases: number, links: number) =>
-      `${releases} versions and ${links} links indexed. Search by system, version, language or file name.`,
-    placeholder: "System, version, language or file name",
-    all: "All",
-    common: "Popular searches",
-    found: (n: number) => `${n} results`,
-    none: "No matching version. Try another keyword.",
-    truncated: (n: number) => `Showing the first 8 of ${n}, type to narrow down`,
-    browse: "Browse by family",
-    kindRelease: "ISO",
-    kindProduct: "Product",
   },
   status: {
     title: "Link status",
@@ -304,7 +274,7 @@ const en: Dict = {
     table: ["Source", "Alive", "Pending", "Dead", "Last check"],
     deadTitle: (n: number) => `Dead links · ${n}`,
     noneDead: "No link is currently marked as dead.",
-    mechanism: "How the check runs",
+    mechanism: "Check process",
     steps: [
       "GitHub Actions runs scripts/check_links.py on a weekly schedule.",
       "The script requests every share page and decides by status code and keywords.",
@@ -373,13 +343,12 @@ const en: Dict = {
     lead: "Common questions about ISOLib, ISO files and installing a system.",
   },
   footer: {
-    tagline1: "Windows and Linux images, all in one place —",
-    tagline2: "pick a few options and grab your link",
-    cta: "Pick my ISO",
+    tagline1: "Windows, Linux and Office images —",
+    tagline2: "pick a few options, get your link",
+    cta: "Pick an ISO",
     count: (n: number) => `ISO versions available: ${n}`,
     license: "About & disclaimer",
     bugs: "Link status",
-    search: "Search",
     contact: "Bugs & suggestions",
     mail: "Contact",
   },
@@ -436,5 +405,32 @@ export const providerNames: Record<Locale, Record<string, string>> = {
 
 export const statusNames: Record<Locale, Record<string, string>> = {
   cn: { active: "可用", dead: "已失效", unchecked: "待巡检" },
-  en: { active: "alive", dead: "dead", unchecked: "pending" },
+  en: { active: "Alive", dead: "Dead", unchecked: "Pending" },
 };
+
+/** 语言代码 → 当前界面语言下的写法，避免英文站出现「简体中文」这类中文串 */
+export const languageNames: Record<Locale, Record<string, string>> = {
+  cn: { "zh-CN": "简体中文", "en-US": "英语（美国）", mul: "多语言（含中文）" },
+  en: {
+    "zh-CN": "Chinese (Simplified)",
+    "en-US": "English (US)",
+    mul: "Multiple (incl. Chinese)",
+    "多语言（含中文）": "Multiple (incl. Chinese)",
+    "简体中文": "Chinese (Simplified)",
+    "英语（美国）": "English (US)",
+  },
+};
+
+export function languageLabel(locale: Locale, code: string, fallback?: string): string {
+  const byName = fallback ? languageNames[locale][fallback] : undefined;
+  return byName ?? languageNames[locale][code] ?? fallback ?? code;
+}
+
+/** 少数非数字版本名需要按界面语言改写 */
+const versionNames: Record<string, Record<Locale, string>> = {
+  滚动版: { cn: "滚动版", en: "Rolling" },
+};
+
+export function versionLabel(locale: Locale, version: string): string {
+  return versionNames[version]?.[locale] ?? version;
+}

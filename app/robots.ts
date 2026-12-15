@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/_next/", "/pagefind/"],
+        disallow: ["/_next/"],
       },
     ],
     sitemap: `${SITE.url}/sitemap.xml`,

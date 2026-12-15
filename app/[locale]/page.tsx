@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { ArrowDown, FileText } from "lucide-react";
 import {
   families,
   formatBytes,
@@ -11,7 +11,7 @@ import {
   products,
   providerLabel,
 } from "@/lib/data";
-import { familyText, isLocale, localeHref, t, type Locale } from "@/lib/i18n";
+import { familyText, isLocale, languageLabel, localeHref, t, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { FlowSteps, type FlowFamily, type FlowProduct } from "@/components/flow-steps";
 import { absoluteUrl } from "@/lib/utils";
@@ -48,7 +48,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         channel: release.channel,
         edition: release.edition,
         arch: release.arch,
-        languageName: release.language_name,
+        languageName: languageLabel(locale, release.language, release.language_name),
         filename: release.filename,
         size: `≈ ${formatBytes(release.size_bytes)}`,
         sha256: release.sha256,
@@ -59,6 +59,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         href: localeHref(locale, `release/${release.id}/`),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,
+          provider: link.provider,
           providerName: providerLabel(link.provider, locale),
           url: link.url,
           accessCode: link.access_code,
@@ -126,7 +127,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       />
       <PageHero
         size="lg"
-        icon={<FileText className="size-14" strokeWidth={1.2} />}
+        icon={<FileText className="size-16" strokeWidth={1.3} />}
         lines={dict.hero.lines.map((text, index) => ({ text, dim: index === 1 }))}
         subtitle={
           <>
@@ -138,7 +139,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         action={
           <a href="#start" className="btn-white">
             {dict.hero.cta}
-            <span aria-hidden="true">✨</span>
+            <ArrowDown className="size-5" strokeWidth={2.2} />
           </a>
         }
         meta={

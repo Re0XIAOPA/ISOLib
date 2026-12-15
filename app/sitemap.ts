@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const updated = new Date(`${SITE.updatedAt}T00:00:00+08:00`);
 
   const extra: { path: string; priority: number; freq: "weekly" | "monthly" | "yearly" }[] = [
-    { path: "search", priority: 0.6, freq: "weekly" },
     { path: "status", priority: 0.5, freq: "weekly" },
     { path: "about", priority: 0.3, freq: "yearly" },
     { path: "changelog", priority: 0.5, freq: "weekly" },

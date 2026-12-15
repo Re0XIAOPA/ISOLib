@@ -8,7 +8,7 @@ import {
   getProductsByFamily,
   localizedProduct,
 } from "@/lib/data";
-import { familyText, isLocale, localeHref, t, type Locale } from "@/lib/i18n";
+import { familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { WindowsMark } from "@/components/logo";
 import { absoluteUrl } from "@/lib/utils";
@@ -85,7 +85,7 @@ export default async function BrowsePage({
           <span className="text-ink-600">{meta.label}</span>
         </nav>
 
-        <div className="container-flow space-y-2.5 px-0">
+        <div className="mx-auto w-full max-w-[880px] space-y-2.5">
           {list.map((product) => {
             const local = localizedProduct(product, locale);
             const latest = getLatestRelease(product.slug);
@@ -98,13 +98,13 @@ export default async function BrowsePage({
                 <span className="option-radio" />
                 <FamilyIcon id={product.family} className="size-5 text-amethyst-500" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{local.name}</span>
-                  <span className="mt-0.5 block truncate text-[0.8125rem] text-[#9aa0b4]">
+                  <span className="block font-semibold">{local.name}</span>
+                  <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">
                     {local.tagline}
                   </span>
                 </span>
                 <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
-                  {latest ? latest.version : ""}
+                  {latest ? versionLabel(locale, latest.version) : ""}
                   <span className="mt-0.5 block text-[0.75rem]">
                     {latest ? `≈ ${formatBytes(latest.size_bytes)}` : ""}
                   </span>
@@ -122,17 +122,11 @@ export default async function BrowsePage({
               <Link
                 key={f.id}
                 href={localeHref(locale, `browse/${f.id}/`)}
-                className="rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
               >
                 {familyText[locale][f.id].label}
               </Link>
             ))}
-          <Link
-            href={localeHref(locale, "search/")}
-            className="rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
-          >
-            {dict.browse.searchAll}
-          </Link>
         </div>
 
         <p className="mt-8 text-center text-[0.8125rem] text-ink-400">{dict.browse.tip}</p>

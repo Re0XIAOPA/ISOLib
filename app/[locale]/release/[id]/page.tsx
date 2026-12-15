@@ -14,9 +14,10 @@ import {
   releaseSummary,
   releases,
 } from "@/lib/data";
-import { familyText, isLocale, localeHref, statusNames, t, type Locale } from "@/lib/i18n";
+import { familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { CopyButton } from "@/components/copy-button";
+import { ProviderBadge } from "@/components/provider-icon";
 import { absoluteUrl } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -37,8 +38,8 @@ export async function generateMetadata({
   const local = localizedProduct(product, locale);
   const title =
     locale === "cn"
-      ? `${local.name} ${release.version} ${release.arch} ${release.language_name} 下载`
-      : `${local.name} ${release.version} ${release.arch} ${release.language_name} download`;
+      ? `${local.name} ${versionLabel(locale, release.version)} ${release.arch} ${languageLabel(locale, release.language, release.language_name)} 下载`
+      : `${local.name} ${versionLabel(locale, release.version)} ${release.arch} ${languageLabel(locale, release.language, release.language_name)} download`;
 
   return {
     title,
@@ -59,10 +60,10 @@ export async function generateMetadata({
   };
 }
 
-const statusDot: Record<string, string> = {
-  active: "bg-emerald-500",
-  dead: "bg-rose-500",
-  unchecked: "bg-amber-400",
+const statusTone: Record<string, string> = {
+  active: "text-emerald-600",
+  dead: "text-rose-600",
+  unchecked: "text-amber-600",
 };
 
 export default async function ReleasePage({
@@ -92,10 +93,10 @@ export default async function ReleasePage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: `${local.name} ${release.version}`,
+    name: `${local.name} ${versionLabel(locale, release.version)}`,
     applicationCategory: "OperatingSystem",
     operatingSystem: product.family === "office" ? "Windows" : local.name,
-    softwareVersion: release.version,
+    softwareVersion: versionLabel(locale, release.version),
     fileSize: formatBytes(release.size_bytes),
     downloadUrl: release.official_url,
     offers: { "@type": "Offer", price: "0", priceCurrency: "CNY" },
@@ -105,33 +106,35 @@ export default async function ReleasePage({
   const linkRow = (link: (typeof groups.free)[number]) => (
     <div
       key={link.id}
-      className={`flex items-center gap-3 rounded-xl border border-amethyst-100 px-3.5 py-2.5 ${
+      className={`flex items-center gap-3 rounded-xl border border-[#dcebf9] px-3.5 py-2.5 ${
         link.status === "dead" ? "opacity-60" : ""
       }`}
     >
-      <span className={`size-1.5 shrink-0 rounded-full ${statusDot[link.status]}`} />
+      <ProviderBadge provider={link.provider} />
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[0.875rem] font-medium text-ink-900">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-[0.9375rem] font-semibold text-ink-900">
             {providerLabel(link.provider, locale)}
           </span>
           {link.requires_membership ? (
-            <span className="rounded bg-amber-50 px-1 py-px text-[10px] text-amber-700">
+            <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
               {dict.flow.membership}
             </span>
           ) : null}
-          <span className="text-[11px] text-ink-400">{statusNames[locale][link.status]}</span>
+          <span className={`text-[11.5px] ${statusTone[link.status]}`}>
+            {statusNames[locale][link.status]}
+          </span>
         </span>
         {link.access_code ? (
-          <span className="mt-0.5 block text-[11px] text-ink-400">
+          <span className="mt-0.5 block text-[12.5px] text-ink-400">
             {dict.flow.accessCode(link.access_code)}
           </span>
-        ) : link.note ? (
-          <span className="mt-0.5 block truncate text-[11px] text-ink-400">{link.note}</span>
+        ) : locale === "cn" && link.note ? (
+          <span className="mt-0.5 block truncate text-[12.5px] text-ink-400">{link.note}</span>
         ) : null}
       </span>
       {link.status === "dead" ? (
-        <span className="shrink-0 text-[11.5px] text-ink-400">{dict.flow.dead}</span>
+        <span className="shrink-0 text-[12px] font-medium text-ink-400">{dict.flow.dead}</span>
       ) : (
         <a
           href={link.url}
@@ -153,17 +156,17 @@ export default async function ReleasePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ContentPage
-        title={`${local.name} ${release.version}`}
+        title={`${local.name} ${versionLabel(locale, release.version)}`}
         lead={
           <>
-            {releaseSummary(release)} · {dict.release.usable(usable)}
+            {release.arch} · {languageLabel(locale, release.language, release.language_name)} · {release.edition} · {dict.release.usable(usable)}
             <br />
             {release.sha256 ? dict.release.shaHintYes : dict.release.shaHintNo}
           </>
         }
       >
         <nav
-          className="mb-6 flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
+          className="mb-7 flex flex-wrap items-center gap-2 text-[0.875rem] text-ink-400"
           aria-label="breadcrumb"
         >
           <Link href={localeHref(locale)} className="hover:text-amethyst-500">
@@ -184,15 +187,15 @@ export default async function ReleasePage({
             {local.name}
           </Link>
           <ChevronRight className="size-3" />
-          <span className="text-ink-600">{release.version}</span>
+          <span className="text-ink-600">{versionLabel(locale, release.version)}</span>
         </nav>
 
         <div className="download-card">
           <div className="px-5 pb-4 pt-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[0.8125rem] text-ink-400">{dict.release.filename}</p>
-                <p className="mt-1 break-all font-mono text-[0.8125rem] leading-5 text-ink-900">
+                <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
+                <p className="mt-1.5 break-all font-mono text-[1rem] leading-6 text-ink-900">
                   {release.filename}
                 </p>
               </div>
@@ -205,7 +208,7 @@ export default async function ReleasePage({
               <dt>{dict.release.sha}</dt>
               <dd>
                 {release.sha256 ? (
-                  <span className="font-mono text-[0.75rem]">{release.sha256}</span>
+                  <span className="font-mono text-[0.875rem]">{release.sha256}</span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-amber-600">
                     <TriangleAlert className="size-3" />
@@ -221,7 +224,7 @@ export default async function ReleasePage({
             <div className="meta-row">
               <dt>{dict.release.version}</dt>
               <dd>
-                {release.version} · {release.build} · {release.channel}
+                {versionLabel(locale, release.version)} · {release.build} · {release.channel}
               </dd>
             </div>
             <div className="meta-row">
@@ -231,7 +234,7 @@ export default async function ReleasePage({
             <div className="meta-row">
               <dt>{dict.release.arch}</dt>
               <dd>
-                {release.arch} · {release.language_name} ({release.language})
+                {release.arch} · {languageLabel(locale, release.language, release.language_name)} ({release.language})
               </dd>
             </div>
             <div className="meta-row">
@@ -245,13 +248,13 @@ export default async function ReleasePage({
             {release.notes && locale === "cn" ? (
               <div className="meta-row">
                 <dt>{dict.release.notes}</dt>
-                <dd className="text-[0.8125rem] leading-5 text-ink-600">{release.notes}</dd>
+                <dd className="text-[0.9375rem] leading-6 text-ink-600">{release.notes}</dd>
               </div>
             ) : null}
           </dl>
 
-          <div className="border-t border-[#f0eff8] px-5 py-4">
-            <p className="text-[0.8125rem] font-semibold text-amethyst-600">
+          <div className="border-t border-[#eff5fb] px-5 py-4">
+            <p className="text-[1rem] font-bold text-amethyst-600">
               {dict.release.freeSources(groups.free.length)}
             </p>
             <div className="mt-3 space-y-2">{groups.free.map(linkRow)}</div>
@@ -270,14 +273,14 @@ export default async function ReleasePage({
                 href={release.official_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
+                className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-amethyst-600 hover:underline"
               >
                 {dict.release.officialPage}
                 <ExternalLink className="size-3.5" />
               </a>
               <Link
                 href={localeHref(locale, "status/")}
-                className="text-[0.8125rem] text-ink-400 hover:text-amethyst-600"
+                className="text-[0.875rem] text-ink-400 hover:text-amethyst-600"
               >
                 {dict.release.statusPage}
               </Link>
@@ -286,10 +289,10 @@ export default async function ReleasePage({
         </div>
 
         <div className="mt-5 rounded-xl border border-amethyst-100 bg-amethyst-50/60 px-5 py-4">
-          <p className="text-[0.875rem] font-semibold text-amethyst-700">
+          <p className="text-[1rem] font-bold text-amethyst-700">
             {dict.release.verifyTitle}
           </p>
-          <p className="mt-1 text-[0.8125rem] leading-6 text-ink-400">{dict.release.verifyDesc}</p>
+          <p className="mt-1.5 text-[0.9375rem] leading-7 text-ink-400">{dict.release.verifyDesc}</p>
           <div className="mt-3 space-y-2">
             {(
               [
@@ -299,8 +302,8 @@ export default async function ReleasePage({
               ] as const
             ).map(([label, value]) => (
               <div key={label} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
-                <span className="w-16 shrink-0 text-[11.5px] text-ink-400">{label}</span>
-                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[10.5px] text-ink-900">
+                <span className="w-16 shrink-0 text-[12.5px] text-ink-400">{label}</span>
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12px] text-ink-900">
                   {value}
                 </code>
                 <CopyButton value={value} compact label={`${label} ${dict.release.verifyTitle}`} />
@@ -311,7 +314,7 @@ export default async function ReleasePage({
 
         {others.length ? (
           <>
-            <p className="mt-10 text-center text-[0.8125rem] text-ink-400">
+            <p className="mt-10 text-center text-[0.875rem] text-ink-400">
               {dict.release.otherVersions(local.name)}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -319,9 +322,9 @@ export default async function ReleasePage({
                 <Link
                   key={item.id}
                   href={localeHref(locale, `release/${item.id}/`)}
-                  className="rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                  className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
                 >
-                  {item.version} · {item.arch}
+                  {versionLabel(locale, item.version)} · {item.arch}
                 </Link>
               ))}
             </div>

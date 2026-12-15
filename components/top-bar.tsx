@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { LOCALES, htmlLang, localeHref, otherLocale, t, type Locale } from "@/lib/i18n";
 import { Wordmark } from "./logo";
 
@@ -22,6 +22,9 @@ export function TopBar({ locale }: { locale: Locale }) {
     { href: localeHref(locale, "faq/"), label: dict.nav.faq },
   ];
 
+  const isActive = (href: string) =>
+    pathname === href || (href !== localeHref(locale) && pathname.startsWith(href));
+
   return (
     <header className="topbar">
       <div className="container-page">
@@ -36,32 +39,28 @@ export function TopBar({ locale }: { locale: Locale }) {
           </Link>
 
           <nav className="topbar-nav" aria-label="Main">
-            {nav.map((item) => {
-              const active =
-                pathname === item.href ||
-                (item.href !== localeHref(locale) && pathname.startsWith(item.href));
-              return (
-                <Link key={item.href} href={item.href} data-active={active}>
-                  {item.label}
-                </Link>
-              );
-            })}
+            {nav.map((item) => (
+              <Link key={item.href} href={item.href} data-active={isActive(item.href)}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              href={localeHref(locale, "search/")}
-              aria-label={dict.nav.search}
-              className="lang-pill"
-            >
-              <Search className="size-3.5" />
-            </Link>
             <Link href={switchHref} className="lang-pill" aria-label={dict.langButton}>
               {dict.langSwitch}
             </Link>
           </div>
         </div>
       </div>
+
+      <nav className="topbar-nav-mobile md:hidden" aria-label="Main">
+        {nav.map((item) => (
+          <Link key={item.href} href={item.href} data-active={isActive(item.href)}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

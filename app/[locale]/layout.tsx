@@ -60,6 +60,9 @@ export default async function LocaleLayout({
 
   return (
     <>
+      <script
+        dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(htmlLang[l])}` }}
+      />
       <TopBar locale={l} />
       <main>{children}</main>
       <SiteFooter locale={l} />

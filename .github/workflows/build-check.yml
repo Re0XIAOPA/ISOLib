@@ -33,8 +33,6 @@ jobs:
       - name: Build static site
         run: npx next build
 
-      - name: Index with Pagefind
-        run: npx pagefind --site out
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

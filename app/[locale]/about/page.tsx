@@ -47,7 +47,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </>
       }
     >
-      <div className="mx-auto max-w-[920px] space-y-8">
+      <div className="space-y-10">
         {dict.about.blocks.map((block, index) => (
           <section key={block.title} className="flex gap-5">
             <span className="mt-1 hidden size-9 shrink-0 place-items-center rounded-lg bg-amethyst-50 font-mono text-[0.75rem] text-amethyst-500 sm:grid">

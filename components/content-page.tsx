@@ -11,13 +11,13 @@ export function ContentPage({
   children: ReactNode;
 }) {
   return (
-    <div className="container-page pb-20 pt-14">
+    <div className="container-page pb-24 pt-16">
       <h1 className="page-title">{title}</h1>
       {lead ? (
-        <div className="mt-3 max-w-[680px] text-[0.9375rem] leading-7 text-ink-600">{lead}</div>
+        <div className="mt-4 max-w-[720px] text-[1.0625rem] leading-8 text-ink-600">{lead}</div>
       ) : null}
       <div className="page-rule" />
-      <div className="mt-8">{children}</div>
+      <div className="mx-auto mt-10 w-full max-w-[880px]">{children}</div>
     </div>
   );
 }

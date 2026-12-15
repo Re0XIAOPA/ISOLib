@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLinkSummary, getProduct, getRelease, lastCheckedAt, links, localizedProduct, providers, providerLabel } from "@/lib/data";
 import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
+import { ProviderBadge } from "@/components/provider-icon";
 import { SITE } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -78,7 +79,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
         </>
       }
     >
-      <div className="mx-auto max-w-[920px]">
+      <div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: dict.status.stats[0], value: summary.active },
@@ -90,15 +91,15 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
               key={item.label}
               className="rounded-xl border-[1.5px] border-[#e2e8f6] bg-amethyst-50/40 px-4 py-4 text-center"
             >
-              <p className="text-[1.5rem] font-bold leading-none text-amethyst-700">{item.value}</p>
-              <p className="mt-2 text-[0.8125rem] text-ink-400">{item.label}</p>
+              <p className="text-[1.875rem] font-extrabold leading-none text-amethyst-700">{item.value}</p>
+              <p className="mt-2 text-[0.875rem] font-medium text-ink-400">{item.label}</p>
             </div>
           ))}
         </div>
 
         <p className="group-divider">{dict.status.byProvider}</p>
         <div className="overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6]">
-          <table className="w-full text-[0.875rem]">
+          <table className="w-full text-[1rem]">
             <thead>
               <tr className="bg-amethyst-50/70 text-ink-400">
                 {dict.status.table.map((head) => (
@@ -110,7 +111,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
             </thead>
             <tbody>
               {byProvider.map((row) => (
-                <tr key={row.id} className="border-t border-[#f2f1f9]">
+                <tr key={row.id} className="border-t border-[#eff5fb]">
                   <td className="px-3 py-2.5 font-medium text-ink-900">{row.name}</td>
                   <td className="px-3 py-2.5 text-emerald-600">{row.active}</td>
                   <td className="px-3 py-2.5 text-amber-600">{row.unchecked}</td>
@@ -129,10 +130,10 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
           <div className="space-y-2.5">
             {deadList.map((item) => (
               <Link key={item.link.id} href={item.href} className="option-pill">
-                <span className="size-1.5 shrink-0 rounded-full bg-rose-500" />
+                <ProviderBadge provider={item.link.provider} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{item.title}</span>
-                  <span className="mt-0.5 block text-[0.8125rem] text-ink-400">
+                  <span className="block font-semibold">{item.title}</span>
+                  <span className="mt-0.5 block text-[0.9375rem] text-ink-400">
                     {providerLabel(item.link.provider, locale)} ·{" "}
                     {item.link.last_checked_at ? stamp(item.link.last_checked_at) : dict.status.never}
                   </span>
@@ -150,7 +151,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
         <p className="group-divider">{dict.status.mechanism}</p>
         <ol className="space-y-2.5">
           {dict.status.steps.map((text, index) => (
-            <li key={index} className="flex gap-3 rounded-xl bg-amethyst-50/60 px-4 py-3 text-[0.875rem] leading-6 text-ink-600">
+            <li key={index} className="flex gap-3 rounded-xl bg-amethyst-50/60 px-5 py-4 text-[1rem] leading-7 text-ink-600">
               <span className="font-mono text-[0.75rem] text-amethyst-500">
                 {String(index + 1).padStart(2, "0")}
               </span>
@@ -159,7 +160,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
           ))}
         </ol>
 
-        <p className="mt-8 text-center text-[0.8125rem] leading-6 text-ink-400">{dict.status.note}</p>
+        <p className="mt-8 text-center text-[0.875rem] leading-6 text-ink-400">{dict.status.note}</p>
         <p className="mt-2 text-center">
           <Link href={localeHref(locale, "about/")} className="text-[0.8125rem] text-amethyst-600 hover:underline">
             {dict.status.aboutLink}

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#3d6ef5",
+  themeColor: "#0071e3",
   width: "device-width",
   initialScale: 1,
 };
@@ -32,20 +32,13 @@ const websiteJsonLd = {
   "@type": "WebSite",
   name: SITE.name,
   url: SITE.url,
-  description: SITE.description,
-  inLanguage: ["zh-CN", "en"],
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${SITE.url}/cn/search/?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
+  alternateName: "ISOLib · 系统镜像索引库 / ISO index",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}

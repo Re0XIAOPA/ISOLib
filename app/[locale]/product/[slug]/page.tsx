@@ -9,7 +9,7 @@ import {
   localizedProduct,
   products,
 } from "@/lib/data";
-import { familyText, isLocale, localeHref, t, type Locale } from "@/lib/i18n";
+import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ export default async function ProductPage({
     itemListElement: releaseList.map((release, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: `${local.name} ${release.version} ${release.arch} ${release.language_name}`,
+      name: `${local.name} ${versionLabel(locale, release.version)} ${release.arch} ${languageLabel(locale, release.language, release.language_name)}`,
       url: absoluteUrl(localeHref(locale, `release/${release.id}/`)),
     })),
   };
@@ -79,25 +79,26 @@ export default async function ProductPage({
       href={localeHref(locale, `release/${release.id}/`)}
       className="option-pill"
     >
-      <span className="option-radio" />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{release.version}</span>
+          <span className="font-semibold">{versionLabel(locale, release.version)}</span>
           {release.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
         </span>
-        <span className="mt-0.5 block truncate text-[0.8125rem] text-[#9aa0b4]">
-          {[release.build, release.edition, release.arch, release.language_name]
+        <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">
+          {[release.build, release.edition, release.arch, languageLabel(locale, release.language, release.language_name)]
             .filter(Boolean)
             .join(" · ")}
         </span>
       </span>
-      <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
+      <span className="shrink-0 text-right text-[0.9375rem] text-ink-400">
         ≈ {formatBytes(release.size_bytes)}
         {release.eol ? (
-          <span className="mt-0.5 block text-[0.75rem]">{formatDate(release.eol)}</span>
+          <span className="mt-1 block text-[0.875rem]">
+            {dict.release.supportUntil} {formatDate(release.eol)}
+          </span>
         ) : null}
       </span>
-      <ChevronRight className="size-4 shrink-0 text-amethyst-300" />
+      <ChevronRight className="size-5 shrink-0 text-amethyst-400" />
     </Link>
   );
 
@@ -137,7 +138,7 @@ export default async function ProductPage({
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <div className="container-flow space-y-2.5 px-0">
+        <div className="mx-auto w-full max-w-[880px] space-y-2.5">
           {supported.length ? (
             <>
               <p className="group-divider mt-0">{dict.product.supportedGroup(supported.length)}</p>
@@ -155,12 +156,12 @@ export default async function ProductPage({
           ) : null}
         </div>
 
-        <div className="container-flow px-0 pt-8">
-          <div className="rounded-xl bg-amethyst-50/70 px-5 py-4 text-[0.875rem] leading-7 text-ink-600">
+        <div className="mx-auto w-full max-w-[880px] pt-10">
+          <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-5 text-[0.8125rem]">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-6 text-[0.9375rem]">
             <a
               href={product.official_url}
               target="_blank"
@@ -186,7 +187,7 @@ export default async function ProductPage({
                 <Link
                   key={item.slug}
                   href={localeHref(locale, `product/${item.slug}/`)}
-                  className="rounded-full border-[1.5px] border-[#c7c3ff] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                  className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
                 >
                   {localizedProduct(item, locale).name}
                 </Link>

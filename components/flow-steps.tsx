@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ExternalLink, FileText, Lock, RotateCcw, Terminal } from "lucide-react";
+import { ArrowUpRight, Briefcase, ExternalLink, RotateCcw, Terminal } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { WindowsMark } from "./logo";
+import { ProviderBadge } from "./provider-icon";
 import { cn } from "@/lib/utils";
-import { statusNames, t, type Locale } from "@/lib/i18n";
+import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
 export type FlowLink = {
   id: string;
+  provider: string;
   providerName: string;
   url: string;
   accessCode: string | null;
@@ -48,52 +50,40 @@ export type FlowProduct = {
 
 export type FlowFamily = { id: string; name: string; zh: string; count: number };
 
-const statusDot: Record<FlowLink["status"], string> = {
-  active: "bg-emerald-500",
-  dead: "bg-rose-500",
-  unchecked: "bg-amber-400",
+const statusTone: Record<FlowLink["status"], string> = {
+  active: "text-emerald-600",
+  dead: "text-rose-600",
+  unchecked: "text-amber-600",
 };
 
 function FamilyIcon({ id, className }: { id: string; className?: string }) {
   if (id === "windows") return <WindowsMark className={className} />;
-  if (id === "linux") return <Terminal className={className} strokeWidth={1.8} />;
-  return <FileText className={className} strokeWidth={1.8} />;
+  if (id === "linux") return <Terminal className={className} strokeWidth={1.9} />;
+  return <Briefcase className={className} strokeWidth={1.9} />;
 }
 
 function StepBlock({
   index,
   title,
   hint,
-  active,
   innerRef,
   children,
 }: {
   index: number;
   title: string;
   hint?: string;
-  active: boolean;
   innerRef?: React.Ref<HTMLDivElement>;
   children: React.ReactNode;
 }) {
   return (
-    <section ref={innerRef} className="step-block scroll-mt-10" data-active={active}>
+    <section ref={innerRef} className="step-block scroll-mt-28" aria-label={title}>
       <div className="flex justify-center">
         <span className="step-num">{index}</span>
       </div>
       <h2 className="step-title">{title}</h2>
       {hint ? <p className="step-hint">{hint}</p> : null}
-      <div className="mx-auto mt-7 space-y-2.5">{children}</div>
+      <div className="mx-auto mt-8 w-full max-w-[880px] space-y-2.5">{children}</div>
     </section>
-  );
-}
-
-function Locked({ text }: { text: string }) {
-  return (
-    <div className="option-pill cursor-default text-ink-400">
-      <span className="option-radio" />
-      <Lock className="size-3.5 shrink-0" />
-      <span className="text-[0.9375rem]">{text}</span>
-    </div>
   );
 }
 
@@ -132,14 +122,6 @@ export function FlowSteps({
     if (rid) step4Ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [rid]);
 
-  function restart() {
-    setFamily(null);
-    setSlug(null);
-    setRid(null);
-    setTab("supported");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   const grouped = product
     ? {
         supported: product.releases.filter((r) => r.supportStatus === "supported"),
@@ -148,10 +130,18 @@ export function FlowSteps({
     : { supported: [], discontinued: [] };
   const activeList = product ? grouped[tab] : [];
 
+  function restart() {
+    setFamily(null);
+    setSlug(null);
+    setRid(null);
+    setTab("supported");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
-    <div className="container-flow pb-16 pt-16">
-      {/* 1 · Family */}
-      <StepBlock index={1} title={dict.flow.step1} hint={dict.flow.hint1} active>
+    <div className="container-flow pb-20 pt-20">
+      {/* 1 · 大类 */}
+      <StepBlock index={1} title={dict.flow.step1} hint={dict.flow.hint1}>
         {families.map((item) => (
           <button
             key={item.id}
@@ -166,21 +156,20 @@ export function FlowSteps({
           >
             <span className="option-radio" />
             <FamilyIcon id={item.id} className="size-5 text-amethyst-500" />
-            <span className="flex-1 font-medium">{item.name}</span>
+            <span className="flex-1 font-semibold">{item.name}</span>
           </button>
         ))}
       </StepBlock>
 
-      {/* 2 · Operating System */}
-      <div ref={step2Ref} className="mt-28">
-        <StepBlock
-          index={2}
-          title={dict.flow.step2}
-          hint={family ? dict.flow.hint2(familyProducts.length) : undefined}
-          active={Boolean(family)}
-        >
-          {family ? (
-            familyProducts.map((item) => (
+      {/* 2 · 操作系统：选完大类才出现 */}
+      {family ? (
+        <div ref={step2Ref} className="mt-28">
+          <StepBlock
+            index={2}
+            title={dict.flow.step2}
+            hint={dict.flow.hint2(familyProducts.length)}
+          >
+            {familyProducts.map((item) => (
               <button
                 key={item.slug}
                 type="button"
@@ -194,234 +183,206 @@ export function FlowSteps({
               >
                 <span className="option-radio" />
                 <FamilyIcon id={item.family} className="size-5 text-amethyst-500" />
-                <span className="flex-1 font-medium">{item.name}</span>
+                <span className="flex-1 font-semibold">{item.name}</span>
               </button>
-            ))
-          ) : (
-            <Locked text={dict.flow.locked} />
-          )}
-        </StepBlock>
-      </div>
+            ))}
+          </StepBlock>
+        </div>
+      ) : null}
 
-      {/* 3 · Version */}
-      <div ref={step3Ref} className="mt-28">
-        <StepBlock
-          index={3}
-          title={dict.flow.step3}
-          hint={product ? dict.flow.hint3(product.releases.length) : undefined}
-          active={Boolean(product)}
-        >
-          {product ? (
-            <>
-              <div className="flex justify-center pb-2">
-                <div className="segment" role="tablist" aria-label={dict.flow.step3}>
-                  {(
-                    [
-                      ["supported", dict.flow.supported, grouped.supported.length],
-                      ["discontinued", dict.flow.discontinued, grouped.discontinued.length],
-                    ] as const
-                  ).map(([key, label, count]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={tab === key}
-                      data-active={tab === key}
-                      onClick={() => setTab(key)}
-                      className="segment-item"
-                    >
-                      {label}
-                      <span className="segment-count">{count}</span>
-                    </button>
-                  ))}
+      {/* 3 · 版本：选完系统才出现 */}
+      {product ? (
+        <div ref={step3Ref} className="mt-28">
+          <StepBlock
+            index={3}
+            title={dict.flow.step3}
+            hint={dict.flow.hint3(product.releases.length)}
+          >
+            <div className="flex justify-center pb-2">
+              <div className="segment" role="tablist" aria-label={dict.flow.step3}>
+                {(
+                  [
+                    ["supported", dict.flow.supported, grouped.supported.length],
+                    ["discontinued", dict.flow.discontinued, grouped.discontinued.length],
+                  ] as const
+                ).map(([key, label, count]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === key}
+                    data-active={tab === key}
+                    onClick={() => setTab(key)}
+                    className="segment-item"
+                  >
+                    {label}
+                    <span className="segment-count">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {activeList.length ? (
+              activeList.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-selected={rid === item.id}
+                  onClick={() => setRid(item.id)}
+                  className="option-pill items-start"
+                >
+                  <span className="option-radio mt-1.5" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{versionLabel(locale, item.version)}</span>
+                      {item.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                    </span>
+                    <span className="mt-1.5 block text-[0.9375rem] leading-6 text-[#94a3b8]">
+                      {[item.build, item.languageName, item.eol ? `${dict.release.eol} ${item.eol}` : null].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className="option-pill cursor-default justify-center text-ink-400">
+                {dict.flow.emptyGroup}
+              </p>
+            )}
+          </StepBlock>
+        </div>
+      ) : null}
+
+      {/* 4 · 下载：选完版本才出现 */}
+      {release ? (
+        <div ref={step4Ref} className="mt-28">
+          <StepBlock index={4} title={dict.flow.step4} hint={dict.flow.hint4}>
+            <div className="download-card">
+              <div className="px-5 pb-4 pt-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
+                    <p className="mt-1.5 break-all font-mono text-[1rem] leading-6 text-ink-900">
+                      {release.filename}
+                    </p>
+                  </div>
+                  <CopyButton value={release.filename} compact label={dict.release.copyName} />
                 </div>
               </div>
 
-              {activeList.length ? (
-                activeList.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    data-selected={rid === item.id}
-                    onClick={() => setRid(item.id)}
-                    className="option-pill items-start"
-                  >
-                    <span className="option-radio mt-1.5" />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">{item.version}</span>
-                        {item.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
-                      </span>
-                      <span className="mt-1 block text-[0.8125rem] leading-5 text-[#9aa0b4]">
-                        {item.eol ? `${item.build} · ${dict.release.eol} ${item.eol}` : item.build}
-                      </span>
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <p className="option-pill cursor-default justify-center text-ink-400">
-                  {dict.flow.emptyGroup}
-                </p>
-              )}
-            </>
-          ) : (
-            <Locked text={dict.flow.locked} />
-          )}
-        </StepBlock>
-      </div>
-
-      {/* 4 · Download */}
-      <div ref={step4Ref} className="mt-28">
-        <StepBlock
-          index={4}
-          title={dict.flow.step4}
-          hint={release ? dict.flow.hint4 : undefined}
-          active={Boolean(release)}
-        >
-          {release ? (
-            <>
-              <div className="download-card">
-                <div className="px-5 pb-4 pt-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[0.8125rem] text-ink-400">{dict.release.filename}</p>
-                      <p className="mt-1 break-all font-mono text-[0.8125rem] leading-5 text-ink-900">
-                        {release.filename}
-                      </p>
-                    </div>
-                    <CopyButton value={release.filename} compact label={dict.release.copyName} />
-                  </div>
+              <dl>
+                <div className="meta-row">
+                  <dt>{dict.release.sha}</dt>
+                  <dd>
+                    {release.sha256 ? (
+                      <span className="font-mono text-[0.875rem]">{release.sha256}</span>
+                    ) : (
+                      <span className="text-amber-600">{dict.release.shaMissing}</span>
+                    )}
+                  </dd>
                 </div>
+                <div className="meta-row">
+                  <dt>{dict.release.size}</dt>
+                  <dd>{release.size}</dd>
+                </div>
+                <div className="meta-row">
+                  <dt>{dict.release.version}</dt>
+                  <dd>
+                    {release.version} · {release.build} · {release.channel}
+                  </dd>
+                </div>
+                <div className="meta-row">
+                  <dt>{dict.release.arch}</dt>
+                  <dd>
+                    {release.arch} · {release.languageName}
+                  </dd>
+                </div>
+              </dl>
 
-                <dl>
-                  <div className="meta-row">
-                    <dt>{dict.release.sha}</dt>
-                    <dd>
-                      {release.sha256 ? (
-                        <span className="font-mono text-[0.75rem]">{release.sha256}</span>
-                      ) : (
-                        <span className="text-amber-600">{dict.release.shaMissing}</span>
+              <div className="border-t border-[#eff5fb] px-5 py-4">
+                <p className="text-[1rem] font-bold text-amethyst-600">
+                  {dict.flow.downloadLink} · {release.links.length}
+                </p>
+                <div className="mt-3 space-y-2">
+                  {release.links.map((link) => (
+                    <div
+                      key={link.id}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl border border-[#dcebf9] px-3.5 py-3",
+                        link.status === "dead" && "opacity-60",
                       )}
-                    </dd>
-                  </div>
-                  <div className="meta-row">
-                    <dt>{dict.release.size}</dt>
-                    <dd>{release.size}</dd>
-                  </div>
-                  <div className="meta-row">
-                    <dt>{dict.release.version}</dt>
-                    <dd>
-                      {release.version} · {release.build} · {release.channel}
-                    </dd>
-                  </div>
-                  <div className="meta-row">
-                    <dt>{dict.release.arch}</dt>
-                    <dd>
-                      {release.arch} · {release.languageName}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="border-t border-[#eef2fa] px-5 py-4">
-                  <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-                    {dict.flow.downloadLink} · {release.links.length}
-                  </p>
-                  <div className="mt-3 space-y-2">
-                    {release.links.map((link) => (
-                      <div
-                        key={link.id}
-                        className={cn(
-                          "flex items-center gap-3 rounded-xl border border-amethyst-100 px-3 py-2.5",
-                          link.status === "dead" && "opacity-60",
-                        )}
-                      >
-                        <span className={cn("size-1.5 shrink-0 rounded-full", statusDot[link.status])} />
-                        <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[0.875rem] font-medium text-ink-900">
-                              {link.providerName}
-                            </span>
-                            {link.requiresMembership ? (
-                              <span className="rounded bg-amber-50 px-1 py-px text-[10px] text-amber-700">
-                                {dict.flow.membership}
-                              </span>
-                            ) : null}
-                            <span className="text-[11px] text-ink-400">
-                              {statusNames[locale][link.status]}
-                            </span>
+                    >
+                      <ProviderBadge provider={link.provider} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-[1rem] font-semibold text-ink-900">
+                            {link.providerName}
                           </span>
-                          {link.accessCode ? (
-                            <span className="mt-0.5 block text-[11px] text-ink-400">
-                              {dict.flow.accessCode(link.accessCode)}
+                          {link.requiresMembership ? (
+                            <span className="rounded bg-amber-50 px-2 py-px text-[12px] font-semibold text-amber-700">
+                              {dict.flow.membership}
                             </span>
                           ) : null}
-                        </span>
-                        {link.status === "dead" ? (
-                          <span className="shrink-0 text-[11.5px] text-ink-400">
-                            {dict.flow.dead}
+                          <span className={cn("text-[11.5px]", statusTone[link.status])}>
+                            {statusNames[locale][link.status]}
                           </span>
-                        ) : (
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-primary shrink-0"
-                          >
-                            {dict.flow.open}
-                            <ArrowUpRight className="size-3.5" />
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                        </span>
+                        {link.accessCode ? (
+                          <span className="mt-0.5 block text-[12.5px] text-ink-400">
+                            {dict.flow.accessCode(link.accessCode)}
+                          </span>
+                        ) : null}
+                      </span>
+                      {link.status === "dead" ? (
+                        <span className="shrink-0 text-[12px] font-medium text-ink-400">
+                          {dict.flow.dead}
+                        </span>
+                      ) : (
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-primary shrink-0"
+                        >
+                          {dict.flow.open}
+                          <ArrowUpRight className="size-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  ))}
+                </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-4">
-                    <a
-                      href={release.official}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
-                    >
-                      {dict.release.officialPage}
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                    <Link
-                      href={release.href}
-                      className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
-                    >
-                      {dict.release.breadcrumb}
-                      <ArrowUpRight className="size-3.5" />
-                    </Link>
-                  </div>
+                <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <a
+                    href={release.official}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-amethyst-600 hover:underline"
+                  >
+                    {dict.release.officialPage}
+                    <ExternalLink className="size-4" />
+                  </a>
+                  <Link
+                    href={release.href}
+                    className="inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-amethyst-600 hover:underline"
+                  >
+                    {dict.release.breadcrumb}
+                    <ArrowUpRight className="size-4" />
+                  </Link>
                 </div>
               </div>
+            </div>
+          </StepBlock>
+        </div>
+      ) : null}
 
-              <div className="flex justify-center pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRid(null);
-                    setTab(release.supportStatus);
-                  }}
-                  className="btn-outline"
-                >
-                  <RotateCcw className="size-4" />
-                  {dict.flow.changeVersion}
-                </button>
-              </div>
-            </>
-          ) : (
-            <Locked text={dict.flow.locked} />
-          )}
-        </StepBlock>
-      </div>
-
-      <div className="mt-12 flex justify-center">
-        <button type="button" onClick={restart} className="btn-outline">
-          <RotateCcw className="size-4" />
-          {dict.flow.restart}
-        </button>
-      </div>
+      {family ? (
+        <div className="mt-14 flex justify-center">
+          <button type="button" onClick={restart} className="btn-outline">
+            <RotateCcw className="size-4" />
+            {dict.flow.restart}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
