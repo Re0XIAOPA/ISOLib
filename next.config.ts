@@ -1,9 +1,14 @@
 import type { NextConfig } from "next";
 
+// GitHub Pages 的仓库型站点挂在 /<repo>/ 子路径下，构建时通过 NEXT_BASE_PATH 注入；
+// 绑定了自定义域或部署到 Cloudflare Pages 时留空即可。
+const basePath = (process.env.NEXT_BASE_PATH || "").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   // 纯静态导出：构建产物为 out/，可直接部署到 Cloudflare Pages
   output: "export",
   trailingSlash: false,
+  basePath: basePath || undefined,
   images: {
     unoptimized: true,
   },

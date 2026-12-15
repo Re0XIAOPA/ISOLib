@@ -1,0 +1,64 @@
+name: Deploy static site to gh-pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 有 CNAME（自定义域）就部署在根路径，否则按仓库名挂到 /<repo>/ 子路径
+      - name: Resolve base path
+        id: base
+        run: |
+          if [ -f CNAME ] || [ -f public/CNAME ]; then
+            echo "path=" >> "$GITHUB_OUTPUT"
+            echo "检测到 CNAME，使用根路径构建"
+          else
+            echo "path=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+            echo "使用子路径 /${GITHUB_REPOSITORY#*/} 构建"
+          fi
+
+      - name: Build static site
+        env:
+          NEXT_BASE_PATH: ${{ steps.base.outputs.path }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Prepare Pages files
+        run: |
+          touch out/.nojekyll
+          if [ -f CNAME ]; then cp CNAME out/CNAME; fi
+          if [ -f public/CNAME ]; then cp public/CNAME out/CNAME; fi
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: isolib-bot
+          user_email: bot@isolib.toolstd.cn
+          commit_message: "chore(pages): 构建 ${{ github.sha }}"
