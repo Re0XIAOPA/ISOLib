@@ -1,6 +1,0 @@
-   ▲ Next.js 15.5.29
-   - Local:        http://localhost:3115
-   - Network:      http://192.168.1.72:3115
-
- ✓ Starting...
-[?25h

@@ -35,3 +35,6 @@ __pycache__/
 /scripts/reports/
 
 /.next-dev/
+
+# local dev logs
+devlog*.txt
