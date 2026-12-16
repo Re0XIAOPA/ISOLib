@@ -1,0 +1,20 @@
+{
+  "slug": "openeuler",
+  "name": "openEuler",
+  "short_name": "openEuler",
+  "vendor": "开放原子基金会",
+  "official_url": "https://www.openeuler.org/zh/download/",
+  "accent": "#e11d48",
+  "mark": "O",
+  "tagline": "国产开源服务器操作系统",
+  "tagline_en": "China's open-source server operating system",
+  "description": "openEuler 由开放原子开源基金会托管，面向服务器与云场景，支持 x86_64、ARM64、RISC-V 等架构，国内政务、金融、运营商落地较多。DVD 可离线装，Netinst 联网装。",
+  "description_en": "Hosted by the OpenAtom Foundation, openEuler targets servers and cloud workloads across x86_64, ARM64 and RISC-V, with wide adoption in Chinese government, finance and telecom. The DVD installs offline; Netinst installs online.",
+  "cadence": "LTS 版本两年一版，社区维护",
+  "cadence_en": "LTS every two years",
+  "tags": ["国产", "服务器", "ARM 支持"],
+  "tags_en": ["China", "Server", "ARM ready"],
+  "order": 11,
+  "family": "linux",
+  "featured": false
+}

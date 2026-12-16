@@ -1,0 +1,20 @@
+{
+  "slug": "alpine-linux",
+  "name": "Alpine Linux",
+  "short_name": "Alpine",
+  "vendor": "Alpine Linux",
+  "official_url": "https://alpinelinux.org/downloads/",
+  "accent": "#0ea5e9",
+  "mark": "A",
+  "tagline": "50MB 级容器与小体积服务器首选",
+  "tagline_en": "The go-to tiny image for containers and lean servers",
+  "description": "Alpine Linux 用 musl libc 和 BusyBox，基础镜像只有几 MB，是容器和轻量服务器的常见底座。Standard 是通用镜像，Virtual 针对虚拟机优化，Extended 带更多驱动和工具。",
+  "description_en": "Built on musl libc and BusyBox, Alpine's base image is only a few megabytes and is a common foundation for containers and lean servers. Standard is the general image, Virtual is tuned for VMs, Extended bundles more drivers and tools.",
+  "cadence": "稳定分支约每半年一版，长期维护",
+  "cadence_en": "Stable branches roughly twice a year, long maintenance",
+  "tags": ["容器", "轻量", "服务器"],
+  "tags_en": ["Container", "Lightweight", "Server"],
+  "order": 10,
+  "family": "linux",
+  "featured": false
+}
