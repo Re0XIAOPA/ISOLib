@@ -1,0 +1,20 @@
+{
+  "slug": "centos-stream",
+  "name": "CentOS Stream",
+  "short_name": "CentOS",
+  "vendor": "Red Hat",
+  "official_url": "https://www.centos.org/centos-stream/",
+  "accent": "#8b5cf6",
+  "mark": "C",
+  "tagline": "RHEL 的滚动上游预览分支",
+  "tagline_en": "The rolling upstream preview of RHEL",
+  "description": "CentOS Stream 紧跟 RHEL 的开发主线，比 RHEL 的正式版本早一步拿到新特性，适合想提前验证兼容性、跟着上游走的服务器环境。DVD 镜像可离线装机，Boot 镜像只有网络安装程序，体积小。",
+  "description_en": "CentOS Stream tracks the RHEL development branch and lands new features ahead of RHEL point releases. Suitable for servers that want to stay close to upstream. The DVD image installs offline; the Boot image only carries the network installer.",
+  "cadence": "滚动发布，跟随 RHEL 大版本",
+  "cadence_en": "Rolling, follows RHEL majors",
+  "tags": ["服务器", "RHEL 上游", "滚动"],
+  "tags_en": ["Server", "RHEL upstream", "Rolling"],
+  "order": 8,
+  "family": "linux",
+  "featured": false
+}

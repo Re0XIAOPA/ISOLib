@@ -1,0 +1,20 @@
+{
+  "slug": "deepin",
+  "name": "deepin",
+  "short_name": "deepin",
+  "vendor": "统信",
+  "official_url": "https://www.deepin.org/zh/download/",
+  "accent": "#2563eb",
+  "mark": "D",
+  "tagline": "国产桌面发行版，开箱即用的中文环境",
+  "tagline_en": "A Chinese desktop distro that works out of the box",
+  "description": "deepin 由统信团队维护，DDE 桌面自成一体，字体、输入法、办公套件默认适配中文场景。适合给家里人装或者日常办公用，也有 ARM64、LoongArch、RISC-V 版本。",
+  "description_en": "Maintained by the UnionTech team, deepin ships its own DDE desktop with Chinese fonts, input methods and office apps preconfigured. Good for everyday office use; ARM64, LoongArch and RISC-V builds also exist.",
+  "cadence": "社区版约每年 1-2 版",
+  "cadence_en": "Community releases once or twice a year",
+  "tags": ["国产", "桌面", "中文优化"],
+  "tags_en": ["China", "Desktop", "Chinese-first"],
+  "order": 12,
+  "family": "linux",
+  "featured": false
+}

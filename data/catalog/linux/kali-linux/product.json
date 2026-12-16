@@ -1,0 +1,20 @@
+{
+  "slug": "kali-linux",
+  "name": "Kali Linux",
+  "short_name": "Kali",
+  "vendor": "OffSec",
+  "official_url": "https://www.kali.org/get-kali/",
+  "accent": "#22c55e",
+  "mark": "K",
+  "tagline": "渗透测试与安全审计发行版",
+  "tagline_en": "Penetration testing and security auditing distro",
+  "description": "Kali Linux 由 OffSec 维护，预装数百个渗透测试与取证工具，基于 Debian。Installer 是完整离线安装镜像，Netinst 只带基础系统、装的时候联网，Purple 是面向蓝队的变体。",
+  "description_en": "Maintained by OffSec and built on Debian, Kali ships hundreds of pentest and forensics tools. The Installer image installs offline, Netinst fetches packages online, and Purple is the blue-team variant.",
+  "cadence": "季度滚动，约每季度发一版",
+  "cadence_en": "Quarterly rolling releases",
+  "tags": ["安全", "渗透测试", "Debian 系"],
+  "tags_en": ["Security", "Pentest", "Debian-based"],
+  "order": 9,
+  "family": "linux",
+  "featured": false
+}
