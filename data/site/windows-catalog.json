@@ -1,0 +1,226 @@
+{
+  "updated": "2026-12-16",
+  "note": "Windows 全量目录骨架：先登记产品、版本、版本类型、语言与架构；文件名、体积、SHA-256 与下载链链由站长逐个补。未补链链的版本在站内显示为没有可用来源、不可下载、不可选。",
+  "defaults": { "languages": [{ "code": "zh-CN", "name": "简体中文" }] },
+  "products": [
+    {
+      "slug": "windows-server-2025",
+      "order": 10,
+      "name": "Windows Server 2025",
+      "short_name": "Server 2025",
+      "mark": "2025",
+      "accent": "#0284c7",
+      "featured": true,
+      "tagline": "Long-Term Servicing Channel，当前主力服务器系统",
+      "description": "Windows Server 2025 基于 Windows 11 24H2 内核，只提供 x64 镜像；标准版与数据中心版是同一个 ISO，安装时选择。",
+      "official_url": "https://www.microsoft.com/zh-cn/evalcenter/download-windows-server-2025",
+      "tags": ["服务器", "x64", "LTSC"],
+      "cadence": "Long-Term Servicing Channel，5 年主流 + 5 年扩展支持",
+      "defaults": { "editions": [{ "name": "标准版 / 数据中心版", "note": "同一镜像内含标准版与数据中心版，安装时选择" }], "archs": ["x64"] },
+      "versions": [
+        { "slug": "2025", "version": "2025", "build": "26100", "channel": "LTSC", "support_status": "supported", "release_date": "2024-11-01", "eol": "2034-10-10", "latest": true }
+      ]
+    },
+    {
+      "slug": "windows-server-2022",
+      "order": 11,
+      "name": "Windows Server 2022",
+      "short_name": "Server 2022",
+      "mark": "2022",
+      "accent": "#0369a1",
+      "featured": true,
+      "tagline": "仍在支持期的主流服务器版本，兼容性最稳",
+      "description": "Windows Server 2022 基于 Windows 10 21H2 内核，是目前企业环境装机量最大的服务器版本，只提供 x64 镜像。",
+      "official_url": "https://www.microsoft.com/zh-cn/evalcenter/download-windows-server-2022",
+      "tags": ["服务器", "x64", "LTSC"],
+      "cadence": "Long-Term Servicing Channel",
+      "defaults": { "editions": [{ "name": "标准版 / 数据中心版", "note": "同一镜像内含标准版与数据中心版" }], "archs": ["x64"] },
+      "versions": [
+        { "slug": "2022", "version": "2022", "build": "20348", "channel": "LTSC", "support_status": "supported", "release_date": "2021-08-18", "eol": "2031-10-14", "latest": true }
+      ]
+    },
+    {
+      "slug": "windows-server-2012-2019",
+      "order": 12,
+      "name": "Windows Server 2012–2019",
+      "short_name": "Server 2012–2019",
+      "mark": "2019",
+      "accent": "#075985",
+      "tagline": "2012 / 2012 R2 / 2016 / 2019 四个长期版本",
+      "description": "老环境常用的四个服务器版本。2012 与 2012 R2 已于 2023 年 10 月结束扩展支持，2016、2019 仍在支持期内，全部只有 x64 镜像。",
+      "official_url": "https://www.microsoft.com/zh-cn/evalcenter/download-windows-server-2019",
+      "tags": ["服务器", "x64", "旧版本"],
+      "cadence": "Long-Term Servicing Channel",
+      "defaults": { "editions": [{ "name": "标准版 / 数据中心版", "note": "同一镜像内含标准版与数据中心版" }], "archs": ["x64"] },
+      "versions": [
+        { "slug": "2019", "version": "2019", "build": "17763", "channel": "LTSC", "support_status": "supported", "release_date": "2018-10-02", "eol": "2029-01-09" },
+        { "slug": "2016", "version": "2016", "build": "14393", "channel": "LTSC", "support_status": "supported", "release_date": "2016-09-26", "eol": "2027-01-12" },
+        { "slug": "2012-r2", "version": "2012 R2", "build": "9600", "channel": "LTSC", "support_status": "discontinued", "release_date": "2013-10-18", "eol": "2023-10-10" },
+        { "slug": "2012", "version": "2012", "build": "9200", "channel": "LTSC", "support_status": "discontinued", "release_date": "2012-09-04", "eol": "2023-10-10" }
+      ]
+    },
+    {
+      "slug": "windows-server-2008",
+      "order": 13,
+      "name": "Windows Server 2008",
+      "short_name": "Server 2008",
+      "mark": "2008",
+      "accent": "#0c4a6e",
+      "tagline": "2008 与 2008 R2，仅有历史归档价值",
+      "description": "均已结束支持。2008 同时提供 x86 与 x64，2008 R2 仅 x64；旧设备与离线环境偶尔还会用到。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download",
+      "tags": ["服务器", "旧版本", "已停止支持"],
+      "cadence": "已终止支持，仅作归档",
+      "defaults": { "editions": [{ "name": "标准版 / 企业版 / 数据中心版" }] },
+      "versions": [
+        { "slug": "2008-r2", "version": "2008 R2", "build": "7601", "channel": "LTSC", "support_status": "discontinued", "release_date": "2009-10-22", "eol": "2020-01-14", "archs": ["x64"] },
+        { "slug": "2008", "version": "2008", "build": "6002", "channel": "LTSC", "support_status": "discontinued", "release_date": "2008-02-27", "eol": "2020-01-14", "archs": ["x64", "x86"] }
+      ]
+    },
+    {
+      "slug": "windows-11",
+      "order": 20,
+      "name": "Windows 11",
+      "short_name": "Win11",
+      "mark": "11",
+      "accent": "#0ea5e9",
+      "featured": true,
+      "tagline": "21H2 到 26H2 共七代，消费者版与商业版各一套",
+      "description": "微软彻底取消了 32 位，只有 x64 与 Arm64。消费者版含家庭/专业/教育等普通版本，商业版含专业/企业/教育专业版，两套文件名不同，不能混用。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download/windows11",
+      "tags": ["桌面系统", "x64 / Arm64", "消费者 / 商业"],
+      "cadence": "每年一个功能更新，LTSC 另行发布",
+      "defaults": { "editions": [{ "name": "消费者版", "note": "含家庭版、专业版、教育版等，面向零售与 OEM" }, { "name": "商业版", "note": "含专业版、企业版、教育专业版，走批量授权" }], "archs": ["x64", "arm64"] },
+      "versions": [
+        { "slug": "26h2", "version": "26H2", "channel": "GAC", "support_status": "supported", "latest": true },
+        { "slug": "26h1", "version": "26H1", "channel": "GAC", "support_status": "supported" },
+        { "slug": "25h2", "version": "25H2", "build": "26200", "channel": "GAC", "support_status": "supported", "release_date": "2025-09-30" },
+        { "slug": "24h2", "version": "24H2", "build": "26100", "channel": "GAC", "support_status": "supported", "release_date": "2024-10-01" },
+        { "slug": "23h2", "version": "23H2", "build": "22631", "channel": "GAC", "support_status": "supported", "release_date": "2023-10-31" },
+        { "slug": "22h2", "version": "22H2", "build": "22621", "channel": "GAC", "support_status": "supported", "release_date": "2022-09-20" },
+        { "slug": "21h2", "version": "21H2", "build": "22000", "channel": "GAC", "support_status": "discontinued", "release_date": "2021-10-04", "eol": "2023-10-10" },
+        { "slug": "ltsc-2024", "version": "LTSC 2024", "build": "26100", "channel": "LTSC", "support_status": "supported", "release_date": "2024-10-01", "eol": "2029-10-09", "editions": [{ "name": "企业版" }, { "name": "IoT 企业版", "note": "支持周期更长（至 2034 年），供嵌入式设备" }] }
+      ]
+    },
+    {
+      "slug": "windows-10",
+      "order": 30,
+      "name": "Windows 10",
+      "short_name": "Win10",
+      "mark": "10",
+      "accent": "#38bdf8",
+      "featured": true,
+      "tagline": "1507 到 22H2 全代，x86 与 x64 均归档",
+      "description": "Windows 10 共 14 个功能更新，早期版本（1507–1703）没有公开的桌面版 Arm64 镜像。消费者版与商业版各一套，x86 仅到 21H2 前持续提供。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download/windows10",
+      "tags": ["桌面系统", "x86 / x64", "消费者 / 商业"],
+      "cadence": "已终止功能更新，22H2 为末代",
+      "defaults": { "editions": [{ "name": "消费者版", "note": "含家庭版、专业版等，零售渠道" }, { "name": "商业版", "note": "含专业版、企业版、教育版，批量授权" }], "archs": ["x64", "x86"] },
+      "versions": [
+        { "slug": "22h2", "version": "22H2", "build": "19045", "channel": "GAC", "support_status": "discontinued", "release_date": "2022-10-18", "eol": "2025-10-14" },
+        { "slug": "21h2", "version": "21H2", "build": "19044", "channel": "GAC", "support_status": "discontinued", "release_date": "2021-11-16", "eol": "2023-06-13" },
+        { "slug": "21h1", "version": "21H1", "build": "19043", "channel": "GAC", "support_status": "discontinued", "release_date": "2021-05-18", "eol": "2022-12-13" },
+        { "slug": "20h2", "version": "20H2", "build": "19042", "channel": "GAC", "support_status": "discontinued", "release_date": "2020-10-20", "eol": "2023-05-09" },
+        { "slug": "2004", "version": "2004", "build": "19041", "channel": "GAC", "support_status": "discontinued", "release_date": "2020-05-27", "eol": "2021-12-14" },
+        { "slug": "1909", "version": "1909", "build": "18363", "channel": "GAC", "support_status": "discontinued", "release_date": "2019-11-12", "eol": "2022-05-10" },
+        { "slug": "1903", "version": "1903", "build": "18362", "channel": "GAC", "support_status": "discontinued", "release_date": "2019-05-21", "eol": "2020-12-08" },
+        { "slug": "1809", "version": "1809", "build": "17763", "channel": "GAC", "support_status": "discontinued", "release_date": "2018-11-13", "eol": "2021-05-11" },
+        { "slug": "1803", "version": "1803", "build": "17134", "channel": "GAC", "support_status": "discontinued", "release_date": "2018-04-30", "eol": "2019-11-12" },
+        { "slug": "1709", "version": "1709", "build": "16299", "channel": "GAC", "support_status": "discontinued", "release_date": "2017-10-17", "eol": "2019-04-09" },
+        { "slug": "1703", "version": "1703", "build": "15063", "channel": "GAC", "support_status": "discontinued", "release_date": "2017-04-11", "eol": "2018-10-09" },
+        { "slug": "1607", "version": "1607", "build": "14393", "channel": "GAC", "support_status": "discontinued", "release_date": "2016-08-02", "eol": "2019-04-09" },
+        { "slug": "1511", "version": "1511", "build": "10586", "channel": "GAC", "support_status": "discontinued", "release_date": "2015-11-10", "eol": "2017-10-10" },
+        { "slug": "1507", "version": "1507", "build": "10240", "channel": "GAC", "support_status": "discontinued", "release_date": "2015-07-29", "eol": "2017-05-09" }
+      ]
+    },
+    {
+      "slug": "windows-10-ltsc",
+      "order": 31,
+      "name": "Windows 10 LTSB / LTSC",
+      "short_name": "Win10 LTSC",
+      "mark": "L",
+      "accent": "#0284c7",
+      "tagline": "LTSB 2015 / 2016、LTSC 2019 / 2021 四代长期版",
+      "description": "长期服务版只收安全更新，不带应用商店与 Cortana，工业设备与收银机常用；2019 起另有 IoT 企业版。",
+      "official_url": "https://www.microsoft.com/zh-cn/evalcenter/download-windows-10-enterprise",
+      "tags": ["长期服务版", "x86 / x64", "企业"],
+      "cadence": "约三年一代 LTSC",
+      "defaults": { "editions": [{ "name": "企业版" }], "archs": ["x64", "x86"] },
+      "versions": [
+        { "slug": "ltsc-2021", "version": "LTSC 2021", "build": "19044", "channel": "LTSC", "support_status": "supported", "release_date": "2021-11-16", "eol": "2027-01-12", "latest": true, "editions": [{ "name": "企业版" }, { "name": "IoT 企业版", "note": "支持至 2032 年" }] },
+        { "slug": "ltsc-2019", "version": "LTSC 2019", "build": "17763", "channel": "LTSC", "support_status": "supported", "release_date": "2018-11-13", "eol": "2029-01-09", "editions": [{ "name": "企业版" }, { "name": "IoT 企业版", "note": "支持至 2029 年" }] },
+        { "slug": "ltsb-2016", "version": "LTSB 2016", "build": "14393", "channel": "LTSC", "support_status": "supported", "release_date": "2016-08-02", "eol": "2026-10-13" },
+        { "slug": "ltsb-2015", "version": "LTSB 2015", "build": "10240", "channel": "LTSC", "support_status": "discontinued", "release_date": "2015-08-01", "eol": "2025-10-14" }
+      ]
+    },
+    {
+      "slug": "windows-8",
+      "order": 40,
+      "name": "Windows 8 / 8.1",
+      "short_name": "Win8",
+      "mark": "8",
+      "accent": "#0891b2",
+      "tagline": "8 与 8.1 的标准版、专业版与企业版",
+      "description": "两代均已结束支持，x64 与 x86 都有。8.1 的 Update 已集成在最终 ISO 里，不再单独发布。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download",
+      "tags": ["桌面系统", "x86 / x64", "已停止支持"],
+      "cadence": "已终止支持，仅作归档",
+      "defaults": { "editions": [{ "name": "标准版 / 专业版" }, { "name": "企业版" }], "archs": ["x64", "x86"] },
+      "versions": [
+        { "slug": "8-1", "version": "8.1", "build": "9600", "channel": "GAC", "support_status": "discontinued", "release_date": "2013-10-17", "eol": "2023-01-10" },
+        { "slug": "8", "version": "8", "build": "9200", "channel": "GAC", "support_status": "discontinued", "release_date": "2012-10-26", "eol": "2016-01-12" }
+      ]
+    },
+    {
+      "slug": "windows-7",
+      "order": 41,
+      "name": "Windows 7",
+      "short_name": "Win7",
+      "mark": "7",
+      "accent": "#0e7490",
+      "tagline": "SP1 旗舰版、专业版、企业版",
+      "description": "2020 年 1 月已结束支持（ESU 另计）。最终镜像均为 SP1，x64 与 x86 都有。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download",
+      "tags": ["桌面系统", "x86 / x64", "已停止支持"],
+      "cadence": "已终止支持，仅作归档",
+      "defaults": { "editions": [{ "name": "旗舰版" }, { "name": "专业版" }, { "name": "企业版" }], "archs": ["x64", "x86"] },
+      "versions": [
+        { "slug": "sp1", "version": "SP1", "build": "7601", "channel": "GAC", "support_status": "discontinued", "release_date": "2011-02-22", "eol": "2020-01-14" }
+      ]
+    },
+    {
+      "slug": "windows-vista",
+      "order": 42,
+      "name": "Windows Vista",
+      "short_name": "Vista",
+      "mark": "V",
+      "accent": "#155e75",
+      "tagline": "SP2 多合一与旗舰版，老机器怀旧用",
+      "description": "2017 年结束扩展支持。最终版本号为 SP2（6.0.6002），x64 与 x86 都有。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download",
+      "tags": ["桌面系统", "已停止支持", "归档"],
+      "cadence": "已终止支持，仅作归档",
+      "defaults": { "editions": [{ "name": "旗舰版" }, { "name": "企业版" }], "archs": ["x64", "x86"] },
+      "versions": [
+        { "slug": "sp2", "version": "SP2", "build": "6002", "channel": "GAC", "support_status": "discontinued", "release_date": "2009-05-26", "eol": "2017-04-11" }
+      ]
+    },
+    {
+      "slug": "windows-xp",
+      "order": 43,
+      "name": "Windows XP",
+      "short_name": "XP",
+      "mark": "XP",
+      "accent": "#164e63",
+      "tagline": "SP3 专业版与家庭版，仅有 32 位",
+      "description": "2014 年 4 月结束支持。SP3 是最终服务包，桌面版只有 x86；x64 版属于另一个产品线（Windows XP Professional x64 Edition），单独存放。",
+      "official_url": "https://www.microsoft.com/zh-cn/software-download",
+      "tags": ["桌面系统", "x86", "已停止支持"],
+      "cadence": "已终止支持，仅作归档",
+      "defaults": { "editions": [{ "name": "专业版" }, { "name": "家庭版" }], "archs": ["x86"] },
+      "versions": [
+        { "slug": "sp3", "version": "SP3", "build": "5512", "channel": "GAC", "support_status": "discontinued", "release_date": "2008-04-21", "eol": "2014-04-08" }
+      ]
+    }
+  ]
+}
