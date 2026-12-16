@@ -113,7 +113,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
       tags: meta.tags,
       featured: Boolean(meta.featured),
       mark: meta.mark,
-	};
+    };
     productList.push(product);
     productsEn[product.slug] = {
       tagline: meta.tagline_en ?? meta.tagline,
@@ -288,12 +288,17 @@ export function releaseTitle(release: Release): string {
 /** 版本名转 URL 段：25H2 → 25h2，24.04.5 LTS → 24.04.5-lts */
 export function routeSlug(value: string): string {
   if (value === "滚动版") return "rolling";
-  return value
+  const ascii = value
     .toLowerCase()
     .replace(/[()]/g, " ")
     .replace(/[^a-z0-9.]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-+|-+$/g, "");
+  // 中文取值（例如「多版本合集」「企业版」）转不出字母，过去会得到空串，拼进路由就成了
+  // .../26h2//zh-cn/x64 这种带空段、直接 404 的地址。保留原字符即可：浏览器自己会做百分号编码，
+  // 既不会为空，也不会像固定别名那样互相撞车。
+  if (ascii) return ascii;
+  return value.replace(/[\/\\?#%]+/g, "-").trim() || "default";
 }
 
 export type ReleaseRoute = {
