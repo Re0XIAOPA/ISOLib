@@ -5,6 +5,7 @@ import { Download, RotateCcw, Shuffle, Tag } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
+import flowConfigRaw from "@/data/site/flow.json";
 import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
 import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
@@ -60,18 +61,23 @@ const statusTone: Record<FlowLink["status"], string> = {
 };
 
 /**
- * 每种系统要走的步骤不一样：
- * Windows 有构建号与版本类型，Office 只有版本类型与语言，Linux 用镜像类型（Netinst / DVD / Live）代替构建。
- * 每一步只有在“这一批镜像里真的存在多个取值”时才会出现，所以同一套代码能适配所有系统。
+ * 步骤顺序不再写死在组件里，全部来自 data/site/flow.json：
+ * attrs 按系统给默认顺序，products 可以给单个产品覆盖，alwaysShow 里的步骤即使只有一个取值也显示，
+ * labels 换步骤名（Linux 的 edition 叫“镜像类型”），editionNotes 给版本类型写包含哪些 SKU。
  */
 type AttrKey = "build" | "edition" | "language" | "arch";
 type Picks = Partial<Record<AttrKey, string>>;
+type Text = { cn: string; en: string };
 
-const FAMILY_ATTRS: Record<string, AttrKey[]> = {
-  windows: ["build", "edition", "language", "arch"],
-  linux: ["edition", "arch"],
-  office: ["edition", "language", "arch"],
+type FlowConfig = {
+  attrs: Record<string, string[]>;
+  products?: Record<string, string[]>;
+  alwaysShow?: string[];
+  labels?: Record<string, Record<string, Text>>;
+  editionNotes?: Record<string, Text>;
 };
+
+const flowConfig = flowConfigRaw as FlowConfig;
 
 type VersionGroup = {
   key: string;
@@ -169,31 +175,23 @@ function PlaceholderRows({ count = 2 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="option-pill cursor-default">
           <span className="option-radio" />
-          <span className="h-[0.9rem] w-28 rounded-full bg-[#e6edf7] md:w-36" />
+          <span className="h-[0.9rem] w-28 rounded-full bg-[#eeeaff] md:w-36" />
         </div>
       ))}
     </>
   );
 }
 
-/** 浏览器语言 / CPU 架构只用来打“推荐”角标，不替用户做选择 */
-function detectRecommendation(attr: AttrKey, values: string[]): string | null {
+/** 浏览器语言只用来给语言下拉挑默认值，用户随时可以改 */
+function detectLanguage(values: string[]): string | null {
   if (typeof navigator === "undefined") return null;
-  if (attr === "language") {
-    const browser = navigator.language.toLowerCase();
-    const wanted = browser.startsWith("zh") ? "zh-cn" : browser.startsWith("en") ? "en-us" : browser;
-    return (
-      values.find((value) => value.toLowerCase() === wanted) ??
-      values.find((value) => value.toLowerCase().startsWith(wanted.slice(0, 2))) ??
-      null
-    );
-  }
-  if (attr === "arch") {
-    const arm = /arm|aarch64/i.test(navigator.userAgent) || navigator.userAgent.includes("Macintosh");
-    const name = values.find((value) => (arm ? /arm|aarch64/i : /x64|x86_64|amd64|x86/i).test(value));
-    return name ?? null;
-  }
-  return null;
+  const browser = navigator.language.toLowerCase();
+  const wanted = browser.startsWith("zh") ? "zh-cn" : browser.startsWith("en") ? "en-us" : browser;
+  return (
+    values.find((value) => value.toLowerCase() === wanted) ??
+    values.find((value) => value.toLowerCase().startsWith(wanted.slice(0, 2))) ??
+    null
+  );
 }
 
 /** 版本副标题：os.click 那种 “EoS in 1 year (Mar 14, 2028)”；没有 eol 就不显示 */
@@ -223,6 +221,18 @@ function eosLine(locale: Locale, eol: string | null): string {
   return locale === "cn" ? `还剩 ${span} · ${eol}` : `EoS in ${span} (${dateText})`;
 }
 
+/** 构建号后面带上发布月份，像 os.click 的 “28000.14501 / 9/2026” */
+function buildLine(locale: Locale, build: string, releaseDate: string): string {
+  const date = new Date(`${releaseDate}T00:00:00Z`);
+  if (!build || Number.isNaN(date.getTime())) return build;
+  const month = new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-US", {
+    year: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(date);
+  return `${build} · ${month}`;
+}
+
 export function FlowSteps({
   locale,
   families,
@@ -238,8 +248,10 @@ export function FlowSteps({
   const [vkey, setVkey] = useState<string | null>(null);
   const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<"supported" | "discontinued">("supported");
+  const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
 
   const stageRefs = useRef<Record<string, HTMLElement | null>>({});
+  const lastScroll = useRef(-1);
   const setStageRef = useCallback(
     (key: string) => (node: HTMLElement | null) => {
       stageRefs.current[key] = node;
@@ -249,6 +261,15 @@ export function FlowSteps({
 
   const familyName = families.find((item) => item.id === family)?.name ?? "";
   const familyProducts = family ? products.filter((p) => p.family === family) : [];
+  const osGroups = {
+    supported: familyProducts.filter((p) =>
+      p.releases.some((r) => r.supportStatus === "supported"),
+    ),
+    discontinued: familyProducts.filter(
+      (p) => !p.releases.some((r) => r.supportStatus === "supported"),
+    ),
+  };
+  const osVisible = osGroups[osTab];
   const product = slug ? products.find((p) => p.slug === slug) : undefined;
   const allGroups = useMemo(() => (product ? groupVersions(product.releases) : []), [product]);
   const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
@@ -259,12 +280,14 @@ export function FlowSteps({
   };
   const activeGroups = product ? grouped[tab] : [];
 
-  const attrs = useMemo<AttrKey[]>(
-    () => (family ? (FAMILY_ATTRS[family] ?? ["edition", "arch"]) : []),
-    [family],
-  );
+  const attrs = useMemo<AttrKey[]>(() => {
+    if (!family) return [];
+    const list =
+      (slug && flowConfig.products?.[slug]) || flowConfig.attrs[family] || ["edition", "arch"];
+    return list as AttrKey[];
+  }, [family, slug]);
 
-  /** 逐步收窄候选镜像，同时算出“这一步是否值得单独出现” */
+  /** 逐步收窄候选镜像；“这一批里只有一个取值”的关键步骤也照样显示，跟 os.click 一致 */
   const { stepAttrs, attrOptions, release } = useMemo(() => {
     const stepList: AttrKey[] = [];
     const options: Partial<Record<AttrKey, { value: string; count: number }[]>> = {};
@@ -273,7 +296,8 @@ export function FlowSteps({
     let pool = selectedGroup.releases;
     for (const attr of attrs) {
       const values = Array.from(new Set(pool.map((item) => item[attr]))).filter(Boolean);
-      if (values.length > 1) {
+      const forced = (flowConfig.alwaysShow ?? []).includes(attr);
+      if (values.length > 1 || (forced && values.length === 1)) {
         stepList.push(attr);
         options[attr] = values
           .map((value) => ({
@@ -291,10 +315,12 @@ export function FlowSteps({
   }, [selectedGroup, attrs, picks]);
 
   const attrLabel = (attr: AttrKey) => {
+    const custom = family ? flowConfig.labels?.[family]?.[attr] : undefined;
+    if (custom) return custom[locale];
     if (attr === "build") return dict.flow.stepBuild;
     if (attr === "language") return dict.flow.stepLanguage;
     if (attr === "arch") return dict.flow.stepArch;
-    return family === "linux" ? dict.flow.stepMedia : dict.flow.stepEdition;
+    return dict.flow.stepEdition;
   };
 
   const attrDisplay = (attr: AttrKey, value: string) => {
@@ -303,6 +329,12 @@ export function FlowSteps({
       return hit ? `${hit.languageName}` : value;
     }
     return value;
+  };
+
+  const attrNote = (attr: AttrKey, value: string) => {
+    if (attr !== "edition") return "";
+    const note = flowConfig.editionNotes?.[value];
+    return note ? note[locale] : "";
   };
 
   // 1 类别 → 2 系统 → 3 版本 → 4..N 各类属性 → 下载
@@ -324,10 +356,12 @@ export function FlowSteps({
   // 选了类别或系统、但还没选版本时，下一步先露出“版本类型”的占位，不要直接露出下载
   const previewAttr: AttrKey | null = family && slug && !vkey ? "edition" : null;
 
-  // 展开发生在目标步骤自己的位置，标题不动，所以按顶部对齐滚动是稳定的
+  // 选完最后一步也要滚到下载：currentIdx 为 -1（全都选完）时目标就是最后一段
   useEffect(() => {
-    if (currentIdx <= 0) return;
-    const key = stageKeys[currentIdx];
+    const target = currentIdx === -1 ? stageKeys.length - 1 : currentIdx;
+    if (target <= 0 || lastScroll.current === target) return;
+    lastScroll.current = target;
+    const key = stageKeys[target];
     const el = stageRefs.current[key];
     if (el) smoothScrollTo(el, "start");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -345,12 +379,19 @@ export function FlowSteps({
       const groups = groupVersions(picked.releases);
       const target = groups.find((group) => group.latest) ?? groups[0];
       setVkey(target?.key ?? null);
-      setPicks({});
+      setPicks(target ? pickLanguage(target) : {});
       setTab(target?.supportStatus ?? "supported");
     };
     window.addEventListener("isolib:pick", onPick);
     return () => window.removeEventListener("isolib:pick", onPick);
   }, [products]);
+
+  /** 语言跟着浏览器语言先选好，用户仍可在下拉里改；也不再打“推荐”角标 */
+  function pickLanguage(group: VersionGroup): Picks {
+    const values = Array.from(new Set(group.releases.map((item) => item.language))).filter(Boolean);
+    const auto = values.length > 1 ? detectLanguage(values) : values[0];
+    return auto ? { language: auto } : {};
+  }
 
   function restart() {
     setFamily(null);
@@ -358,13 +399,14 @@ export function FlowSteps({
     setVkey(null);
     setPicks({});
     setTab("supported");
+    setOsTab("supported");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function chooseVersion(group: VersionGroup) {
     setVkey(group.key);
     setTab(group.supportStatus);
-    setPicks({});
+    setPicks(pickLanguage(group));
   }
 
   const metaRows: { label: string; value: React.ReactNode }[] = [];
@@ -374,7 +416,7 @@ export function FlowSteps({
       { label: dict.flow.step2, value: product?.name ?? "" },
       { label: dict.flow.step3, value: versionLabel(locale, release.version) },
     );
-    if (!stepAttrs.includes("build") && family !== "linux" && release.build) {
+    if (!stepAttrs.includes("build") && release.build) {
       metaRows.push({ label: dict.flow.stepBuild, value: release.build });
     }
     for (const attr of stepAttrs) {
@@ -397,7 +439,7 @@ export function FlowSteps({
   return (
     <div className="container-flow pb-16 pt-10 md:pt-12">
       {/* 1 · 类别 */}
-      <Stage index={1} title={dict.flow.step1} hint={dict.flow.hint1} state="active">
+      <Stage index={1} title={dict.flow.step1} state="active">
         {families.map((item) => (
           <button
             key={item.id}
@@ -422,33 +464,59 @@ export function FlowSteps({
       <Stage
         index={2}
         title={dict.flow.step2}
-        hint={family ? dict.flow.hint2(familyProducts.length) : dict.flow.ghost2}
         state={stateOf(1)}
         innerRef={setStageRef("os")}
       >
         {family ? (
-          familyProducts.map((item) => (
-            <button
-              key={item.slug}
-              type="button"
-              data-selected={slug === item.slug}
-              onClick={() => {
-                setSlug(item.slug);
-                setVkey(null);
-                setPicks({});
-                setTab("supported");
-              }}
-              className="option-pill"
-            >
-              <span className="option-radio" />
-              {item.family === "windows" ? (
-                <FamilyIcon family="windows" className="size-10" />
-              ) : (
-                <ProductMark slug={item.slug} family={item.family} className="size-10" />
-              )}
-              <span className="min-w-0 flex-1 font-bold">{item.name}</span>
-            </button>
-          ))
+          <>
+            {osGroups.discontinued.length && osGroups.supported.length ? (
+              <div className="flex justify-center pb-2">
+                <div className="segment" role="tablist" aria-label={dict.flow.step2}>
+                  {(
+                    [
+                      ["supported", dict.flow.supported, osGroups.supported.length],
+                      ["discontinued", dict.flow.discontinued, osGroups.discontinued.length],
+                    ] as const
+                  ).map(([key, label, count]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={osTab === key}
+                      data-active={osTab === key}
+                      onClick={() => setOsTab(key)}
+                      className="segment-item"
+                    >
+                      {label}
+                      <span className="segment-count">{count}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {osVisible.map((item) => (
+              <button
+                key={item.slug}
+                type="button"
+                data-selected={slug === item.slug}
+                onClick={() => {
+                  setSlug(item.slug);
+                  setVkey(null);
+                  setPicks({});
+                  setTab("supported");
+                }}
+                className="option-pill"
+              >
+                <span className="option-radio" />
+                {item.family === "windows" ? (
+                  <FamilyIcon family="windows" className="size-10" />
+                ) : (
+                  <ProductMark slug={item.slug} family={item.family} className="size-10" />
+                )}
+                <span className="min-w-0 flex-1 font-bold">{item.name}</span>
+              </button>
+            ))}
+          </>
         ) : (
           <PlaceholderRows count={2} />
         )}
@@ -458,7 +526,6 @@ export function FlowSteps({
       <Stage
         index={3}
         title={dict.flow.step3}
-        hint={product ? dict.flow.hint3(allGroups.length) : undefined}
         state={stateOf(2)}
         innerRef={setStageRef("version")}
       >
@@ -521,45 +588,76 @@ export function FlowSteps({
         )}
       </Stage>
 
-      {/* 4..N · 构建 / 版本类型(镜像类型) / 语言 / 架构，按系统动态出现 */}
+      {/* 4..N · 构建 / 版本类型(镜像类型) / 语言 / 架构，步骤顺序由 data/site/flow.json 决定 */}
       {vkey
         ? stepAttrs.map((attr) => {
             const idx = stageKeys.indexOf(attr) + 1;
             const values = attrOptions[attr] ?? [];
-            const recommended = detectRecommendation(
-              attr,
-              values.map((item) => item.value),
-            );
+            const state = stateOf(stageKeys.indexOf(attr));
+
+            if (attr === "language") {
+              return (
+                <Stage
+                  key={attr}
+                  index={idx}
+                  title={attrLabel(attr)}
+                  state={state}
+                  innerRef={setStageRef(attr)}
+                >
+                  <div className="select-wrap">
+                    <select
+                      className="select-pill"
+                      aria-label={attrLabel(attr)}
+                      value={picks.language ?? ""}
+                      onChange={(event) =>
+                        setPicks((prev) => ({ ...prev, language: event.target.value }))
+                      }
+                    >
+                      {values.map((item) => (
+                        <option key={item.value} value={item.value}>
+                          {attrDisplay(attr, item.value)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </Stage>
+              );
+            }
+
             return (
               <Stage
                 key={attr}
                 index={idx}
                 title={attrLabel(attr)}
-                hint={dict.flow.hintAttr(values.length)}
-                state={stateOf(stageKeys.indexOf(attr))}
+                state={state}
                 innerRef={setStageRef(attr)}
               >
-                {values.map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    data-selected={picks[attr] === item.value}
-                    onClick={() => setPicks((prev) => ({ ...prev, [attr]: item.value }))}
-                    className="option-pill"
-                  >
-                    <span className="option-radio" />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{attrDisplay(attr, item.value)}</span>
-                        {recommended === item.value && picks[attr] !== item.value ? (
-                          <span className="rounded bg-amethyst-50 px-2 py-px text-[0.75rem] font-semibold text-amethyst-600">
-                            {dict.flow.recommended}
+                {values.map((item) => {
+                  const note = attrNote(attr, item.value);
+                  const label =
+                    attr === "build" && selectedGroup
+                      ? buildLine(locale, item.value, selectedGroup.releaseDate)
+                      : attrDisplay(attr, item.value);
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      data-selected={picks[attr] === item.value}
+                      onClick={() => setPicks((prev) => ({ ...prev, [attr]: item.value }))}
+                      className="option-pill items-start"
+                    >
+                      <span className="option-radio mt-1.5" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">{label}</span>
+                        {note ? (
+                          <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
+                            {note}
                           </span>
                         ) : null}
                       </span>
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </Stage>
             );
           })
@@ -591,7 +689,7 @@ export function FlowSteps({
               ))}
             </dl>
 
-            <div className="border-t border-[#eff5fb] px-5 py-4">
+            <div className="border-t border-[#f0ebff] px-5 py-4">
               <div className="space-y-4">
                 {release.links.map((link) => {
                   const pansite = link.kind === "pansite";
