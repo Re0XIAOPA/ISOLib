@@ -1,0 +1,146 @@
+/* ---------- 第三轮：下载服务器改成 Server 行里的小切换器，不再占一整块 ---------- */
+
+.download-card {
+  overflow: visible;
+}
+
+.dl-src-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #9a93bd;
+}
+
+.dl-src {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin-top: 0;
+  text-align: left;
+  color: #9a93bd;
+}
+
+.dl-src-prefix {
+  color: #9a93bd;
+}
+
+.dl-src-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 18rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: 0.45rem;
+  color: #5b5480;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dl-src-pick:hover {
+  background: #f5f2ff;
+  color: var(--color-amethyst-700);
+}
+
+.dl-src-host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-src-flag {
+  flex-shrink: 0;
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  background: #eeecff;
+  color: var(--color-amethyst-700);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dl-src-caret {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex-shrink: 0;
+  color: #a89bff;
+  transition: transform 0.16s ease;
+}
+
+.dl-src-caret.is-open {
+  transform: rotate(180deg);
+}
+
+/* 面板往上开，卡片里不会被裁掉 */
+.dl-src-panel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.4rem);
+  z-index: 40;
+  width: max-content;
+  min-width: 15rem;
+  max-width: min(22rem, 78vw);
+  padding: 0.35rem;
+  border: 1px solid #e4ddff;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 18px 40px -18px rgba(59, 44, 190, 0.45);
+  text-align: left;
+  transform: translateX(-50%);
+}
+
+.dl-src-panel-head {
+  padding: 0.4rem 0.6rem 0.3rem;
+  color: #8f88b5;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dl-src-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  border-radius: 0.55rem;
+  color: #5b5480;
+  font-size: 0.8125rem;
+}
+
+.dl-src-opt:hover {
+  background: #f8f5ff;
+}
+
+.dl-src-opt[data-active="true"] {
+  background: #eeecff;
+  color: var(--color-amethyst-700);
+  font-weight: 600;
+}
+
+.dl-src-opt-tag {
+  flex-shrink: 0;
+  color: #a89bff;
+  font-size: 0.6875rem;
+}
+
+.dl-src-opt-tag.is-best {
+  color: var(--color-amethyst-600);
+  font-weight: 700;
+}
+
+.dl-src-note {
+  color: #9a93bd;
+}
+
+@media (max-width: 640px) {
+  .dl-src-panel {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+}
