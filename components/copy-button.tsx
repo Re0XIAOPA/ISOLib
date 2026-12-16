@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function CopyButton({
   value,
   label = "复制",
-  copiedLabel = "已复制",
   className,
   compact = false,
   variant = "soft",
@@ -19,16 +17,7 @@ export function CopyButton({
   compact?: boolean;
   variant?: "soft" | "primary";
 }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
-
-  const copy = useCallback(async () => {
+  const copy = async () => {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(value);
@@ -42,32 +31,26 @@ export function CopyButton({
         document.execCommand("copy");
         document.body.removeChild(el);
       }
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1600);
     } catch {
-      setCopied(false);
+      /* 剪贴板不可用时保持静默，不打断操作 */
     }
-  }, [value]);
+  };
 
   return (
     <button
       type="button"
       onClick={copy}
-      title={copied ? copiedLabel : label}
-      aria-label={copied ? copiedLabel : label}
+      title={label}
+      aria-label={label}
       className={cn(
         variant === "primary"
-          ? "btn-primary shrink-0"
-          : "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2 py-1 text-[11px] font-medium text-amethyst-600 transition-colors hover:border-amethyst-400 hover:bg-amethyst-100",
-        copied && (variant === "primary" ? "bg-emerald-600!" : "border-emerald-300 bg-emerald-50 text-emerald-700"),
+          ? "btn-primary shrink-0 transition-transform active:scale-[0.98]"
+          : "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2 py-1 text-[11px] font-medium text-amethyst-600 transition-[color,background-color,border-color,transform] hover:border-amethyst-400 hover:bg-amethyst-100 active:scale-[0.94] active:border-amethyst-400 active:bg-amethyst-100",
         className,
       )}
     >
-      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-      {(!compact || variant === "primary") && (
-        <span>{copied ? copiedLabel : label}</span>
-      )}
+      <Copy className="size-3.5" />
+      {(!compact || variant === "primary") && <span>{label}</span>}
     </button>
   );
 }

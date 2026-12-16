@@ -81,7 +81,7 @@ svg.shrink-0[fill="currentColor"] {
   flex: 1;
   word-break: break-all;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.9375rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 

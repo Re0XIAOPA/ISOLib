@@ -48,7 +48,7 @@
   margin: 0;
   padding: 0.35rem 0 0.6rem;
   color: #8f88b5;
-  font-size: 0.9375rem;
+  font-size: 1.25rem;
   line-height: 1.6;
   text-align: center;
 }
@@ -130,7 +130,7 @@
   border-radius: 0.75rem;
   background: #fff;
   color: #211c38;
-  font-size: 0.9375rem;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
@@ -210,7 +210,7 @@
   border: 0;
   background: transparent;
   color: #5b5480;
-  font-size: 0.9375rem;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.4;
   cursor: pointer;

@@ -184,18 +184,18 @@ export function ProductFlow({
                 className="option-pill items-start"
               >
                 <span className="option-radio mt-1.5" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-3">
-                    <span className="min-w-0 flex-1 font-bold">
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold">
                       {versionLabel(locale, group.version)}
                     </span>
-                    {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                    {sub ? (
+                      <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
+                        {sub}
+                      </span>
+                    ) : null}
                   </span>
-                  {sub ? (
-                    <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                      {sub}
-                    </span>
-                  ) : null}
+                  {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                 </span>
               </button>
             );
