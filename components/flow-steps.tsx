@@ -155,14 +155,14 @@ function Stage({
       aria-label={title}
       aria-hidden={peek || undefined}
       inert={peek || undefined}
-      className="stage mt-14 scroll-mt-24 md:mt-20"
+      className="stage"
     >
       <div className="flex justify-center">
         <span className="step-num">{index}</span>
       </div>
       <h2 className="step-title">{title}</h2>
       {hint ? <p className="step-hint">{hint}</p> : null}
-      <div className="stage-reveal mt-6">
+      <div className="stage-reveal">
         <div
           className={cn(
             "stage-body mx-auto w-full space-y-3",
@@ -177,13 +177,12 @@ function Stage({
 }
 
 /** 预览态下还不能确定具体选项时，用占位卡片露出“后面还有内容”的暗示 */
-function PlaceholderRows({ count = 2 }: { count?: number }) {
+function PlaceholderRows({ count = 1 }: { count?: number }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="option-pill cursor-default">
           <span className="option-radio" />
-          <span className="h-[0.9rem] w-28 rounded-full bg-[#eeeaff] md:w-36" />
         </div>
       ))}
     </>
@@ -795,7 +794,7 @@ export function FlowSteps({
   const downloadIndex = 4 + stepAttrs.length;
 
   // 选了类别或系统、但还没选版本时，下一步先露出“版本类型”的占位，不要直接露出下载
-  const previewAttr: AttrKey | null = family && slug && !vkey ? "edition" : null;
+  const previewAttr: AttrKey | null = family && slug && !vkey ? stepAttrs[0] ?? null : null;
 
   // 选完最后一步也要滚到下载：currentIdx 为 -1（全都选完）时目标就是最后一段
   useEffect(() => {
@@ -926,7 +925,7 @@ export function FlowSteps({
           >
             {digest}
           </span>
-          <CopyButton value={digest} compact label={dict.release.copySha} />
+          <CopyButton value={digest} compact label={`${dict.release.copySha} ${digestLabel}`} />
         </span>
       ) : (
         <span className="text-amber-600">{dict.release.shaMissing}</span>
@@ -936,7 +935,7 @@ export function FlowSteps({
   }
 
   return (
-    <div className="container-flow pb-16 pt-10 md:pt-12">
+    <div className="container-flow">
       {/* 1 · 类别 */}
       <Stage index={1} title={dict.flow.step1} state="active">
         {families.map((item) => (
@@ -1017,7 +1016,7 @@ export function FlowSteps({
             ))}
           </>
         ) : (
-          <PlaceholderRows count={2} />
+          <PlaceholderRows />
         )}
       </Stage>
 
@@ -1025,7 +1024,7 @@ export function FlowSteps({
       <Stage
         index={3}
         title={dict.flow.step3}
-        state={stateOf(2)}
+        state={slug ? "active" : "hidden"}
         innerRef={setStageRef("version")}
       >
         {product ? (
@@ -1193,7 +1192,7 @@ export function FlowSteps({
 
       {previewAttr ? (
         <Stage index={4} title={attrLabel(previewAttr)} state="peek">
-          <PlaceholderRows count={2} />
+          <PlaceholderRows />
         </Stage>
       ) : null}
 
@@ -1282,32 +1281,30 @@ export function FlowSteps({
             </div>
           </div>
         ) : (
-          <PlaceholderRows count={2} />
+          <PlaceholderRows />
         )}
       </Stage>
 
-      {family ? (
-        <div className="mt-12 flex flex-wrap justify-center gap-3">
-          {vkey ? (
-            <button
-              type="button"
-              onClick={() => {
-                setPicks({});
-                setVkey(null);
-                smoothScrollTo(stageRefs.current.version, "start");
-              }}
-              className="btn-outline"
-            >
-              <Shuffle className="size-4" />
-              {dict.flow.changeVersion}
-            </button>
-          ) : null}
-          <button type="button" onClick={restart} className="btn-outline">
-            <RotateCcw className="size-4" />
-            {dict.flow.restart}
+      <div className="mt-20 flex flex-wrap justify-center gap-3">
+        {vkey ? (
+          <button
+            type="button"
+            onClick={() => {
+              setPicks({});
+              setVkey(null);
+              smoothScrollTo(stageRefs.current.version, "start");
+            }}
+            className="btn-outline"
+          >
+            <Shuffle className="size-4" />
+            {dict.flow.changeVersion}
           </button>
-        </div>
-      ) : null}
+        ) : null}
+        <button type="button" onClick={restart} className="btn-outline">
+          <RotateCcw className="size-4" />
+          {dict.flow.restart}
+        </button>
+      </div>
     </div>
   );
 }

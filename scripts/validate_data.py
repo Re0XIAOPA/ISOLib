@@ -31,6 +31,7 @@ REQUIRED_LINK = ["id", "provider", "url", "link_type", "status", "requires_signi
 REQUIRED_PROVIDER = ["id", "name", "short", "color", "kind"]
 
 HEX64 = re.compile(r"^[a-fA-F0-9]{64}$")
+HEX128 = re.compile(r"^[a-fA-F0-9]{128}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 errors: list[str] = []
@@ -145,13 +146,18 @@ def main() -> int:
         if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
             errors.append(f"产品 {product.get('slug')} 的 accent 需为 #RRGGBB：{accent}")
 
+    link_release_ids = {link.get("release_id") for link in links}
+
     for release in releases:
         rid = release.get("id")
         if release.get("product_slug") not in product_slugs:
             errors.append(f"版本 {rid} 关联的产品不存在：{release.get('product_slug')}")
         sha = release.get("sha256")
+        sha512 = release.get("sha512")
         if sha and not HEX64.match(sha):
             errors.append(f"版本 {rid} 的 sha256 格式不正确")
+        if sha512 and not HEX128.match(sha512):
+            errors.append(f"版本 {rid} 的 sha512 格式不正确")
         for field in ("release_date", "eol"):
             value = release.get(field)
             if value and not DATE.match(value):
@@ -161,8 +167,8 @@ def main() -> int:
             errors.append(f"版本 {rid} 的 size_bytes 必须是非负整数（0 表示尚未登记）")
         if release.get("support_status") not in {"supported", "discontinued"}:
             errors.append(f"版本 {rid} 的 support_status 非法")
-        if not sha:
-            warnings.append(f"版本 {rid} 未收录 SHA-256")
+        if rid in link_release_ids and not sha and not sha512:
+            errors.append(f"版本 {rid} 有下载链接但缺少 SHA-256 / SHA-512 校验码")
 
     for link in links:
         lid = link.get("id")
@@ -183,19 +189,46 @@ def main() -> int:
         if link.get("link_type") in {"share", "direct"} and not url.startswith("http"):
             errors.append(f"{label} 标记为 {link.get('link_type')} 但 url 不是 http(s)")
 
-    link_by_release: dict[str, int] = {}
-    for link in links:
-        link_by_release[link.get("release_id")] = link_by_release.get(link.get("release_id"), 0) + 1
-    for release in releases:
-        if link_by_release.get(release.get("id"), 0) == 0:
-            warnings.append(f"版本 {release.get('id')} 尚未登记下载链接，页面显示为不可下载")
+    windows_path = SITE_DIR / "windows-catalog.json"
+    if windows_path.exists():
+        windows_spec = read_json(windows_path)
+        for entry in windows_spec.get("products") or []:
+            product_defaults = entry.get("defaults") or {}
+            for version in entry.get("versions") or []:
+                version_label = f"{entry.get('slug')}/{version.get('slug')}"
+                editions = version.get("editions") or product_defaults.get("editions") or [{"name": "多版本合集"}]
+                archs = version.get("archs") or product_defaults.get("archs") or ["x64"]
+                languages = (
+                    version.get("languages")
+                    or product_defaults.get("languages")
+                    or (windows_spec.get("defaults") or {}).get("languages")
+                    or [{"code": "zh-CN", "name": "简体中文"}]
+                )
+                w_links = version.get("links") or []
+                w_sha = version.get("sha256")
+                w_sha512 = version.get("sha512")
+                if w_sha and not HEX64.match(w_sha):
+                    errors.append(f"{version_label} 的 sha256 格式不正确")
+                if w_sha512 and not HEX128.match(w_sha512):
+                    errors.append(f"{version_label} 的 sha512 格式不正确")
+                if w_links and not w_sha and not w_sha512:
+                    errors.append(f"{version_label} 有下载链接但缺少 SHA-256 / SHA-512 校验码")
+                for link in w_links:
+                    link_label = f"清单链接 {link.get('id')}（{version_label}）"
+                    if link.get("provider") not in provider_ids:
+                        errors.append(f"{link_label} 的下载源未定义：{link.get('provider')}")
+                    if link.get("status") not in {"active", "dead", "unchecked"}:
+                        errors.append(f"{link_label} 的 status 非法")
+                    link_url = link.get("url", "")
+                    if not link_url.startswith(("http://", "https://", "ed2k://", "magnet:")):
+                        errors.append(f"{link_label} 的 url 不可识别：{link_url[:40]}")
 
     for product in products:
-        own = [r for r in releases if r.get("product_slug") == product.get("slug")]
+        own = [r for r in releases if r.get("product_slug") == product.get("slug") and r.get("id") in link_release_ids]
         if not own:
-            errors.append(f"产品 {product.get('slug')} 没有任何版本")
+            warnings.append(f"产品 {product.get('slug')} 暂无登记下载链接")
         elif not any(r.get("latest") for r in own):
-            warnings.append(f"产品 {product.get('slug')} 没有标记 latest 的版本")
+            warnings.append(f"产品 {product.get('slug')} 没有标记 latest 的可下载版本")
 
     print(f"产品 {len(products)} · 版本 {len(releases)} · 链接 {len(links)} · 下载源 {len(providers)}")
     for warning in warnings[:20]:

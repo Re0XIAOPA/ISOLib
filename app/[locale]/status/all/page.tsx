@@ -14,6 +14,8 @@ import { ContentPage } from "@/components/content-page";
 import { AllLinks, type AllProduct } from "@/components/all-links";
 import { SITE } from "@/lib/site";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return [{ locale: "cn" }, { locale: "en" }];
 }
@@ -29,8 +31,8 @@ export async function generateMetadata({
     title: locale === "cn" ? "全部下载链接" : "All download links",
     description:
       locale === "cn"
-        ? `${SITE.name} 收录的全部下载链接：按产品与版本展开，查看文件名、SHA-256 与每个下载源的巡检状态。`
-        : `Every download link indexed by ${SITE.name}: filter by product, expand a version and inspect filenames, SHA-256 and source status.`,
+        ? `${SITE.name} 收录的全部下载链接：按产品与版本展开，查看文件名、校验码与每个下载源的巡检状态。`
+        : `Every download link indexed by ${SITE.name}: filter by product, expand a version and inspect filenames, checksums and source status.`,
     alternates: {
       canonical: `/${locale}/status/all`,
       languages: { "zh-CN": "/cn/status/all", en: "/en/status/all" },
@@ -75,7 +77,12 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
         filename: release.filename,
         date: formatDate(release.release_date),
         size: `≈ ${formatBytes(release.size_bytes)}`,
-        sha: release.sha256,
+        sha: release.sha256 ?? release.sha512 ?? null,
+        shaLabel: release.sha256
+          ? dictLocale.release.sha
+          : release.sha512
+            ? dictLocale.release.sha512
+            : dictLocale.release.sha,
         href: localeHref(locale, releasePath(release)),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,

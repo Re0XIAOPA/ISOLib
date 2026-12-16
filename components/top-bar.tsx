@@ -1,109 +1,75 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { LOCALES, htmlLang, localeHref, t, type Locale } from "@/lib/i18n";
-import { IsoDisc, Wordmark } from "./logo";
-import { LanguageMenu } from "./language-menu";
+import { localeHref, t, type Locale } from "@/lib/i18n";
+import { SITE } from "@/lib/site";
+import { IsoDisc, Wordmark } from "@/components/logo";
+import { LanguageMenu } from "@/components/language-menu";
 
 export function TopBar({ locale }: { locale: Locale }) {
   const dict = t(locale);
-  const pathname = usePathname() ?? "";
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLElement | null>(null);
 
-  // 语言切换时保留当前层级路径
-  const segments = pathname.split("/").filter(Boolean);
-  const tail = segments.length > 1 ? segments.slice(1).join("/") : "";
-
-  const nav = [
-    { href: localeHref(locale), label: dict.nav.home },
-    { href: localeHref(locale, "changelog"), label: dict.nav.changelog },
-    { href: localeHref(locale, "faq"), label: dict.nav.faq },
-  ];
-
-  const isActive = (href: string) =>
-    pathname === href || (href !== localeHref(locale) && pathname.startsWith(href));
-
-  // 换页、按 Esc、点空白处都收起面板，不会像全屏弹窗那样挡住内容
   useEffect(() => setOpen(false), [pathname]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: MouseEvent) => {
-      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const items = [
+    { href: localeHref(locale), label: dict.nav.home, path: "" },
+    { href: localeHref(locale, "changelog"), label: dict.nav.changelog, path: "changelog" },
+    { href: localeHref(locale, "faq"), label: dict.nav.faq, path: "faq" },
+  ];
+  const isCurrent = (path: string) =>
+    path ? pathname.startsWith(localeHref(locale, path)) : pathname === localeHref(locale);
 
   return (
-    <header className="topbar" ref={root}>
-      <div className="container-page">
-        <div className="topbar-inner">
-          <Link
-            href={localeHref(locale)}
-            className="flex items-center gap-2.5"
-            aria-label={`${dict.nav.home} · ${htmlLang[locale]}`}
+    <nav className="topbar">
+      <div className="topbar-inner">
+        <Link href={localeHref(locale)} className="topbar-brand" aria-label={`${SITE.name} home`}>
+          <IsoDisc className="size-6 text-white" />
+          <Wordmark tone="light" className="text-xl" />
+          <span className="brand-beta">BETA</span>
+        </Link>
+
+        <div className="topbar-nav" aria-label="Main navigation">
+          {items.map((item) => (
+            <Link key={item.path} href={item.href} data-active={isCurrent(item.path)}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="topbar-actions">
+          <LanguageMenu locale={locale} />
+          <button
+            type="button"
+            className="mobile-menu-btn md:hidden"
+            aria-label={open ? dict.nav.close : dict.nav.menu}
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
           >
-            <IsoDisc className="size-7 text-iris" />
-            <Wordmark />
-          </Link>
-
-          <nav className="topbar-nav" aria-label="Main">
-            {nav.map((item) => (
-              <Link key={item.href} href={item.href} data-active={isActive(item.href)}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-1.5">
-            <LanguageMenu locale={locale} tail={tail} />
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? dict.nav.close : dict.nav.menu}
-              onClick={() => setOpen((value) => !value)}
-            >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
       </div>
 
       {open ? (
-        <div className="mobile-panel" id="mobile-menu">
-          <nav aria-label="Main">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="mobile-link"
-                data-active={isActive(item.href)}
-                onClick={() => setOpen(false)}
-              >
-                <span className="flex-1">{item.label}</span>
-              </Link>
-            ))}
-          </nav>
+        <div className="mobile-panel md:hidden">
+          {items.map((item) => (
+            <Link
+              key={item.path}
+              href={item.href}
+              className="mobile-link"
+              data-active={isCurrent(item.path)}
+              onClick={() => setOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
       ) : null}
-    </header>
+    </nav>
   );
-}
-
-export function localeList() {
-  return LOCALES;
 }

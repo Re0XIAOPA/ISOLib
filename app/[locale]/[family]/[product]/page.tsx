@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Tag } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   formatDate,
   getProduct,
@@ -17,6 +17,8 @@ import { ProductMark } from "@/components/product-icon";
 import { VersionPicker } from "@/components/version-picker";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return ["cn", "en"].flatMap((locale) =>
@@ -96,16 +98,16 @@ export default async function ProductPage({
     const lead = items[0];
     return (
       <div key={key} className="version-row">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="version-row-header">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Tag className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
-              <span className="text-[1.1875rem] font-bold text-ink-900">
+            <div className="version-row-title-line">
+              <ProductMark slug={product.slug} family={product.family} className="size-5" />
+              <span className="version-row-title">
                 {versionLabel(locale, lead.version)}
               </span>
               {items.some((r) => r.latest) ? <span className="badge-latest">{dict.flow.latest}</span> : null}
             </div>
-            <p className="mt-1.5 text-[1rem] text-ink-600">
+            <p className="version-row-sub">
               {lead.codename
                 ? lead.codename
                 : [lead.channel, `${items.length} ${locale === "cn" ? "个镜像" : "images"}`]
@@ -114,7 +116,7 @@ export default async function ProductPage({
             </p>
           </div>
           {lead.eol ? (
-            <div className="shrink-0 text-right text-[0.9375rem] text-ink-400">
+            <div className="version-row-support">
               {dict.release.supportUntil} {formatDate(lead.eol)}
             </div>
           ) : null}
@@ -146,7 +148,7 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PageHero
-        icon={<ProductMark slug={product.slug} family={product.family} className="size-20" />}
+        icon={<ProductMark slug={product.slug} family={product.family} className="size-16" />}
         lines={[{ text: local.name }]}
         subtitle={
           <>
@@ -157,7 +159,7 @@ export default async function ProductPage({
         }
       />
 
-      <div className="container-page pb-16 pt-10">
+      <div className="container-narrow pb-16 pt-10">
         <nav
           className="mb-6 flex flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
@@ -216,7 +218,7 @@ export default async function ProductPage({
                 <Link
                   key={item.slug}
                   href={localeHref(locale, productPath(item.slug))}
-                  className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                  className="rounded-full border-[1.5px] border-amethyst-200 px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
                 >
                   {localizedProduct(item, locale).name}
                 </Link>

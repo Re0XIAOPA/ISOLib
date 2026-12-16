@@ -17,6 +17,8 @@ import { ProductMark } from "@/components/product-icon";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return ["cn", "en"].flatMap((locale) => families.map((f) => ({ locale, family: f.id })));
 }
@@ -63,7 +65,7 @@ export default async function BrowsePage({
   return (
     <>
       <PageHero
-        icon={<FamilyIcon family={familyId} className="size-20 text-amethyst-500" />}
+        icon={<FamilyIcon family={familyId} className="size-16 text-amethyst-500" />}
         lines={[{ text: meta.label }]}
         subtitle={
           <>
@@ -74,7 +76,7 @@ export default async function BrowsePage({
         }
       />
 
-      <div className="container-page pb-16 pt-10">
+      <div className="container-narrow pb-16 pt-10">
         <nav
           className="mb-6 flex flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
@@ -97,17 +99,9 @@ export default async function BrowsePage({
                 className="option-pill"
               >
                 <ProductMark slug={product.slug} family={product.family} className="size-10" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{local.name}</span>
-                  <span className="mt-1 block truncate text-[0.875rem] text-[#94a3b8]">
-                    {local.tagline}
-                  </span>
-                </span>
+                <span className="min-w-0 flex-1 truncate font-semibold">{local.name}</span>
                 <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
-                  {latest ? versionLabel(locale, latest.version) : ""}
-                  <span className="mt-0.5 block text-[0.75rem]">
-                    {latest ? `≈ ${formatBytes(latest.size_bytes)}` : ""}
-                  </span>
+                  {latest ? `${versionLabel(locale, latest.version)} · ≈ ${formatBytes(latest.size_bytes)}` : ""}
                 </span>
               </Link>
             );
@@ -122,7 +116,7 @@ export default async function BrowsePage({
               <Link
                 key={f.id}
                 href={localeHref(locale, f.id)}
-                className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                className="rounded-full border-[1.5px] border-amethyst-200 px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
               >
                 {familyText[locale][f.id].label}
               </Link>

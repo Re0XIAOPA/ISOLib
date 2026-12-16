@@ -5,6 +5,8 @@ import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { SITE } from "@/lib/site";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return [{ locale: "cn" }, { locale: "en" }];
 }

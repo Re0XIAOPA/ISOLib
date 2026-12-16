@@ -18,6 +18,8 @@ import { ContentPage } from "@/components/content-page";
 import { ProviderBadge } from "@/components/provider-icon";
 import { SITE } from "@/lib/site";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return [{ locale: "cn" }, { locale: "en" }];
 }
@@ -102,7 +104,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border-[1.5px] border-[#e2e8f6] bg-amethyst-50/40 px-4 py-4 text-center"
+              className="rounded-xl border-[1.5px] border-amethyst-100 bg-amethyst-50/40 px-4 py-4 text-center"
             >
               <p className="text-[1.875rem] font-extrabold leading-none text-amethyst-700">{item.value}</p>
               <p className="mt-2 text-[0.875rem] font-medium text-ink-400">{item.label}</p>
@@ -111,7 +113,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
         </div>
 
         <p className="group-divider">{dict.status.byProvider}</p>
-        <div className="overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6]">
+        <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
           <table className="w-full text-[1rem]">
             <thead>
               <tr className="bg-amethyst-50/70 text-ink-400">
@@ -124,7 +126,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
             </thead>
             <tbody>
               {byProvider.map((row) => (
-                <tr key={row.id} className="border-t border-[#eff5fb]">
+                <tr key={row.id} className="border-t border-amethyst-50">
                   <td className="px-3 py-2.5 font-medium text-ink-900">{row.name}</td>
                   <td className="px-3 py-2.5 text-emerald-600">{row.active}</td>
                   <td className="px-3 py-2.5 text-amber-600">{row.unchecked}</td>
@@ -145,7 +147,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
             : `Images without a checksum · ${audit.missing} / ${audit.total}`}
         </p>
         {audit.rows.length ? (
-          <div className="overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6]">
+          <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
             <table className="w-full text-[1rem]">
               <thead>
                 <tr className="bg-amethyst-50/70 text-ink-400">
@@ -159,7 +161,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
               </thead>
               <tbody>
                 {audit.rows.map((row) => (
-                  <tr key={row.slug} className="border-t border-[#eff5fb]">
+                  <tr key={row.slug} className="border-t border-amethyst-50">
                     <td className="px-3 py-2.5 font-medium text-ink-900">
                       <Link href={localeHref(locale, productPath(row.slug))} className="hover:underline">
                         {row.name}

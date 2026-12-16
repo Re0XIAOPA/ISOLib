@@ -22,8 +22,8 @@ export async function generateMetadata({
       : `${SITE.name} · ISO index, download an operating system in a few clicks`;
   const description =
     l === "cn"
-      ? "ISOLib 收录 Windows、Linux 与 Office 的官方镜像信息与多网盘分享链接：选系统、选版本、比对 SHA-256，再挑自己已开通的来源。只做索引，不托管镜像文件。"
-      : "ISOLib indexes official Windows, Linux and Office images with multiple cloud-drive mirrors. Pick a system, pick a version, compare SHA-256 and choose a source you already have. Index only, no file hosting.";
+      ? "ISOLib 收录可下载系统镜像的官方信息、校验码与多网盘分享链接：选系统、选版本、比对校验码，再挑自己已开通的来源。只做索引，不托管镜像文件。"
+      : "ISOLib indexes downloadable system images with checksums and multiple cloud-drive mirrors. Pick a system, pick a version, compare the checksum and choose a source you already have. Index only, no file hosting.";
 
   return {
     metadataBase: new URL(SITE.url),

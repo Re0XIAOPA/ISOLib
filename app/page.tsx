@@ -9,7 +9,7 @@ const title = `${SITE.name} · 系统镜像索引，几步拿到下载链接`;
 export const metadata: Metadata = {
   title: { absolute: title },
   description:
-    "ISOLib 收录 Windows、Linux 与 Office 的官方镜像信息与多网盘分享链接：选系统、选版本、比对 SHA-256，再挑自己已开通的来源。只做索引，不托管镜像文件。",
+    "ISOLib 收录可下载系统镜像的官方信息、校验码与多网盘分享链接：选系统、选版本、比对校验码，再挑自己已开通的来源。只做索引，不托管镜像文件。",
   alternates: {
     canonical: "/",
     languages: { "zh-CN": "/", en: "/en", "x-default": "/" },

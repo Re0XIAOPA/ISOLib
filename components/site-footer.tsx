@@ -1,57 +1,64 @@
 import Link from "next/link";
-import { Mail, ShieldAlert, Activity, ListFilter } from "lucide-react";
-import { IsoDisc } from "./logo";
+import { Activity, Info, ListFilter } from "lucide-react";
+import { getStats, localizedProduct, productPath, products } from "@/lib/data";
 import { localeHref, t, type Locale } from "@/lib/i18n";
-import { SITE } from "@/lib/site";
+import { IsoDisc, Wordmark } from "@/components/logo";
+import { QuickPicks } from "@/components/quick-picks";
+import { StartFlowButton } from "@/components/start-flow-button";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = t(locale);
+  const stats = getStats();
+  const picks = ["windows-11", "windows-10", "ubuntu", "debian", "office-ltsc-2024"]
+    .map((slug) => products.find((product) => product.slug === slug))
+    .filter((product): product is (typeof products)[number] => Boolean(product));
 
   return (
     <footer className="footer-cta">
-      <div className="container-page py-14">
-        <div className="flex justify-center text-iris">
-          <IsoDisc className="size-16" strokeWidth={1.5} />
+      <div className="footer-inner container-page">
+        <div className="footer-brand-art">
+          <div className="footer-brand">
+            <IsoDisc className="size-10 md:size-[50px]" strokeWidth={1.6} />
+            <Wordmark tone="light" className="footer-wordmark" />
+          </div>
         </div>
 
-        <p className="mt-4 text-[2.25rem] font-extrabold leading-none tracking-tight text-ink-900">ISO<span className="text-iris">Lib</span></p>
-        <p className="mx-auto mt-5 max-w-[620px] text-[1.125rem] font-medium leading-8 sm:text-[1.375rem] sm:leading-9 text-ink-600">
+        <p className="footer-tagline">
           {dict.footer.tagline1}
           <br />
           {dict.footer.tagline2}
         </p>
 
+        <section>
+          <div className="hero-action-wrap">
+            <StartFlowButton label={dict.footer.cta} href={`${localeHref(locale)}#flow`} />
+          </div>
+          <p className="hero-count">{dict.footer.count(stats.releases)}</p>
+          <QuickPicks
+            label={dict.hero.chips}
+            items={picks.map((product) => ({
+              slug: product.slug,
+              family: product.family,
+              label: product.slug === "office-ltsc-2024" ? "Office LTSC" : localizedProduct(product, locale).name,
+              href: localeHref(locale, productPath(product.slug)),
+            }))}
+          />
+        </section>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        <div className="footer-links">
           <Link href={localeHref(locale, "about")} className="footer-link">
-            <ShieldAlert className="size-4" />
-            {dict.footer.license}
+            <Info className="size-4" />
+            <span>{dict.footer.license}</span>
           </Link>
           <Link href={localeHref(locale, "status")} className="footer-link">
             <Activity className="size-4" />
-            {dict.footer.bugs}
+            <span>{dict.footer.bugs}</span>
           </Link>
           <Link href={localeHref(locale, "status/all")} className="footer-link">
             <ListFilter className="size-4" />
-            {dict.footer.allLinks}
+            <span>{dict.footer.allLinks}</span>
           </Link>
-          {SITE.github ? (
-            <a
-              href={SITE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-link"
-            >
-              <Mail className="size-4" />
-              GitHub
-            </a>
-          ) : null}
         </div>
-
-        <p className="mt-8 text-[0.875rem] text-ink-400">
-          © {new Date().getFullYear()} {SITE.domain}
-          {SITE.icp ? ` · ${SITE.icp}` : ""}
-        </p>
       </div>
     </footer>
   );

@@ -4,6 +4,8 @@ import { isLocale, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { ChangelogTimeline } from "@/components/changelog-timeline";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return [{ locale: "cn" }, { locale: "en" }];
 }

@@ -32,7 +32,7 @@ function listDirs(dir: string): string[] {
     .sort();
 }
 
-export const families: FamilyMeta[] = [
+const allFamilies: FamilyMeta[] = [
   {
     id: "windows",
     name: "Windows",
@@ -149,6 +149,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
           filename: variant.filename,
           size_bytes: variant.size_bytes,
           sha256: variant.sha256,
+          sha512: variant.sha512 ?? null,
           sha1: variant.sha1,
           release_date: doc.release_date,
           eol: doc.eol,
@@ -156,6 +157,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
           latest: Boolean(variant.latest),
           official_url: variant.official_url,
           notes: variant.notes,
+          links: [],
         });
         sha512ByVariant[variant.id] = variant.sha512 ?? null;
         for (const link of variant.links ?? []) {
@@ -186,6 +188,8 @@ type WSpecVersion = {
   archs?: string[];
   languages?: WSpecLanguage[];
   latest?: boolean;
+  sha256?: string | null;
+  sha512?: string | null;
   links?: Omit<Link, "release_id">[];
 };
 type WSpecProduct = {
@@ -260,7 +264,8 @@ if (statSync(specPath, { throwIfNoEntry: false })) {
               arch,
               filename: "",
               size_bytes: 0,
-              sha256: null,
+              sha256: version.sha256 ?? null,
+              sha512: version.sha512 ?? null,
               sha1: null,
               release_date: version.release_date ?? "",
               eol: version.eol ?? null,
@@ -268,6 +273,7 @@ if (statSync(specPath, { throwIfNoEntry: false })) {
               latest: Boolean(version.latest),
               official_url: product.official_url,
               notes: edition.note,
+              links: [],
             });
             sha512ByVariant[id] = null;
             for (const link of version.links ?? []) {
@@ -282,8 +288,19 @@ if (statSync(specPath, { throwIfNoEntry: false })) {
 
 productList.sort((a, b) => (orderBySlug[a.slug] ?? 0) - (orderBySlug[b.slug] ?? 0));
 
-export const products = productList;
-export const releases = releaseList.slice().sort((a, b) => {
+const rawLinksByRelease = linkList.reduce<Record<string, Link[]>>((acc, link) => {
+  (acc[link.release_id] ||= []).push(link);
+  return acc;
+}, {});
+releaseList.forEach((release) => {
+  release.links = rawLinksByRelease[release.id] ?? [];
+});
+
+// 下载站只公开展示真正登记了下载地址的版本。
+// 无链接版本仍保留在原始数据中，供后续补全，但不进入筛选、镜像页、统计和路由。
+const releaseLinkIds = new Set(linkList.map((link) => link.release_id));
+
+export const releases = releaseList.filter((release) => releaseLinkIds.has(release.id)).sort((a, b) => {
   // 最新版本优先，其次中文版本优先（面向国内用户），再按发布日期倒序
   if (Boolean(a.latest) !== Boolean(b.latest)) return a.latest ? -1 : 1;
   if (a.release_date === b.release_date) {
@@ -295,6 +312,12 @@ export const releases = releaseList.slice().sort((a, b) => {
   if (!b.release_date) return -1;
   return a.release_date < b.release_date ? 1 : -1;
 });
+export const products = productList.filter((product) =>
+  releases.some((release) => release.product_slug === product.slug),
+);
+export const families = allFamilies.filter((family) =>
+  products.some((product) => product.family === family.id),
+);
 export const links = linkList;
 export const providers = readJson<Provider[]>(path.join(SITE_ROOT, "providers.json"));
 
@@ -364,7 +387,7 @@ export function getStats() {
   const activeLinks = links.filter((l) => l.status === "active").length;
   const deadLinks = links.filter((l) => l.status === "dead").length;
   const uncheckedLinks = links.filter((l) => l.status === "unchecked").length;
-  const verified = releases.filter((r) => r.sha256).length;
+  const verified = releases.filter((r) => r.sha256 || r.sha512).length;
   return {
     products: products.length,
     releases: releases.length,
@@ -380,13 +403,13 @@ export function getStats() {
 /** 是否有校验码（SHA-256 或只有 SHA-512） */
 export function digestOf(releaseId: string): { sha256: string | null; sha512: string | null } {
   const release = releaseMap.get(releaseId);
-  return { sha256: release?.sha256 ?? null, sha512: sha512ByVariant[releaseId] ?? null };
+  return { sha256: release?.sha256 ?? null, sha512: release?.sha512 ?? null };
 }
 
 /** 巡检页用的校验码覆盖情况：哪些产品还有镜像没补 SHA，分别缺多少 */
 export function shaAudit() {
-  const missingList = releases.filter((r) => !r.sha256 && !sha512ByVariant[r.id]);
-  const sha512Only = releases.filter((r) => !r.sha256 && Boolean(sha512ByVariant[r.id])).length;
+  const missingList = releases.filter((r) => !r.sha256 && !r.sha512);
+  const sha512Only = releases.filter((r) => !r.sha256 && Boolean(r.sha512)).length;
   const counts = new Map<string, number>();
   for (const item of missingList) counts.set(item.product_slug, (counts.get(item.product_slug) ?? 0) + 1);
   const rows = products

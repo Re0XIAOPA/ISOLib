@@ -20,7 +20,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
-import { IsoDisc } from "@/components/logo";
+import { IsoFile } from "@/components/logo";
 import { FlowSteps, type FlowFamily, type FlowProduct } from "@/components/flow-steps";
 import { QuickPicks } from "@/components/quick-picks";
 import { StartFlowButton } from "@/components/start-flow-button";
@@ -62,6 +62,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         filename: release.filename,
         size: `≈ ${formatBytes(release.size_bytes)}`,
         sha256: release.sha256,
+        sha512: release.sha512 ?? null,
         latest: Boolean(release.latest),
         supportStatus: release.support_status,
         eol: release.eol ? formatDate(release.eol) : null,
@@ -83,11 +84,9 @@ export function HomeScreen({ locale }: { locale: Locale }) {
     };
   });
 
-  // 快捷入口只放“最稳、最多人装”的那个版本：Win 11 26H2 / Win 10 22H2 / Ubuntu 26.04 LTS / Debian 13 / Office LTSC 2024
-  const pickLabels: Record<string, string> = {
-    "office-ltsc-2024": "Office",
-  };
-  const picks = ["windows-11", "windows-10", "ubuntu", "debian", "office-ltsc-2024"]
+  // 快捷入口只放公开可见、下载源较稳定的常用系统。
+  const pickLabels: Record<string, string> = {};
+  const picks = ["ubuntu", "debian", "fedora-workstation", "arch-linux", "opensuse-leap"]
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p): p is (typeof products)[number] => Boolean(p));
 
@@ -108,8 +107,8 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         name: dict.flow.step2,
         text:
           locale === "cn"
-            ? "在分类里选要装的产品，例如 Windows 11。"
-            : "Pick the product inside that family, such as Windows 11.",
+            ? "在分类里选要装的产品，例如 Ubuntu。"
+            : "Pick the product inside that family, such as Ubuntu.",
       },
       {
         "@type": "HowToStep",
@@ -126,7 +125,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         name: dict.flow.step4,
         text:
           locale === "cn"
-            ? "按你选的系统会出现构建、版本类型、语言、架构等步骤；确认 SHA-256 与体积后再挑来源。"
+            ? "按你选的系统会出现构建、版本类型、语言、架构等步骤；确认校验码与体积后再挑来源。"
             : "Steps such as build, edition, language and architecture appear depending on the system; confirm the checksum and size, then pick a source.",
       },
     ],
@@ -141,7 +140,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
       />
       <PageHero
         size="lg"
-        icon={<IsoDisc className="size-16 text-iris" strokeWidth={1.7} />}
+        icon={<IsoFile className="h-[76px] w-16" />}
         lines={dict.hero.lines.map((text, index) => ({ text, dim: index === 1 }))}
         subtitle={
           <>
@@ -155,9 +154,12 @@ export function HomeScreen({ locale }: { locale: Locale }) {
           <>
             <p className="hero-count">{dict.hero.count(stats.releases)}</p>
             <QuickPicks
+              label={dict.hero.chips}
               items={picks.map((product) => ({
                 slug: product.slug,
+                family: product.family,
                 label: pickLabels[product.slug] ?? localizedProduct(product, locale).name,
+                href: localeHref(locale, productPath(product.slug)),
               }))}
             />
           </>

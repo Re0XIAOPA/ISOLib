@@ -2,7 +2,7 @@
   "name": "isolib",
   "version": "0.1.0",
   "private": true,
-  "description": "ISOLib — 系统镜像索引站，聚合 Windows / Linux / Office 的官方镜像信息与多网盘下载链接。",
+  "description": "ISOLib — 系统镜像索引站，聚合可下载镜像信息、校验码与多网盘下载链接。",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

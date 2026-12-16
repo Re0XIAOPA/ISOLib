@@ -31,6 +31,7 @@ export type AllRelease = {
   date: string;
   size: string;
   sha: string | null;
+  shaLabel: string;
   href: string;
   links: AllLink[];
 };
@@ -107,7 +108,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                 key={release.id}
                 className={cn(
                   "overflow-hidden rounded-xl border-[1.5px] transition-colors",
-                  expanded ? "border-amethyst-200 bg-amethyst-50/35" : "border-[#e2e8f6] bg-white",
+                  expanded ? "border-amethyst-200 bg-amethyst-50/35" : "border-amethyst-100 bg-white",
                 )}
               >
                 <button
@@ -122,7 +123,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                       {release.title}
                     </span>
                     <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
                         {dict.release.language} {release.language}
                       </span>
                       <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
@@ -131,7 +132,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                       <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-emerald-700">
                         {dict.release.edition} {release.edition}
                       </span>
-                      <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
                         {release.date.slice(0, 7).replace("-", ".")}
                       </span>
                     </span>
@@ -189,7 +190,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                         <dd className="inline text-ink-900">{release.date}</dd>
                       </div>
                       <div className="sm:col-span-2">
-                        <dt className="inline text-ink-400">{dict.status.sha}：</dt>
+                        <dt className="inline text-ink-400">{release.shaLabel}：</dt>
                         <dd className="inline break-all font-mono text-[0.8125rem] text-ink-600">
                           {release.sha ?? dict.release.shaMissing}
                         </dd>

@@ -22,6 +22,9 @@ import { CopyButton } from "@/components/copy-button";
 import { ProviderBadge } from "@/components/provider-icon";
 import { absoluteUrl } from "@/lib/utils";
 
+// 静态导出只接受已生成的镜像地址；失效或无链接地址直接 404，不在 dev 中抛 500。
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return ["cn", "en"].flatMap((locale) => releases.map((release) => ({ locale, ...releaseRoute(release) })));
 }
@@ -58,10 +61,10 @@ export async function generateMetadata({
     description:
       locale === "cn"
         ? `文件 ${release.filename}，约 ${formatBytes(release.size_bytes)}，${
-            release.sha256 ? "SHA-256 已收录，" : ""
+            release.sha256 || release.sha512 ? "官方校验码已收录，" : ""
           }可按语言、架构查看网盘来源。官方直链仅保留厂商当前提供的版本。`
         : `${release.filename}, about ${formatBytes(release.size_bytes)}. ${
-            release.sha256 ? "Official SHA-256 recorded. " : ""
+            release.sha256 || release.sha512 ? "Official checksum recorded. " : ""
           }Cloud-drive sources are listed by language and architecture; official links remain only for the vendor's current release.`,
     alternates: {
       canonical: localeHref(locale, path),
@@ -107,11 +110,15 @@ export default async function ReleasePage({
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
   const usable = allLinks.filter((l) => l.status === "active").length;
   const path = releasePath(release);
+  const hasChecksum = Boolean(release.sha256 || release.sha512);
+  const checksumLabel = release.sha256 ? dict.release.sha : release.sha512 ? dict.release.sha512 : dict.release.sha;
+  const checksum = release.sha256 ?? release.sha512 ?? null;
+  const digestBits = release.sha512 && !release.sha256 ? "512" : "256";
 
   const cmd = {
-    windows: `certutil -hashfile "${release.filename}" SHA256`,
-    macos: `shasum -a 256 "${release.filename}"`,
-    linux: `sha256sum "${release.filename}"`,
+    windows: `certutil -hashfile "${release.filename}" SHA${digestBits}`,
+    macos: `shasum -a ${digestBits} "${release.filename}"`,
+    linux: `sha${digestBits}sum "${release.filename}"`,
   };
 
   const jsonLd = {
@@ -132,7 +139,7 @@ export default async function ReleasePage({
   const linkRow = (link: (typeof groups.direct)[number]) => (
     <div
       key={link.id}
-      className={`flex items-center gap-3 rounded-xl border border-[#dcebf9] px-3.5 py-2.5 ${
+      className={`flex items-center gap-3 rounded-xl border border-amethyst-100 px-3.5 py-2.5 ${
         link.status === "dead" ? "opacity-60" : ""
       }`}
     >
@@ -182,6 +189,7 @@ export default async function ReleasePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ContentPage
+        detail
         title={`${local.name} ${versionLabel(locale, release.version)}`}
         lead={
           <>
@@ -208,7 +216,7 @@ export default async function ReleasePage({
               </span>
             </span>
             <span className="mt-2 block text-[0.9375rem] text-ink-400">
-              {dict.release.usable(usable)} · {release.sha256 ? dict.release.shaHintYes : dict.release.shaHintNo}
+              {dict.release.usable(usable)} · {hasChecksum ? dict.release.shaHintYes : dict.release.shaHintNo}
             </span>
           </>
         }
@@ -233,7 +241,7 @@ export default async function ReleasePage({
         </nav>
 
         <div className="download-card">
-          <div className="px-5 pb-4 pt-5">
+          <div className="mb-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
@@ -247,27 +255,20 @@ export default async function ReleasePage({
 
           <dl>
             <div className="meta-row">
-              <dt>{dict.release.sha}</dt>
-              <dd>
-                {release.sha256 ? (
-                  <span className="font-mono text-[0.875rem]">{release.sha256}</span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 text-amber-600">
-                    <TriangleAlert className="size-3" />
-                    {dict.release.shaMissing}
-                  </span>
-                )}
-              </dd>
+              <dt>{dict.release.category}</dt>
+              <dd>{familyText[locale][product.family].label}</dd>
             </div>
             <div className="meta-row">
-              <dt>{dict.release.size}</dt>
-              <dd>≈ {formatBytes(release.size_bytes)}</dd>
+              <dt>{dict.release.operatingSystem}</dt>
+              <dd>{local.name}</dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.version}</dt>
-              <dd>
-                {versionLabel(locale, release.version)} · {release.build} · {release.channel}
-              </dd>
+              <dd>{versionLabel(locale, release.version)}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.build}</dt>
+              <dd>{release.build || "—"}</dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.edition}</dt>
@@ -282,6 +283,26 @@ export default async function ReleasePage({
             <div className="meta-row">
               <dt>{dict.release.arch}</dt>
               <dd>{release.arch}</dd>
+            </div>
+            <div className="meta-row">
+              <dt>{checksumLabel}</dt>
+              <dd>
+                {checksum ? (
+                  <span className="meta-code">
+                    {checksum}
+                    <CopyButton value={checksum} compact label={`${dict.release.copySha} ${checksumLabel}`} />
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-amber-600">
+                    <TriangleAlert className="size-3" />
+                    {dict.release.shaMissing}
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div className="meta-row">
+              <dt>{dict.release.size}</dt>
+              <dd>≈ {formatBytes(release.size_bytes)}</dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.releaseDate}</dt>
@@ -299,7 +320,7 @@ export default async function ReleasePage({
             ) : null}
           </dl>
 
-          <div className="border-t border-[#eff5fb] px-5 py-4">
+          <div className="border-t border-amethyst-100 pt-4">
             <p className="text-[1rem] font-bold text-amethyst-600">
               {dict.release.freeSources(groups.direct.length)}
             </p>
@@ -355,7 +376,7 @@ export default async function ReleasePage({
                 <Link
                   key={item.id}
                   href={localeHref(locale, releasePath(item))}
-                  className="rounded-full border-[1.5px] border-[#b7d5f4] px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                  className="rounded-full border-[1.5px] border-amethyst-200 px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
                 >
                   {versionLabel(locale, item.version)} · {item.arch}
                 </Link>

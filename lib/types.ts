@@ -40,8 +40,10 @@ export interface Release {
   filename: string;
   /** 参考体积（字节），前端统一以 ≈ 展示 */
   size_bytes: number;
-  /** 官方公布的 SHA-256；为空表示尚未收录 */
+  /** 官方公布的 SHA-256；为空时优先使用 SHA-512 */
   sha256: string | null;
+  /** 官方只发布 SHA-512 的镜像（如 openSUSE） */
+  sha512?: string | null;
   sha1: string | null;
   release_date: string;
   /** 支持终止日期 */
@@ -50,6 +52,7 @@ export interface Release {
   latest?: boolean;
   official_url: string;
   notes?: string;
+  links: Link[];
 }
 
 export interface Link {

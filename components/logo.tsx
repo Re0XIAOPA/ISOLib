@@ -21,7 +21,7 @@ export function IsoDisc({
     >
       <rect x="2.5" y="2.5" width="27" height="27" rx="8.5" />
       <circle cx="13" cy="16" r="5.5" />
-      <circle cx="13" cy="16" r="1.6" fill="#22d3ee" stroke="none" />
+      <circle cx="13" cy="16" r="1.6" fill="currentColor" stroke="none" />
       <path d="M19.5 10.5h7.5M19.5 16h7.5M19.5 21.5h4.5" />
     </svg>
   );
@@ -73,13 +73,31 @@ export function Wordmark({
   );
 }
 
+/** Hero 文件图形：对齐参考站的 64 × 76 轮廓，保留光盘识别元素。 */
+export function IsoFile({ className = "h-[76px] w-16" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 76"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M8 2H39L56 19V70C56 72.2091 54.2091 74 52 74H8V2Z" stroke="currentColor" strokeWidth="4" />
+      <path d="M39 2V19H56" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="29" cy="46" r="15" stroke="currentColor" strokeWidth="4" />
+      <circle cx="29" cy="46" r="4" stroke="currentColor" strokeWidth="4" />
+    </svg>
+  );
+}
+
 /** Windows 四格标记 */
 export function WindowsMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="currentColor"
-      className={cn("size-5 text-[#5b4bff]", className)}
+      className={cn("size-5 text-current", className)}
       aria-hidden="true"
     >
       <path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.2 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.2z" />
