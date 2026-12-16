@@ -188,3 +188,143 @@
   border-top: 1px solid #f2eeff;
   padding-top: 1.15rem;
 }
+
+/* ---------- 第七轮：版本频道分段（LTS / Interim）、下载卡两列左对齐、全站渐变衔接 ---------- */
+
+/* os.click 那种“先选频道再挑版本”：LTS 6 / Interim 2，点一下只留这一组 */
+.ver-channels {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1.5px solid #e4ddff;
+  border-radius: 0.7rem;
+  background: #fff;
+  overflow: hidden;
+}
+
+.ver-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1.05rem;
+  border: 0;
+  background: transparent;
+  color: #5b5480;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ver-channel + .ver-channel {
+  border-left: 1.5px solid #eee9ff;
+}
+
+.ver-channel[data-active="true"] {
+  background: #5b4bff;
+  color: #fff;
+}
+
+.ver-channel-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  background: #f0edff;
+  color: #7a6ef0;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ver-channel[data-active="true"] .ver-channel-count {
+  background: #7a6bff;
+  color: #fff;
+}
+
+/* 下载卡：2px 边框、标签深紫、值浅紫、两列都左对齐、超长省略 */
+.download-card {
+  border: 2px solid #e6e0ff;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.download-card .meta-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.4rem;
+  border-top: 1px solid #f2eeff;
+  text-align: left;
+}
+
+.download-card .meta-row:first-child {
+  border-top: 0;
+}
+
+.download-card .meta-row dt {
+  color: #3b2cbe;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.download-card .meta-row dd {
+  min-width: 0;
+  padding-left: 0;
+  color: #7b71b0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-card .meta-row dd > span {
+  justify-content: flex-start;
+}
+
+.download-card .meta-row dd .truncate,
+.download-card .meta-row dd.font-mono {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-card .meta-row dd .text-amber-600 {
+  color: #c98a1a;
+}
+
+@media (max-width: 520px) {
+  .download-card .meta-row {
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
+  }
+}
+
+/* ---------- 渐变衔接：顶栏 / Hero / 内容区 / 页脚一律以纯白收边，不再出现断层 ---------- */
+
+.topbar {
+  background: linear-gradient(180deg, #f3f0ff 0%, #faf8ff 62%, #ffffff 100%);
+}
+
+.hero {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f3ff 30%, #fdfbff 74%, #ffffff 100%);
+}
+
+.content-ambient {
+  background: linear-gradient(180deg, #ffffff 0%, #faf8ff 9rem, #ffffff 20rem);
+}
+
+.footer-cta {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f6ff 44%, #f1ecff 100%);
+}
