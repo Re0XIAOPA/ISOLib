@@ -186,6 +186,7 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.375rem;
   min-height: 2rem;
   padding: 0.375rem 0.75rem;
   border: 0;

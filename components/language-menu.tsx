@@ -47,6 +47,7 @@ export function LanguageMenu({ locale }: { locale: Locale }) {
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
       >
+        <span aria-hidden="true">{current.flag}</span>
         <span>{current.label}</span>
       </button>
       {open ? (

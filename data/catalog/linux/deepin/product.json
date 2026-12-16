@@ -3,6 +3,7 @@
   "name": "deepin",
   "short_name": "deepin",
   "vendor": "统信",
+  "vendor_en": "UnionTech",
   "official_url": "https://www.deepin.org/zh/download/",
   "accent": "#2563eb",
   "mark": "D",

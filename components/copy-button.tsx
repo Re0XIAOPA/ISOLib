@@ -7,12 +7,14 @@ import { cn } from "@/lib/utils";
 export function CopyButton({
   value,
   label = "复制",
+  copiedLabel = "已复制",
   className,
   compact = false,
   variant = "soft",
 }: {
   value: string;
   label?: string;
+  copiedLabel?: string;
   className?: string;
   compact?: boolean;
   variant?: "soft" | "primary";
@@ -52,8 +54,8 @@ export function CopyButton({
     <button
       type="button"
       onClick={copy}
-      title={copied ? "已复制" : label}
-      aria-label={copied ? "已复制" : label}
+      title={copied ? copiedLabel : label}
+      aria-label={copied ? copiedLabel : label}
       className={cn(
         variant === "primary"
           ? "btn-primary shrink-0"
@@ -64,7 +66,7 @@ export function CopyButton({
     >
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
       {(!compact || variant === "primary") && (
-        <span>{copied ? "已复制" : label}</span>
+        <span>{copied ? copiedLabel : label}</span>
       )}
     </button>
   );

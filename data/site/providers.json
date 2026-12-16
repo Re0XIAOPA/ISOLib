@@ -50,6 +50,396 @@
     "note": "华为云线路快，适合在云主机上直接拉取"
   },
   {
+    "id": "bfsu",
+    "name": "北京外国语大学开源软件镜像站",
+    "short": "BFSU",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.bfsu.edu.cn/",
+    "note": "教育网与国内线路常用镜像站，目录覆盖需按发行版核对"
+  },
+  {
+    "id": "cqu",
+    "name": "重庆大学开源软件镜像站",
+    "short": "CQU",
+    "color": "#2563eb",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.cqu.edu.cn/",
+    "note": "校内镜像，校外网络通常需要 aTrust VPN"
+  },
+  {
+    "id": "hernet",
+    "name": "河南省教科网开源软件镜像站",
+    "short": "HERNET",
+    "color": "#0ea5e9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.ha.edu.cn/",
+    "note": "河南省教科网维护的公开镜像站"
+  },
+  {
+    "id": "hit",
+    "name": "哈尔滨工业大学开源镜像站",
+    "short": "HIT",
+    "color": "#dc2626",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.hit.edu.cn/",
+    "note": "哈工大 LUG 维护的公开镜像站"
+  },
+  {
+    "id": "hust",
+    "name": "华中科技大学开源镜像站",
+    "short": "HUST",
+    "color": "#1d4ed8",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.hust.edu.cn/",
+    "note": "华中科技大学开源团队维护的大型镜像站"
+  },
+  {
+    "id": "jcut",
+    "name": "荆楚理工学院开源镜像站",
+    "short": "JCUT",
+    "color": "#0891b2",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.jcut.edu.cn/",
+    "note": "荆楚理工学院维护的公开镜像站"
+  },
+  {
+    "id": "jlu",
+    "name": "吉林大学开源镜像站",
+    "short": "JLU",
+    "color": "#3b82f6",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.jlu.edu.cn/",
+    "note": "吉林大学 LUG 维护的公开镜像站"
+  },
+  {
+    "id": "lzuoss",
+    "name": "兰州大学开源社区镜像站",
+    "short": "LZUOSS",
+    "color": "#16a34a",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.lzu.edu.cn/",
+    "note": "兰州大学开源社区维护的公开镜像站"
+  },
+  {
+    "id": "njtech",
+    "name": "南京工业大学开源软件镜像站",
+    "short": "NJTech",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.njtech.edu.cn/",
+    "note": "南京工业大学维护的公开镜像站"
+  },
+  {
+    "id": "nju",
+    "name": "南京大学开源镜像站",
+    "short": "NJU",
+    "color": "#4f46e5",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirror.nju.edu.cn/",
+    "note": "南京大学 LUG 维护的大型镜像站"
+  },
+  {
+    "id": "nwafu",
+    "name": "Mirrors@NWAFU",
+    "short": "NWAFU",
+    "color": "#059669",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.nwafu.edu.cn/",
+    "note": "西北农林科技大学镜像站，有访问限流策略"
+  },
+  {
+    "id": "nyist",
+    "name": "南阳理工学院开源软件镜像站",
+    "short": "NYIST",
+    "color": "#0284c7",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirror.nyist.edu.cn/",
+    "note": "南阳理工学院 CIPS 维护的公开镜像站"
+  },
+  {
+    "id": "pku",
+    "name": "北京大学开源镜像站",
+    "short": "PKU",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.pku.edu.cn/",
+    "note": "北京大学开源社区维护的公开镜像站"
+  },
+  {
+    "id": "qlut",
+    "name": "齐鲁工业大学开源软件镜像站",
+    "short": "QLUT",
+    "color": "#ea580c",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.qlu.edu.cn/",
+    "note": "齐鲁工业大学维护的公开镜像站"
+  },
+  {
+    "id": "sau",
+    "name": "沈阳航空航天大学开源软件镜像站",
+    "short": "SAU",
+    "color": "#2563eb",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.sau.edu.cn/",
+    "note": "支持 IPv4/IPv6 自动选择，有连接数与限速策略"
+  },
+  {
+    "id": "sdu",
+    "name": "山东大学镜像站",
+    "short": "SDU",
+    "color": "#dc2626",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.sdu.edu.cn/",
+    "note": "山东大学维护的公开镜像站"
+  },
+  {
+    "id": "sjtu_siyuan",
+    "name": "SJTUG 思源镜像站",
+    "short": "思源",
+    "color": "#f97316",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirror.sjtu.edu.cn/",
+    "note": "SJTUG 思源节点"
+  },
+  {
+    "id": "sjtu_zhiyuan",
+    "name": "SJTUG 致远镜像站",
+    "short": "致远",
+    "color": "#fb923c",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.sjtug.sjtu.edu.cn/",
+    "note": "SJTUG 致远节点"
+  },
+  {
+    "id": "sustech",
+    "name": "南方科技大学开源软件镜像站",
+    "short": "SUSTech",
+    "color": "#0ea5e9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.sustech.edu.cn/",
+    "note": "南方科技大学 CRA 维护的大型镜像站"
+  },
+  {
+    "id": "wsyu",
+    "name": "武昌首义学院开源软件镜像站",
+    "short": "WSYU",
+    "color": "#06b6d4",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.wsyu.edu.cn/",
+    "note": "提供特别的 LoongArch 支持"
+  },
+  {
+    "id": "xjtu",
+    "name": "西安交通大学软件镜像站",
+    "short": "XJTU",
+    "color": "#1d4ed8",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xjtu.edu.cn/",
+    "note": "西安交通大学 OpenAn 维护的公开镜像站"
+  },
+  {
+    "id": "xtom",
+    "name": "XTOM 开源软件镜像站",
+    "short": "XTOM",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.com/",
+    "note": "XTOM 主站节点"
+  },
+  {
+    "id": "xtom_ee",
+    "name": "XTOM 开源软件镜像站（爱沙尼亚）",
+    "short": "XTOM EE",
+    "color": "#2563eb",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.ee/",
+    "note": "XTOM 爱沙尼亚节点"
+  },
+  {
+    "id": "xtom_nl",
+    "name": "XTOM 开源软件镜像站（荷兰）",
+    "short": "XTOM NL",
+    "color": "#0ea5e9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.nl/",
+    "note": "XTOM 荷兰节点"
+  },
+  {
+    "id": "xtom_sg",
+    "name": "XTOM 开源软件镜像站（新加坡）",
+    "short": "XTOM SG",
+    "color": "#16a34a",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.sg/",
+    "note": "XTOM 新加坡节点"
+  },
+  {
+    "id": "zju",
+    "name": "浙江大学开源软件镜像站",
+    "short": "ZJU",
+    "color": "#4f46e5",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.zju.edu.cn/",
+    "note": "浙江大学 SCT 维护的大型镜像站"
+  },
+  {
+    "id": "bjtu",
+    "name": "北京交通大学自由与开源软件镜像站",
+    "short": "BJTU",
+    "color": "#2563eb",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirror.bjtu.edu.cn/",
+    "note": "北京交通大学维护的公开镜像站"
+  },
+  {
+    "id": "bupt",
+    "name": "北京邮电大学开源软件镜像站",
+    "short": "BUPT",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.bupt.edu.cn/",
+    "note": "北京邮电大学维护的公开镜像站"
+  },
+  {
+    "id": "byrio",
+    "name": "北京邮电大学开源软件镜像站（BYRIO）",
+    "short": "BYRIO",
+    "color": "#6d28d9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.byrio.org/",
+    "note": "北京邮电大学 BYRIO 镜像节点"
+  },
+  {
+    "id": "geekpie",
+    "name": "上海科技大学 GeekPie 开源镜像站",
+    "short": "GeekPie",
+    "color": "#0ea5e9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.shanghaitech.edu.cn/",
+    "note": "上海科技大学 GeekPie 维护的公开镜像站"
+  },
+  {
+    "id": "tuna_nano",
+    "name": "清华大学开源软件镜像站（NANO 节点）",
+    "short": "TUNA.NANO",
+    "color": "#7c3aed",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.tuna.tsinghua.edu.cn/",
+    "note": "TUNA NANO 服务器节点，目录与主站一致"
+  },
+  {
+    "id": "tuna_neo",
+    "name": "清华大学开源软件镜像站（NEO 节点）",
+    "short": "TUNA.NEO",
+    "color": "#6d28d9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.tuna.tsinghua.edu.cn/",
+    "note": "TUNA NEO 服务器节点，目录与主站一致"
+  },
+  {
+    "id": "neusoft",
+    "name": "大连东软信息学院开源镜像站",
+    "short": "DNUI",
+    "color": "#dc2626",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "http://mirrors.neusoft.edu.cn/",
+    "note": "大连东软信息学院维护的公开镜像站"
+  },
+  {
+    "id": "njupt",
+    "name": "南京邮电大学开源软件镜像站",
+    "short": "NJUPT",
+    "color": "#1d4ed8",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.njupt.edu.cn/",
+    "note": "南京邮电大学维护的公开镜像站"
+  },
+  {
+    "id": "xtom_au",
+    "name": "XTOM 开源软件镜像站（澳大利亚）",
+    "short": "XTOM AU",
+    "color": "#0ea5e9",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.au/",
+    "note": "XTOM 澳大利亚节点"
+  },
+  {
+    "id": "xtom_de",
+    "name": "XTOM 开源软件镜像站（德国）",
+    "short": "XTOM DE",
+    "color": "#2563eb",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.de/",
+    "note": "XTOM 德国节点"
+  },
+  {
+    "id": "xtom_hk",
+    "name": "XTOM 开源软件镜像站（香港）",
+    "short": "XTOM HK",
+    "color": "#f97316",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.com.hk/",
+    "note": "XTOM 香港节点"
+  },
+  {
+    "id": "xtom_jp",
+    "name": "XTOM 开源软件镜像站（日本）",
+    "short": "XTOM JP",
+    "color": "#16a34a",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.xtom.jp/",
+    "note": "XTOM 日本节点"
+  },
+  {
+    "id": "ynuosa",
+    "name": "云南大学开源镜像站",
+    "short": "YNUOSA",
+    "color": "#0891b2",
+    "kind": "mirror",
+    "requires_signin": false,
+    "homepage": "https://mirrors.ynu.edu.cn/",
+    "note": "云南大学开源社区维护的公开镜像站"
+  },
+  {
     "id": "123",
     "name": "123 云盘",
     "short": "123",

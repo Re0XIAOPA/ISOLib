@@ -8,7 +8,7 @@ import { ProductMark } from "./product-icon";
 import flowConfigRaw from "@/data/site/flow.json";
 import mirrorsRaw from "@/data/site/mirrors.json";
 import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
-import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
+import { editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
 export type FlowLink = {
   id: string;
@@ -332,8 +332,8 @@ async function probeSource(source: Source): Promise<{ id: string; ms: number | n
   }
 }
 
-function msText(ms: number | null | undefined): string {
-  if (ms === null) return "超时";
+function msText(ms: number | null | undefined, timeout: string): string {
+  if (ms === null) return timeout;
   if (typeof ms === "number") return `${ms}ms`;
   return "";
 }
@@ -359,6 +359,7 @@ function ServerPicker({
     all: string;
     more: string;
     measuring: string;
+    timeout: string;
     search: string;
     foot: string;
   };
@@ -462,7 +463,7 @@ function ServerPicker({
     >
       <span className="min-w-0 flex-1 truncate text-left">{item.host}</span>
       {item.id === bestId ? <span className="dl-src-opt-tag is-best">{labels.fastest}</span> : null}
-      <span className="dl-src-opt-ms">{msText(msMap[item.id])}</span>
+      <span className="dl-src-opt-ms">{msText(msMap[item.id], labels.timeout)}</span>
       <span className="dl-src-opt-tag">{kindText(item)}</span>
     </button>
   );
@@ -481,8 +482,8 @@ function ServerPicker({
         {activeId === bestId ? <span className="dl-src-flag">{labels.fastest}</span> : null}
         {probing && typeof activeMs !== "number" ? (
           <span className="dl-src-ms">{labels.measuring}</span>
-        ) : msText(activeMs) ? (
-          <span className="dl-src-ms">{msText(activeMs)}</span>
+        ) : msText(activeMs, labels.timeout) ? (
+          <span className="dl-src-ms">{msText(activeMs, labels.timeout)}</span>
         ) : null}
         <ChevronDown className={open ? "dl-src-caret is-open" : "dl-src-caret"} />
       </button>
@@ -768,7 +769,7 @@ export function FlowSteps({
       return hit ? `${hit.languageName}` : value;
     }
     const custom = flowConfig.valueLabels?.[attr]?.[value];
-    return custom ? custom[locale] : value;
+    return custom ? custom[locale] : attr === "edition" ? editionLabel(locale, value) : value;
   };
 
   const attrNote = (attr: AttrKey, value: string) => {
@@ -925,7 +926,7 @@ export function FlowSteps({
           >
             {digest}
           </span>
-          <CopyButton value={digest} compact label={`${dict.release.copySha} ${digestLabel}`} />
+          <CopyButton value={digest} compact copiedLabel={dict.release.copied} label={`${dict.release.copySha} ${digestLabel}`} />
         </span>
       ) : (
         <span className="text-amber-600">{dict.release.shaMissing}</span>
@@ -1252,6 +1253,7 @@ export function FlowSteps({
                           all: locale === "cn" ? "全部镜像共 {n} 个" : "All {n} mirrors",
                           more: locale === "cn" ? "重新测速" : "Re-measure",
                           measuring: locale === "cn" ? "测速中…" : "Measuring…",
+                          timeout: locale === "cn" ? "超时" : "Timeout",
                           search: locale === "cn" ? "搜索镜像站或域名" : "Search mirrors",
                           foot:
                             locale === "cn"

@@ -9,7 +9,7 @@ import { StartFlowButton } from "@/components/start-flow-button";
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const stats = getStats();
-  const picks = ["windows-11", "windows-10", "ubuntu", "debian", "office-ltsc-2024"]
+  const picks = ["ubuntu", "debian"]
     .map((slug) => products.find((product) => product.slug === slug))
     .filter((product): product is (typeof products)[number] => Boolean(product));
 
@@ -39,7 +39,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             items={picks.map((product) => ({
               slug: product.slug,
               family: product.family,
-              label: product.slug === "office-ltsc-2024" ? "Office LTSC" : localizedProduct(product, locale).name,
+              label: localizedProduct(product, locale).name,
               href: localeHref(locale, productPath(product.slug)),
             }))}
           />

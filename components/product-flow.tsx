@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import flowConfigRaw from "@/data/site/flow.json";
-import { t, versionLabel, type Locale } from "@/lib/i18n";
+import { editionLabel, t, versionLabel, type Locale } from "@/lib/i18n";
 
 type SupportStatus = "supported" | "discontinued";
 
@@ -72,7 +72,7 @@ export function ProductFlow({
   const visibleGroups = tab === "supported" ? supported : discontinued;
   const selectedGroup = groups.find((group) => group.key === versionKey);
 
-  const editionLabel =
+  const stepEditionLabel =
     flowConfig.labels?.[family]?.edition?.[locale] ?? dict.flow.stepEdition;
   const archLabel = dict.flow.stepArch;
 
@@ -133,7 +133,7 @@ export function ProductFlow({
   };
 
   const summary = resolved
-    ? [resolved.languageName, archText(resolved.arch), resolved.edition]
+    ? [resolved.languageName, archText(resolved.arch), editionLabel(locale, resolved.edition)]
         .filter(Boolean)
         .join(" · ")
     : "";
@@ -199,11 +199,11 @@ export function ProductFlow({
       </section>
 
       {selectedGroup ? (
-        <section className="stage" aria-label={editionLabel}>
+        <section className="stage" aria-label={stepEditionLabel}>
           <div className="flex justify-center">
             <span className="step-num">2</span>
           </div>
-          <h2 className="step-title">{editionLabel}</h2>
+          <h2 className="step-title">{stepEditionLabel}</h2>
           <div className="stage-body mx-auto w-full space-y-3 md:max-w-[576px]">
             {editionOptions.map((item) => {
               const note = editionNote(item.value);
@@ -217,7 +217,7 @@ export function ProductFlow({
                 >
                   <span className="option-radio mt-1.5" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{item.value}</span>
+                    <span className="block font-bold">{editionLabel(locale, item.value)}</span>
                     {note ? (
                       <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
                         {note}

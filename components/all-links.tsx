@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { t, type Locale } from "@/lib/i18n";
+import { editionLabel, t, type Locale } from "@/lib/i18n";
 
 export type AllLink = {
   id: string;
@@ -103,10 +103,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
       <div className="min-w-0 space-y-4">
         {selected === "README" ? (
           <div className="space-y-5 rounded-xl border-[1.5px] border-amethyst-100 bg-white px-5 py-6 sm:px-7">
-            <div>
-              <h2 className="text-[1.375rem] font-bold text-ink-900">{dict.status.readme.title}</h2>
-              <p className="mt-2 text-[0.9375rem] leading-7 text-ink-600">{dict.status.readme.intro}</p>
-            </div>
+            <p className="text-[0.9375rem] leading-7 text-ink-600">{dict.status.readme.intro}</p>
             {dict.status.readme.sections.map((section) => (
               <section key={section.title} className="space-y-2.5">
                 <h3 className="text-[1rem] font-bold text-amethyst-700">{section.title}</h3>
@@ -148,7 +145,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                         {dict.release.arch} {release.arch}
                       </span>
                       <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
-                        {dict.release.edition} {release.edition}
+                        {dict.release.edition} {editionLabel(locale, release.edition)}
                       </span>
                       <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
                         {release.date.slice(0, 7).replace("-", ".")}

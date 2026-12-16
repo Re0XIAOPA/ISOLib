@@ -130,7 +130,7 @@ export default async function ProductPage({
           <>
             {local.tagline}
             <br />
-            {product.vendor} · {familyMeta.label} · {dict.product.count(versionCount)}
+            {local.vendor} · {familyMeta.label} · {dict.product.count(versionCount)}
           </>
         }
       />

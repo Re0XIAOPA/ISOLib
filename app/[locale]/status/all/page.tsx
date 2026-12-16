@@ -9,7 +9,7 @@ import {
   providerLabel,
   releasePath,
 } from "@/lib/data";
-import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
+import { isLocale, languageLabel, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { AllLinks, type AllProduct } from "@/components/all-links";
 import { SITE } from "@/lib/site";
@@ -73,7 +73,7 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
         build: release.build,
         edition: release.edition,
         arch: release.arch,
-        language: release.language_name,
+        language: languageLabel(locale, release.language, release.language_name),
         filename: release.filename,
         date: formatDate(release.release_date),
         size: `≈ ${formatBytes(release.size_bytes)}`,

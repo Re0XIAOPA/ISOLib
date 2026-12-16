@@ -54,21 +54,23 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
   const checked = lastCheckedAt();
   const audit = shaAudit();
 
-  const byProvider = providers.map((provider) => {
-    const items = links.filter((l) => l.provider === provider.id);
-    return {
-      id: provider.id,
-      name: providerLabel(provider.id, locale),
-      active: items.filter((l) => l.status === "active").length,
-      unchecked: items.filter((l) => l.status === "unchecked").length,
-      dead: items.filter((l) => l.status === "dead").length,
-      latest: items
-        .map((l) => l.last_checked_at)
-        .filter((d): d is string => Boolean(d))
-        .sort()
-        .pop(),
-    };
-  });
+  const byProvider = providers
+    .map((provider) => {
+      const items = links.filter((l) => l.provider === provider.id);
+      return {
+        id: provider.id,
+        name: providerLabel(provider.id, locale),
+        active: items.filter((l) => l.status === "active").length,
+        unchecked: items.filter((l) => l.status === "unchecked").length,
+        dead: items.filter((l) => l.status === "dead").length,
+        latest: items
+          .map((l) => l.last_checked_at)
+          .filter((d): d is string => Boolean(d))
+          .sort()
+          .pop(),
+      };
+    })
+    .filter((row) => row.active + row.unchecked + row.dead > 0 || providers.find((p) => p.id === row.id)?.kind === "mirror");
 
   const deadList = links
     .filter((l) => l.status === "dead")
@@ -139,12 +141,13 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
             </tbody>
           </table>
         </div>
+        <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">{dict.status.mirrorNote}</p>
 
         {/* 校验码覆盖：哪些产品还有镜像没补 SHA-256 / SHA-512 */}
         <p className="group-divider">
           {locale === "cn"
-            ? `缺校验码的镜像 · ${audit.missing} / ${audit.total}`
-            : `Images without a checksum · ${audit.missing} / ${audit.total}`}
+            ? `已登记校验码 · ${audit.total - audit.missing} / ${audit.total}`
+            : `Checksum collected · ${audit.total - audit.missing} / ${audit.total}`}
         </p>
         {audit.rows.length ? (
           <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
@@ -180,8 +183,8 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
         )}
         <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">
           {locale === "cn"
-            ? `把清单里补上 sha256 / sha512 后，这里会自动减少；其中 ${audit.sha512Only} 个发行版官方只发 SHA-512，不算缺失但也不便直接比对，需要单独标注。`
-            : `Fill in sha256 / sha512 in the data files and this table shrinks by itself. ${audit.sha512Only} of them publish SHA-512 only.`}
+            ? `${audit.missing} 表示没有缺失；其中 ${audit.sha512Only} 个发行版官方仅提供 SHA-512，不算缺失，但不能直接按 SHA-256 比对。`
+            : `${audit.missing} means no checksum is missing; ${audit.sha512Only} releases publish SHA-512 only, which does not count as missing but cannot be compared against SHA-256.`}
         </p>
 
         <p className="group-divider">{dict.status.deadTitle(deadList.length)}</p>

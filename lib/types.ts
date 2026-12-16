@@ -112,6 +112,7 @@ export interface ProductEn {
   tagline: string;
   description: string;
   cadence: string;
+  vendor?: string;
 }
 
 export interface FaqItem {

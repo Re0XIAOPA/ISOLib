@@ -79,6 +79,7 @@ const cn = {
     category: "系统类别",
     operatingSystem: "操作系统",
     copyName: "复制文件名",
+    copied: "已复制",
     sha: "SHA-256",
     sha512: "SHA-512",
     shaMissing: "未收录 · 待补充",
@@ -127,6 +128,7 @@ const cn = {
     waiting: "等待首轮巡检",
     stats: ["可访问", "待巡检", "不可访问", "链接总数"],
     byProvider: "按下载源统计",
+    mirrorNote: "登记但尚未核对到具体 ISO 直链的镜像站显示为 0；未核实前不会补写猜测链接。",
     table: ["来源", "可访问", "待巡检", "不可访问", "最后探测"],
     deadTitle: (n: number) => `不可访问的链接 · ${n}`,
     noneDead: "当前没有标记为不可访问的链接。",
@@ -147,42 +149,29 @@ const cn = {
     filterByProduct: "按产品筛选",
     filterAll: "README",
     readme: {
-      title: "README · 全部镜像说明",
+      title: "README",
       intro:
-        "本页收录可公开获取的操作系统与办公套件离线安装镜像。ISOLib 只整理文件名、版本、架构、校验码和下载来源，不直接托管 ISO 文件。",
+        "本页收录可公开获取的操作系统离线安装镜像。ISOLib 只整理文件名、版本、架构、校验码和下载来源，不托管 ISO 文件。",
       sections: [
         {
-          title: "系统镜像是什么",
+          title: "下载前",
           items: [
-            "系统镜像是可写入 U 盘、光盘或虚拟机的离线安装包，通常为 .iso 格式。",
-            "每条记录包含产品名称、版本、镜像类型、系统架构、语言、文件名、大小与 SHA-256 / SHA-512 校验码。",
-            "下载前请确认架构（amd64 / x86_64、arm64、aarch64 等）和语言与目标设备一致。",
+            "确认架构、语言和镜像类型与目标设备一致。",
+            "安装前备份重要数据，并核对授权许可。",
           ],
         },
         {
-          title: "使用前注意事项",
+          title: "校验文件",
           items: [
-            "安装前请备份重要数据，并确认设备启动方式、磁盘分区和授权许可。",
-            "下载完成后务必对照详情页校验码核对文件；校验码不一致时不要安装。",
-            "镜像来源可能出现限速、排队、容量调整或链接迁移，详情页会保留当前已登记的公开来源。",
-            "商业系统、办公套件和批量授权内容需遵守对应厂商的许可条款，本站不提供破解或绕过授权。",
+            "下载后对照详情页 SHA-256 / SHA-512 校验码，不一致不要安装。",
+            "镜像站、网盘或对象存储分享可能限速或迁移，文件是否被替换仍以校验码为准。",
           ],
         },
         {
-          title: "下载来源说明",
+          title: "关于商业系统",
           items: [
-            "官方直链：由系统厂商或社区官方仓库提供，文件路径与版本最容易追溯。",
-            "镜像站：高校、厂商或社区维护的公开镜像，通常用于分担官方带宽和加速下载。",
-            "网盘或对象存储分享：部分版本通过网盘、自建储存桶或归档链接分发，页面会保留访问码和登录要求等说明。",
-            "ISOLib 只对链接可访问性做例行巡检；文件是否被替换，仍需以校验码为准。",
-          ],
-        },
-        {
-          title: "为什么部分商业系统没有官方 ISO 直链",
-          items: [
-            "Windows、Office 等商业内容通常需要订阅、批量授权、开发者账户或媒体创建工具才能获取原始镜像。",
-            "公开网络中常见的归档多为网盘、对象存储或第三方备份；未登记公开可靠来源的版本不会进入公开列表。",
-            "本站不收录无法核对授权来源、无法提供校验码或来源状态长期不明的版本，避免把不可靠镜像分发给用户。",
+            "Windows、Office 等内容通常需要订阅、授权或媒体创建工具才能获取原始镜像。",
+            "未登记可靠公开来源、缺少校验码或状态长期不明的版本，不会进入公开列表。",
           ],
         },
       ],
@@ -200,7 +189,7 @@ const cn = {
     title: "关于 ISOLib",
     lead: (releases: number, links: number, products: number) =>
       `${releases} 个版本 · ${links} 条链接 · ${products} 个产品`,
-    lead2: (date: string) => `巡检状态最近更新于 ${date}（取全部下载源里最近一次的检测时间）`,
+    lead2: (date: string) => `巡检状态最近更新于 ${date}`,
     leadFallback: "索引与巡检自建站起持续维护",
     blocks: [
       {
@@ -220,8 +209,8 @@ const cn = {
       {
         title: "为什么有的来源标注「需登录」",
         paragraphs: [
-          "夸克、百度、迅雷等网盘的分享页要求先登录对应账号才能查看文件。网页无法判断你是否开通会员，因此只标注「需登录」，不写「需会员」。",
-          "官方直链只保留厂商当前仍在提供的版本；厂商通常不归档旧版本，旧版本只保留网盘镜像与校验码。镜像站（清华、中科大、阿里云、华为云）提供的是官方发布的同名文件直链，下载后同样建议校对校验码。123 网盘与光鸭可直接打开，是否限速由各家规则决定，本站不做承诺。",
+          "网盘、对象存储等分享页可能要求先登录对应账号；网页无法判断你是否开通会员，因此只标注「需登录」，不写「需会员」。",
+          "官方直链通常只保留厂商当前仍在提供的版本；公开镜像站提供的是官方发布的同名文件直链，下载后同样建议核对校验码。网盘分享是否需要登录、是否限速，以各家规则为准。",
         ],
       },
       {
@@ -333,6 +322,7 @@ const en: Dict = {
     category: "Category",
     operatingSystem: "Operating system",
     copyName: "Copy file name",
+    copied: "Copied",
     sha: "SHA-256",
     sha512: "SHA-512",
     shaMissing: "Not collected · pending",
@@ -381,6 +371,7 @@ const en: Dict = {
     waiting: "Awaiting the first check",
     stats: ["Reachable", "Pending", "Unreachable", "Total links"],
     byProvider: "By download source",
+    mirrorNote: "Mirrors registered without a verified ISO direct link show 0. Guessed links are not added before verification.",
     table: ["Source", "Reachable", "Pending", "Unreachable", "Last check"],
     deadTitle: (n: number) => `Unreachable links · ${n}`,
     noneDead: "No link is currently marked as unreachable.",
@@ -401,42 +392,29 @@ const en: Dict = {
     filterByProduct: "Filter by product",
     filterAll: "README",
     readme: {
-      title: "README · All image notes",
+      title: "README",
       intro:
-        "This page indexes publicly available offline installers for operating systems and office suites. ISOLib records filenames, versions, architectures, checksums and download sources; it does not host ISO files.",
+        "This page indexes publicly available offline installers for operating systems. ISOLib records filenames, versions, architectures, checksums and download sources; it does not host ISO files.",
       sections: [
         {
-          title: "What an image is",
+          title: "Before you download",
           items: [
-            "A system image is an offline installer that can be written to a USB drive, disc or virtual machine, usually in .iso format.",
-            "Each record includes product, version, image type, architecture, language, filename, size and SHA-256 / SHA-512 checksum.",
-            "Confirm that the architecture (amd64 / x86_64, arm64, aarch64, etc.) and language match the target device before downloading.",
+            "Confirm the architecture, language and image type match the target device.",
+            "Back up important data and check the license terms.",
           ],
         },
         {
-          title: "Before you install",
+          title: "Verify the file",
           items: [
-            "Back up important data and confirm boot mode, disk partitions and license terms.",
-            "Always verify the downloaded file against the checksum on the detail page; do not install a file whose checksum does not match.",
-            "Sources may throttle, queue, resize storage or move links; the detail page keeps the currently registered public sources.",
-            "Commercial systems, suites and volume-license content must comply with the vendor's license terms. This site does not provide cracks or license bypasses.",
+            "After downloading, compare the file with the SHA-256 / SHA-512 checksum on the detail page; do not install a mismatched file.",
+            "Mirrors, cloud drives or object-storage shares may throttle or move links; rely on the checksum to detect replaced files.",
           ],
         },
         {
-          title: "Download sources",
+          title: "Commercial systems",
           items: [
-            "Official links: files from the vendor or community repository, where the path and version are easiest to trace.",
-            "Mirrors: public mirrors maintained by universities, vendors or communities to share official bandwidth and improve download speed.",
-            "Cloud drives or object storage shares: some versions are distributed through cloud drives, self-hosted buckets or archive links; access codes and sign-in requirements are recorded when available.",
-            "ISOLib runs routine link reachability checks, but a replaced file must still be detected by its checksum.",
-          ],
-        },
-        {
-          title: "Why some commercial systems do not have an official ISO link",
-          items: [
-            "Windows, Office and other commercial content usually require a subscription, volume license, developer account or media creation tool to obtain the original image.",
-            "Public archives are often cloud drives, object storage or third-party backups. Versions without a reliable public source are not listed.",
-            "This site does not include versions with unverifiable licensing, missing checksums or long-term unclear sources, to avoid distributing unreliable images.",
+            "Windows, Office and similar content usually require a subscription, license or media creation tool to obtain the original image.",
+            "Versions without a reliable public source, missing checksum or unclear long-term status are not listed.",
           ],
         },
       ],
@@ -454,7 +432,7 @@ const en: Dict = {
     title: "About ISOLib",
     lead: (releases: number, links: number, products: number) =>
       `${releases} versions · ${links} links · ${products} products`,
-    lead2: (date: string) => `Check status last updated ${date} (latest check across all download sources)`,
+    lead2: (date: string) => `Check status last updated ${date}`,
     leadFallback: "Index and link checks have been maintained since launch",
     blocks: [
       {
@@ -474,8 +452,8 @@ const en: Dict = {
       {
         title: "Why some sources say “sign in”",
         paragraphs: [
-          "Share pages on Quark, Baidu and Xunlei ask you to sign in before they show a file. A website cannot see whether you hold a paid plan, so the label says “sign in”, not “membership required”.",
-          "Official mirrors are kept only for versions the vendor still publishes; older releases are usually not archived, so they keep cloud-drive copies and checksums only. University and cloud mirrors (TUNA, USTC, Aliyun, Huawei Cloud) serve the same official file directly, so verify its checksum after downloading. 123Pan and Guangya open directly; speed limits are set by each provider.",
+          "Cloud-drive and object-storage share pages may require signing in before showing a file. A website cannot see whether you hold a paid plan, so the label says “sign in”, not “membership required”.",
+          "Official direct links usually cover only versions the vendor still publishes. Public mirrors serve the same official file directly, so verify its checksum after downloading. Cloud-drive sign-in requirements and speed limits depend on each provider.",
         ],
       },
       {
@@ -493,7 +471,7 @@ const en: Dict = {
         ],
       },
     ],
-    outro: "Want to start right away? Go back to the home wizard or check check status.",
+    outro: "Want to start right away? Go back to the home wizard or check the status page.",
     outroHome: "home wizard",
     outroStatus: "check status",
   },
@@ -555,6 +533,45 @@ export const providerNames: Record<Locale, Record<string, string>> = {
     ustc: "中科大镜像站",
     aliyun: "阿里云镜像站",
     huawei: "华为云镜像站",
+    bfsu: "北京外国语大学开源软件镜像站",
+    cqu: "重庆大学开源软件镜像站",
+    hernet: "河南省教科网开源软件镜像站",
+    hit: "哈尔滨工业大学开源镜像站",
+    hust: "华中科技大学开源镜像站",
+    jcut: "荆楚理工学院开源镜像站",
+    jlu: "吉林大学开源镜像站",
+    lzuoss: "兰州大学开源社区镜像站",
+    njtech: "南京工业大学开源软件镜像站",
+    nju: "南京大学开源镜像站",
+    nwafu: "Mirrors@NWAFU",
+    nyist: "南阳理工学院开源软件镜像站",
+    pku: "北京大学开源镜像站",
+    qlut: "齐鲁工业大学开源软件镜像站",
+    sau: "沈阳航空航天大学开源软件镜像站",
+    sdu: "山东大学镜像站",
+    sjtu_siyuan: "SJTUG 思源镜像站",
+    sjtu_zhiyuan: "SJTUG 致远镜像站",
+    sustech: "南方科技大学开源软件镜像站",
+    wsyu: "武昌首义学院开源软件镜像站",
+    xjtu: "西安交通大学软件镜像站",
+    xtom: "XTOM 开源软件镜像站",
+    xtom_ee: "XTOM 开源软件镜像站（爱沙尼亚）",
+    xtom_nl: "XTOM 开源软件镜像站（荷兰）",
+    xtom_sg: "XTOM 开源软件镜像站（新加坡）",
+    zju: "浙江大学开源软件镜像站",
+    bjtu: "北京交通大学自由与开源软件镜像站",
+    bupt: "北京邮电大学开源软件镜像站",
+    byrio: "北京邮电大学开源软件镜像站（BYRIO）",
+    geekpie: "上海科技大学 GeekPie 开源镜像站",
+    tuna_nano: "清华大学开源软件镜像站（NANO 节点）",
+    tuna_neo: "清华大学开源软件镜像站（NEO 节点）",
+    neusoft: "大连东软信息学院开源镜像站",
+    njupt: "南京邮电大学开源软件镜像站",
+    xtom_au: "XTOM 开源软件镜像站（澳大利亚）",
+    xtom_de: "XTOM 开源软件镜像站（德国）",
+    xtom_hk: "XTOM 开源软件镜像站（香港）",
+    xtom_jp: "XTOM 开源软件镜像站（日本）",
+    ynuosa: "云南大学开源镜像站",
     "123": "123 云盘",
     aliyunpan: "阿里云盘",
     quark: "夸克网盘",
@@ -567,11 +584,50 @@ export const providerNames: Record<Locale, Record<string, string>> = {
     pikpak: "PikPak",
   },
   en: {
-    official: "Official mirror",
+    official: "Official direct link",
     tuna: "TUNA mirror",
     ustc: "USTC mirror",
     aliyun: "Aliyun mirror",
     huawei: "Huawei Cloud mirror",
+    bfsu: "BFSU mirror",
+    cqu: "CQU mirror",
+    hernet: "HERNET mirror",
+    hit: "HIT mirror",
+    hust: "HUST mirror",
+    jcut: "JCUT mirror",
+    jlu: "JLU mirror",
+    lzuoss: "LZUOSS mirror",
+    njtech: "NJTech mirror",
+    nju: "NJU mirror",
+    nwafu: "NWAFU mirror",
+    nyist: "NYIST mirror",
+    pku: "PKU mirror",
+    qlut: "QLUT mirror",
+    sau: "SAU mirror",
+    sdu: "SDU mirror",
+    sjtu_siyuan: "SJTUG Siyuan mirror",
+    sjtu_zhiyuan: "SJTUG Zhiyuan mirror",
+    sustech: "SUSTech CRA mirror",
+    wsyu: "WSYU mirror",
+    xjtu: "XJTU mirror",
+    xtom: "XTOM mirror",
+    xtom_ee: "XTOM EE mirror",
+    xtom_nl: "XTOM NL mirror",
+    xtom_sg: "XTOM SG mirror",
+    zju: "ZJU mirror",
+    bjtu: "BJTU mirror",
+    bupt: "BUPT mirror",
+    byrio: "BYRIO mirror",
+    geekpie: "GeekPie mirror",
+    tuna_nano: "TUNA.NANO mirror",
+    tuna_neo: "TUNA.NEO mirror",
+    neusoft: "DNUI mirror",
+    njupt: "NJUPT mirror",
+    xtom_au: "XTOM AU mirror",
+    xtom_de: "XTOM DE mirror",
+    xtom_hk: "XTOM HK mirror",
+    xtom_jp: "XTOM JP mirror",
+    ynuosa: "YNUOSA mirror",
     "123": "123Pan",
     aliyunpan: "Aliyun Drive",
     quark: "Quark",
@@ -608,6 +664,10 @@ export function languageLabel(locale: Locale, code: string, fallback?: string): 
   return byName ?? languageNames[locale][code] ?? fallback ?? code;
 }
 
+const editionNames: Record<string, Record<Locale, string>> = {
+  "DVD (完整)": { cn: "DVD (完整)", en: "DVD (full)" },
+};
+
 /** 少数非数字版本名需要按界面语言改写 */
 const versionNames: Record<string, Record<Locale, string>> = {
   滚动版: { cn: "滚动版", en: "Rolling" },
@@ -615,4 +675,9 @@ const versionNames: Record<string, Record<Locale, string>> = {
 
 export function versionLabel(locale: Locale, version: string): string {
   return versionNames[version]?.[locale] ?? version;
+}
+
+/** 镜像类型名称按界面语言改写；选项值仍保持原始值 */
+export function editionLabel(locale: Locale, edition: string): string {
+  return editionNames[edition]?.[locale] ?? edition;
 }

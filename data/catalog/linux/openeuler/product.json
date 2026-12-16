@@ -3,6 +3,7 @@
   "name": "openEuler",
   "short_name": "openEuler",
   "vendor": "开放原子基金会",
+  "vendor_en": "OpenAtom Foundation",
   "official_url": "https://www.openeuler.org/zh/download/",
   "accent": "#e11d48",
   "mark": "O",

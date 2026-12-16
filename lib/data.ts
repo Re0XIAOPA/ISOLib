@@ -15,7 +15,7 @@ import type {
   SearchEntry,
   SupportStatus,
 } from "./types";
-import { familyText, localeHref, providerNames, type Locale } from "./i18n";
+import { editionLabel, familyText, languageLabel, localeHref, providerNames, type Locale } from "./i18n";
 
 const DATA_ROOT = path.join(process.cwd(), "data");
 const CATALOG_ROOT = path.join(DATA_ROOT, "catalog");
@@ -61,6 +61,7 @@ type ProductDoc = Product & {
   description_en?: string;
   cadence_en?: string;
   tags_en?: string[];
+  vendor_en?: string;
   order?: number;
 };
 
@@ -128,6 +129,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
       tagline: meta.tagline_en ?? meta.tagline,
       description: meta.description_en ?? meta.description,
       cadence: meta.cadence_en ?? meta.cadence,
+      vendor: meta.vendor_en,
     };
 
     const versionsDir = path.join(productDir, "versions");
@@ -201,6 +203,7 @@ type WSpecProduct = {
   order?: number;
   tagline?: string;
   tagline_en?: string;
+  vendor_en?: string;
   description?: string;
   description_en?: string;
   official_url?: string;
@@ -241,6 +244,7 @@ if (statSync(specPath, { throwIfNoEntry: false })) {
       tagline: entry.tagline_en ?? product.tagline,
       description: entry.description_en ?? product.description,
       cadence: entry.cadence ?? "",
+      vendor: entry.vendor_en,
     };
 
     for (const version of entry.versions) {
@@ -440,8 +444,8 @@ export function formatDate(value: string | null | undefined): string {
   return value.slice(0, 10);
 }
 
-export function releaseSummary(release: Release): string {
-  return [release.language_name, release.arch, release.edition]
+export function releaseSummary(release: Release, locale: Locale = "cn"): string {
+  return [languageLabel(locale, release.language, release.language_name), release.arch, editionLabel(locale, release.edition)]
     .filter(Boolean)
     .join(" · ");
 }
@@ -551,7 +555,7 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
       id: release.id,
       type: "release",
       title: versionInName ? name : `${name} ${release.version}`,
-      subtitle: releaseSummary(release),
+      subtitle: releaseSummary(release, locale),
       href: localeHref(locale, releasePath(release)),
       family: product?.family ?? "windows",
       keywords: [
@@ -614,6 +618,7 @@ export function localizedProduct(product: Product, locale: Locale) {
   const overlay = productsEn[product.slug];
   return {
     ...product,
+    vendor: overlay?.vendor ?? product.vendor,
     tagline: overlay?.tagline ?? product.tagline,
     description: overlay?.description ?? product.description,
     cadence: overlay?.cadence ?? product.cadence,

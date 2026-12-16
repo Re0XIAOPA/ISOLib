@@ -86,7 +86,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
 
   // 快捷入口只放公开可见、下载源较稳定的常用系统。
   const pickLabels: Record<string, string> = {};
-  const picks = ["ubuntu", "debian", "fedora-workstation", "arch-linux", "opensuse-leap"]
+  const picks = ["ubuntu", "debian"]
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p): p is (typeof products)[number] => Boolean(p));
 

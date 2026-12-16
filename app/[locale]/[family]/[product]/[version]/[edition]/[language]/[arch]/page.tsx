@@ -16,7 +16,7 @@ import {
   releaseRoute,
   releases,
 } from "@/lib/data";
-import { familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
+import { editionLabel, familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { CopyButton } from "@/components/copy-button";
 import { ProviderBadge } from "@/components/provider-icon";
@@ -72,7 +72,7 @@ export async function generateMetadata({
     },
     openGraph: {
       url: absoluteUrl(localeHref(locale, path)),
-      description: `${languageLabel(locale, release.language, release.language_name)} · ${release.arch} · ${release.edition}`,
+      description: `${languageLabel(locale, release.language, release.language_name)} · ${release.arch} · ${editionLabel(locale, release.edition)}`,
     },
   };
 }
@@ -212,7 +212,7 @@ export default async function ReleasePage({
                 <span className="block text-[0.75rem] font-medium tracking-wide text-ink-400">
                   {dict.release.edition}
                 </span>
-                <span className="mt-0.5 block text-[1rem] text-ink-600">{release.edition}</span>
+                <span className="mt-0.5 block text-[1rem] text-ink-600">{editionLabel(locale, release.edition)}</span>
               </span>
             </span>
             <span className="mt-2 block text-[0.9375rem] text-ink-400">
@@ -249,7 +249,7 @@ export default async function ReleasePage({
                   {release.filename}
                 </p>
               </div>
-              <CopyButton value={release.filename} compact label={dict.release.copyName} />
+              <CopyButton value={release.filename} compact copiedLabel={dict.release.copied} label={dict.release.copyName} />
             </div>
           </div>
 
@@ -272,7 +272,7 @@ export default async function ReleasePage({
             </div>
             <div className="meta-row">
               <dt>{dict.release.edition}</dt>
-              <dd>{release.edition}</dd>
+              <dd>{editionLabel(locale, release.edition)}</dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.language}</dt>
@@ -290,7 +290,7 @@ export default async function ReleasePage({
                 {checksum ? (
                   <span className="meta-code">
                     {checksum}
-                    <CopyButton value={checksum} compact label={`${dict.release.copySha} ${checksumLabel}`} />
+                    <CopyButton value={checksum} compact copiedLabel={dict.release.copied} label={`${dict.release.copySha} ${checksumLabel}`} />
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-amber-600">
@@ -360,7 +360,7 @@ export default async function ReleasePage({
                 <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12px] text-ink-900">
                   {value}
                 </code>
-                <CopyButton value={value} compact label={`${label} ${dict.release.verifyTitle}`} />
+                <CopyButton value={value} compact copiedLabel={dict.release.copied} label={`${label} ${dict.release.verifyTitle}`} />
               </div>
             ))}
           </div>
