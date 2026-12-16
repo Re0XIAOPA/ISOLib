@@ -52,3 +52,139 @@
   line-height: 1.6;
   text-align: center;
 }
+
+/* ---------- 第六轮：产品页逐级选择（语言 → 架构 → 版本类型） ---------- */
+
+.ver-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.ver-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.ver-pick-label {
+  flex: none;
+  width: 4.3rem;
+  color: #8f88b5;
+  font-size: 0.875rem;
+}
+
+.ver-pick-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.ver-pick-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.8rem;
+  border: 1.5px solid #e4ddff;
+  border-radius: 9999px;
+  background: #faf8ff;
+  color: #4a4368;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: none;
+}
+
+.ver-pick-opt:hover {
+  border-color: #b7a9ff;
+}
+
+.ver-pick-opt[data-on] {
+  border-color: #5b4bff;
+  background: #f0edff;
+  color: #5b4bff;
+}
+
+.ver-pick-count {
+  color: #a89fcc;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ver-pick-opt[data-on] .ver-pick-count {
+  color: #8b7bff;
+}
+
+.ver-pick-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid #d9d1ff;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #211c38;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ver-pick-go:hover {
+  border-color: #5b4bff;
+  background: #f7f4ff;
+}
+
+.ver-pick-go-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.1rem;
+  color: #5b4bff;
+  font-size: 0.875rem;
+}
+
+/* ---------- 下载卡：照 os.click 那种“左标签加粗深色 / 右值紫色、行间距宽松” ---------- */
+
+.download-card {
+  border: 1px solid #ece7ff;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.download-card .meta-row {
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.05rem 1.5rem;
+  border-top: 1px solid #f2eeff;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.download-card .meta-row:first-child {
+  border-top: 0;
+}
+
+.download-card .meta-row dt {
+  color: #211c38;
+  font-weight: 700;
+}
+
+.download-card .meta-row dd {
+  color: #5b4bff;
+  font-weight: 600;
+}
+
+.download-card .meta-row dd .text-amber-600 {
+  color: #d97706;
+  font-weight: 600;
+}
+
+.download-card .dl-body {
+  border-top: 1px solid #f2eeff;
+  padding-top: 1.15rem;
+}
