@@ -1,7 +1,7 @@
 {
   "slug": "fedora-workstation",
   "family": "linux",
-  "name": "Fedora Workstation",
+  "name": "Fedora",
   "short_name": "Fedora",
   "vendor": "Fedora Project",
   "official_url": "https://fedoraproject.org/workstation/download",

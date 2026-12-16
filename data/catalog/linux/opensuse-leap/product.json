@@ -1,19 +1,27 @@
 {
   "slug": "opensuse-leap",
-  "name": "openSUSE Leap",
-  "short_name": "Leap",
+  "name": "openSUSE",
+  "short_name": "openSUSE",
   "vendor": "openSUSE",
   "official_url": "https://get.opensuse.org/leap/",
   "accent": "#16a34a",
   "mark": "S",
-  "tagline": "企业级稳定，与 SUSE Linux Enterprise 同源",
-  "tagline_en": "Enterprise-grade and built from the same code base as SLE",
-  "description": "openSUSE Leap 与 SUSE Linux Enterprise 共享代码，配合 YaST 管理工具，适合做服务器与工作站。Offline 镜像是完整离线安装包，Online 镜像只带安装器、装的时候联网下载。",
-  "description_en": "openSUSE Leap shares its code base with SUSE Linux Enterprise and ships the YaST admin tool. The Offline image installs everything without network; the Online image downloads packages during install.",
+  "tagline": "稳定版走 Leap，滚动版走 Tumbleweed",
+  "tagline_en": "Leap for stable releases, Tumbleweed for rolling",
+  "description": "openSUSE 分两条线：Leap 与 SUSE Linux Enterprise 共享代码，适合服务器与工作站；Tumbleweed 是滚动更新版。配合 YaST 管理工具，Offline 镜像是完整离线安装包，Online 镜像只带安装器、装的时候联网下载。",
+  "description_en": "openSUSE ships two lines: Leap shares its code base with SUSE Linux Enterprise, Tumbleweed rolls continuously. With the YaST admin tool; the Offline image installs everything without network while the Online image downloads packages during install.",
   "cadence": "与 SLE 服务包同步，约每年一版",
   "cadence_en": "Aligned with SLE service packs, roughly yearly",
-  "tags": ["企业级", "服务器", "YaST"],
-  "tags_en": ["Enterprise", "Server", "YaST"],
+  "tags": [
+    "企业级",
+    "服务器",
+    "YaST"
+  ],
+  "tags_en": [
+    "Enterprise",
+    "Server",
+    "YaST"
+  ],
   "order": 13,
   "family": "linux",
   "featured": false
