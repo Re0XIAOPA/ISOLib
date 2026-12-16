@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Activity, ChevronRight, ListFilter, Menu, ShieldAlert, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { LOCALES, htmlLang, localeHref, t, type Locale } from "@/lib/i18n";
 import { IsoDisc, Wordmark } from "./logo";
 import { LanguageMenu } from "./language-menu";
@@ -22,12 +22,6 @@ export function TopBar({ locale }: { locale: Locale }) {
     { href: localeHref(locale), label: dict.nav.home },
     { href: localeHref(locale, "changelog"), label: dict.nav.changelog },
     { href: localeHref(locale, "faq"), label: dict.nav.faq },
-  ];
-
-  const secondary = [
-    { href: localeHref(locale, "about"), label: dict.footer.license, icon: ShieldAlert },
-    { href: localeHref(locale, "status"), label: dict.footer.bugs, icon: Activity },
-    { href: localeHref(locale, "status/all"), label: dict.footer.allLinks, icon: ListFilter },
   ];
 
   const isActive = (href: string) =>
@@ -101,23 +95,6 @@ export function TopBar({ locale }: { locale: Locale }) {
                 onClick={() => setOpen(false)}
               >
                 <span className="flex-1">{item.label}</span>
-                <ChevronRight className="size-4 text-ink-300" />
-              </Link>
-            ))}
-          </nav>
-          <div className="mobile-panel-sep" />
-          <nav aria-label="Secondary">
-            {secondary.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="mobile-link"
-                data-active={isActive(item.href)}
-                onClick={() => setOpen(false)}
-              >
-                <item.icon className="size-4 text-ink-400" />
-                <span className="flex-1">{item.label}</span>
-                <ChevronRight className="size-4 text-ink-300" />
               </Link>
             ))}
           </nav>
