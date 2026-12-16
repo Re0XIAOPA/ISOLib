@@ -60,14 +60,14 @@
     "note": "免登录可下载，免费额度够用，国内直连速度好"
   },
   {
-    "id": "quark",
-    "name": "夸克网盘",
-    "short": "夸克",
-    "color": "#06b6d4",
+    "id": "aliyunpan",
+    "name": "阿里云盘",
+    "short": "阿里云盘",
+    "color": "#615ced",
     "kind": "pansite",
     "requires_signin": true,
-    "homepage": "https://pan.quark.cn/",
-    "note": "非会员限速，会员下载速度较快"
+    "homepage": "https://www.alipan.com/",
+    "note": "需登录，非会员不限速额度有限，会员不限速"
   },
   {
     "id": "baidu",
@@ -78,6 +78,16 @@
     "requires_signin": true,
     "homepage": "https://pan.baidu.com/",
     "note": "资源最全，非会员限速明显，建议配合会员使用"
+  },
+  {
+    "id": "quark",
+    "name": "夸克网盘",
+    "short": "夸克",
+    "color": "#06b6d4",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://pan.quark.cn/",
+    "note": "非会员限速，会员下载速度较快"
   },
   {
     "id": "xunlei",
@@ -97,6 +107,46 @@
     "kind": "pansite",
     "requires_signin": false,
     "homepage": "https://www.guangyapan.com/",
-    "note": "新兴网盘，免费用户不限速，适合备用"
+    "note": "免登录下载，免费用户不限速，适合备用"
+  },
+  {
+    "id": "mega",
+    "name": "MEGA",
+    "short": "MEGA",
+    "color": "#d9272e",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://mega.nz/",
+    "note": "海外直链，浏览器内解密下载，国内需代理，免费额度有限"
+  },
+  {
+    "id": "gdrive",
+    "name": "谷歌云盘",
+    "short": "谷歌",
+    "color": "#1a73e8",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://drive.google.com/",
+    "note": "需登录谷歌账号，国内访问需代理，大文件会触发配额限制"
+  },
+  {
+    "id": "terabox",
+    "name": "TeraBox",
+    "short": "TeraBox",
+    "color": "#2f6bff",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://www.terabox.com/",
+    "note": "免费 1TB 空间，海外节点，国内速度一般"
+  },
+  {
+    "id": "pikpak",
+    "name": "PikPak",
+    "short": "PikPak",
+    "color": "#7c3aed",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://mypikpak.com/",
+    "note": "需登录，支持离线秒传与云解压，免费额度每日有限"
   }
 ]
