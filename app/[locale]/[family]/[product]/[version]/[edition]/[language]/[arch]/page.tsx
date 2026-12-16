@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ChevronRight, TriangleAlert } from "lucide-react";
+import { ChevronRight, Download, TriangleAlert } from "lucide-react";
 import {
   findReleaseByRoute,
   formatBytes,
@@ -19,7 +19,7 @@ import {
 import { editionLabel, familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { CopyButton } from "@/components/copy-button";
-import { ProviderBadge } from "@/components/provider-icon";
+import { ProviderIcon } from "@/components/provider-icon";
 import { absoluteUrl } from "@/lib/utils";
 
 // 静态导出只接受已生成的镜像地址；失效或无链接地址直接 404，不在 dev 中抛 500。
@@ -77,12 +77,6 @@ export async function generateMetadata({
   };
 }
 
-const statusTone: Record<string, string> = {
-  active: "text-emerald-600",
-  dead: "text-rose-600",
-  unchecked: "text-amber-600",
-};
-
 export default async function ReleasePage({
   params,
 }: {
@@ -139,24 +133,28 @@ export default async function ReleasePage({
   const linkRow = (link: (typeof groups.direct)[number]) => (
     <div
       key={link.id}
-      className={`flex items-center gap-3 rounded-xl border border-amethyst-100 px-3.5 py-2.5 ${
-        link.status === "dead" ? "opacity-60" : ""
-      }`}
+      className={`source-row ${link.status === "dead" ? "is-dead" : ""}`}
     >
-      <ProviderBadge provider={link.provider} />
+      <span className="source-icon" aria-hidden="true">
+        {link.requires_signin ? (
+          <ProviderIcon provider={link.provider} className="size-[1.15rem]" />
+        ) : (
+          <Download className="size-[1.15rem]" strokeWidth={2.2} />
+        )}
+      </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[0.9375rem] font-semibold text-ink-900">
+          <span className="text-[1rem] font-semibold leading-6 text-ink-900">
             {providerLabel(link.provider, locale)}
+          </span>
+          <span className="source-status" data-status={link.status}>
+            {statusNames[locale][link.status]}
           </span>
           {link.requires_signin ? (
             <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
               {dict.flow.signin}
             </span>
           ) : null}
-          <span className={`text-[11.5px] ${statusTone[link.status]}`}>
-            {statusNames[locale][link.status]}
-          </span>
         </span>
         {link.access_code ? (
           <span className="mt-0.5 block text-[12.5px] text-ink-400">
@@ -167,16 +165,16 @@ export default async function ReleasePage({
         ) : null}
       </span>
       {link.status === "dead" ? (
-        <span className="shrink-0 text-[12px] font-medium text-ink-400">{dict.flow.dead}</span>
+        <span className="shrink-0 text-[13px] font-medium text-ink-400">{dict.flow.dead}</span>
       ) : (
         <a
           href={link.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-primary shrink-0"
+          className="source-download-btn"
         >
-          {dict.flow.open}
-          <ArrowUpRight className="size-3.5" />
+          <Download className="size-4" strokeWidth={2.2} />
+          {dict.flow.download}
         </a>
       )}
     </div>
@@ -242,13 +240,11 @@ export default async function ReleasePage({
 
         <div className="download-card">
           <div className="mb-5">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
-                <p className="mt-1.5 break-all font-mono text-[1.25rem] leading-7 text-ink-900">
-                  {release.filename}
-                </p>
-              </div>
+            <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
+            <div className="mt-1.5 flex items-center justify-between gap-3">
+              <p className="min-w-0 break-all font-mono text-[1.25rem] leading-7 text-ink-900">
+                {release.filename}
+              </p>
               <CopyButton value={release.filename} compact copiedLabel={dict.release.copied} label={dict.release.copyName} />
             </div>
           </div>
@@ -286,10 +282,12 @@ export default async function ReleasePage({
             </div>
             <div className="meta-row">
               <dt>{checksumLabel}</dt>
-              <dd>
+              <dd className={checksum ? "is-wrap" : undefined}>
                 {checksum ? (
                   <span className="meta-code">
-                    {checksum}
+                    <span className="meta-code-text" title={checksum}>
+                      {checksum}
+                    </span>
                     <CopyButton value={checksum} compact copiedLabel={dict.release.copied} label={`${dict.release.copySha} ${checksumLabel}`} />
                   </span>
                 ) : (
@@ -324,14 +322,14 @@ export default async function ReleasePage({
             <p className="text-[1rem] font-bold text-amethyst-600">
               {dict.release.freeSources(groups.direct.length)}
             </p>
-            <div className="mt-3 space-y-2">{groups.direct.map(linkRow)}</div>
+            <div className="source-list mt-3">{groups.direct.map(linkRow)}</div>
 
             {groups.signin.length ? (
               <>
                 <p className="mt-6 text-[0.8125rem] font-semibold text-amethyst-600">
                   {dict.release.memberSources(groups.signin.length)}
                 </p>
-                <div className="mt-3 space-y-2">{groups.signin.map(linkRow)}</div>
+                <div className="source-list mt-3">{groups.signin.map(linkRow)}</div>
               </>
             ) : null}
 

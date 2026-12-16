@@ -45,11 +45,13 @@ export function CopyButton({
       className={cn(
         variant === "primary"
           ? "btn-primary shrink-0 transition-transform active:scale-[0.98]"
-          : "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2 py-1 text-[11px] font-medium text-amethyst-600 transition-[color,background-color,border-color,transform] hover:border-amethyst-400 hover:bg-amethyst-100 active:scale-[0.94] active:border-amethyst-400 active:bg-amethyst-100",
+          : compact
+            ? "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-amethyst-200 bg-amethyst-50 text-amethyst-600 transition-[color,background-color,border-color,transform] hover:border-amethyst-400 hover:bg-amethyst-100 active:scale-[0.94] active:border-amethyst-400 active:bg-amethyst-100"
+            : "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amethyst-200 bg-amethyst-50 px-2.5 py-1.5 text-xs font-medium text-amethyst-600 transition-[color,background-color,border-color,transform] hover:border-amethyst-400 hover:bg-amethyst-100 active:scale-[0.94] active:border-amethyst-400 active:bg-amethyst-100",
         className,
       )}
     >
-      <Copy className="size-3.5" />
+      <Copy className="size-4" />
       {(!compact || variant === "primary") && <span>{label}</span>}
     </button>
   );

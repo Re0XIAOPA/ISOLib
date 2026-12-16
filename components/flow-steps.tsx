@@ -919,10 +919,10 @@ export function FlowSteps({
     metaRows.push({
       label: digestLabel,
       value: digest ? (
-        <span className="flex min-w-0 items-center justify-end gap-2">
+        <span className="flex min-w-0 items-center justify-end gap-2.5">
           <span
             title={digest}
-            className="min-w-0 truncate font-mono text-[0.9375rem] leading-6 tracking-tight"
+            className="min-w-0 truncate font-mono text-[1.25rem] leading-8 tracking-tight"
           >
             {digest}
           </span>
@@ -1099,22 +1099,16 @@ export function FlowSteps({
                     type="button"
                     data-selected={vkey === group.key}
                     onClick={() => chooseVersion(group)}
-                    className="option-pill items-start"
+                    className="option-pill option-pill-stacked"
                   >
-                    <span className="option-radio mt-1.5" />
-                    <span className="flex min-w-0 flex-1 items-center gap-3">
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-bold">
-                          {versionLabel(locale, group.version)}
-                        </span>
-                        {sub ? (
-                          <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                            {sub}
-                          </span>
-                        ) : null}
+                    <span className="option-head">
+                      <span className="option-radio" />
+                      <span className="min-w-0 flex-1 font-bold">
+                        {versionLabel(locale, group.version)}
                       </span>
                       {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                     </span>
+                    {sub ? <span className="option-sub">{sub}</span> : null}
                   </button>
                 );
               })
@@ -1177,17 +1171,13 @@ export function FlowSteps({
                       type="button"
                       data-selected={picks[attr] === item.value}
                       onClick={() => setPicks((prev) => ({ ...prev, [attr]: item.value }))}
-                      className="option-pill items-start"
+                      className="option-pill option-pill-stacked"
                     >
-                      <span className="option-radio mt-1.5" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-bold">{label}</span>
-                        {note ? (
-                          <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                            {note}
-                          </span>
-                        ) : null}
+                      <span className="option-head">
+                        <span className="option-radio" />
+                        <span className="min-w-0 flex-1 font-bold">{label}</span>
                       </span>
+                      {note ? <span className="option-sub">{note}</span> : null}
                     </button>
                   );
                 })}

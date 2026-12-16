@@ -519,9 +519,32 @@ button:disabled {
   border-color: var(--color-amethyst-800);
 }
 
-/* 带副标题的选项让单选框对齐第一行文字（globals 里的 align-items 会压过 Tailwind 的 items-start） */
+/* 带副标题的选项：单选框和第一行标题一起垂直居中，副标题另起一行，不再用 margin 硬顶 */
 .option-pill.items-start {
   align-items: flex-start;
+}
+
+.option-pill-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.option-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.option-sub {
+  display: block;
+  padding-left: calc(1rem + 0.625rem);
+  color: var(--color-ink-400);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5rem;
 }
 
 .option-pill[data-selected="true"] {
@@ -818,6 +841,28 @@ button:disabled {
   line-height: 1.75rem;
 }
 
+/* 下载卡里的信息行：给数值列留出足够宽度，校验码才能完整换行显示 */
+.download-card .meta-row {
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.8rem 0;
+}
+
+.download-card .meta-row dt {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.download-card .meta-row dd {
+  min-width: 0;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
 .meta-row:last-child {
   border-bottom: 0;
 }
@@ -838,17 +883,127 @@ button:disabled {
 }
 
 .meta-code {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  min-width: 0;
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  font-size: 1.25rem;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+}
+
+.meta-code-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 
 .meta-code > button {
-  align-self: flex-start;
+  flex: none;
+  align-self: center;
+}
+
+/* 下载来源卡片 */
+.source-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+  padding: 0.7rem 0.75rem;
+  border: 1.5px solid #ebe5ff;
+  border-radius: 0.95rem;
+  background: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.source-row:hover {
+  border-color: #cbbfff;
+  background: #fbf9ff;
+  box-shadow: 0 10px 22px -18px rgb(59 44 190 / 0.55);
+}
+
+.source-row.is-dead {
+  opacity: 0.6;
+}
+
+.source-icon {
+  display: grid;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 0.75rem;
+  background: #f1edff;
+  color: var(--color-amethyst-500);
+}
+
+.source-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #ecfdf3;
+  color: #15803d;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35rem;
+  white-space: nowrap;
+}
+
+.source-status[data-status="unchecked"] {
+  background: #fff7e6;
+  color: #b45309;
+}
+
+.source-status[data-status="dead"] {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.source-download-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.75rem;
+  background: var(--color-amethyst-500);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.source-download-btn:hover {
+  background: var(--color-amethyst-800);
+}
+
+.source-download-btn:active {
+  transform: scale(0.96);
+}
+
+@media (min-width: 768px) {
+  .source-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .download-card .meta-row {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.55rem 0.7rem;
+  }
 }
 
 .dl-body {

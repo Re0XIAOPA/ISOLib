@@ -181,22 +181,16 @@ export function ProductFlow({
                 type="button"
                 data-selected={versionKey === group.key}
                 onClick={() => chooseVersion(group)}
-                className="option-pill items-start"
+                className="option-pill option-pill-stacked"
               >
-                <span className="option-radio mt-1.5" />
-                <span className="flex min-w-0 flex-1 items-center gap-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold">
-                      {versionLabel(locale, group.version)}
-                    </span>
-                    {sub ? (
-                      <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                        {sub}
-                      </span>
-                    ) : null}
+                <span className="option-head">
+                  <span className="option-radio" />
+                  <span className="min-w-0 flex-1 font-bold">
+                    {versionLabel(locale, group.version)}
                   </span>
                   {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                 </span>
+                {sub ? <span className="option-sub">{sub}</span> : null}
               </button>
             );
           })}
@@ -218,17 +212,13 @@ export function ProductFlow({
                   type="button"
                   data-selected={activeEdition === item.value}
                   onClick={() => chooseEdition(item.value)}
-                  className="option-pill items-start"
+                  className="option-pill option-pill-stacked"
                 >
-                  <span className="option-radio mt-1.5" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{editionLabel(locale, item.value)}</span>
-                    {note ? (
-                      <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                        {note}
-                      </span>
-                    ) : null}
+                  <span className="option-head">
+                    <span className="option-radio" />
+                    <span className="min-w-0 flex-1 font-bold">{editionLabel(locale, item.value)}</span>
                   </span>
+                  {note ? <span className="option-sub">{note}</span> : null}
                 </button>
               );
             })}
@@ -250,15 +240,13 @@ export function ProductFlow({
                   type="button"
                   data-selected={activeArch === item.value}
                   onClick={() => setPicks((prev) => ({ ...prev, arch: item.value }))}
-                  className="option-pill items-start"
+                  className="option-pill option-pill-stacked"
                 >
-                  <span className="option-radio mt-1.5" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{archText(item.value)}</span>
-                    <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                      {dict.flow.variantCount(item.count)}
-                    </span>
+                  <span className="option-head">
+                    <span className="option-radio" />
+                    <span className="min-w-0 flex-1 font-bold">{archText(item.value)}</span>
                   </span>
+                  <span className="option-sub">{dict.flow.variantCount(item.count)}</span>
                 </button>
               );
             })}
