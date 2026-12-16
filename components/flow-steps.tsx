@@ -696,7 +696,7 @@ export function FlowSteps({
   );
 
   const familyName = families.find((item) => item.id === family)?.name ?? "";
-  const familyProducts = (family ? products.filter((p) => p.family === family) : []).sort(
+  const familyProducts = (family ? products.filter((p) => p.family === family) : []).slice().sort(
     (a, b) => (family === "linux" ? a.name.localeCompare(b.name, "en") : 0),
   );
   const osGroups = {
@@ -910,9 +910,10 @@ export function FlowSteps({
     for (const attr of stepAttrs) {
       metaRows.push({ label: attrLabel(attr), value: attrDisplay(attr, release[attr]) });
     }
-    // 有的发行版只发布 SHA-512（例如 openSUSE Leap），那就把这行换成 SHA-512，而不是显示“未收录”
+    // 只有官方真的只发 SHA-512（例如 openSUSE Leap）时才把行名改成 SHA-512，
+    // 其余没有校验码的条目（Windows 新骨架、待补的 Linux）一律叫 SHA-256，避免显示成“SHA-512 未收录”
     const digest = release.sha256 ?? release.sha512 ?? null;
-    const digestLabel = release.sha256 ? dict.release.sha : "SHA-512";
+    const digestLabel = release.sha512 && !release.sha256 ? "SHA-512" : dict.release.sha;
     metaRows.push({
       label: digestLabel,
       value: digest ? (
@@ -1240,9 +1241,7 @@ export function FlowSteps({
                   ) : null}
                 </>
               ) : (
-                <p className="option-pill cursor-default justify-center text-ink-400">
-                  {dict.flow.dead}
-                </p>
+                <p className="dl-empty">{dict.status.noLinks}</p>
               )}
             </div>
           </div>
