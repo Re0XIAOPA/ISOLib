@@ -73,6 +73,7 @@ type VariantDoc = {
   filename: string;
   size_bytes: number;
   sha256: string | null;
+  sha512?: string | null;
   sha1: string | null;
   latest?: boolean;
   official_url: string;
@@ -94,11 +95,17 @@ const productList: Product[] = [];
 const productsEn: Record<string, ProductEn> = {};
 const releaseList: Release[] = [];
 const linkList: Link[] = [];
+/** 产品排序权重：目录型产品取 product.json 的 order，展开型产品取清单里的 order */
+const orderBySlug: Record<string, number> = {};
+/** 官方只发 SHA-512 的文件（如 openSUSE Leap）单独记一份，用于巡检页的“缺校验码”统计 */
+const sha512ByVariant: Record<string, string | null> = {};
 
 for (const family of listDirs(CATALOG_ROOT)) {
   for (const slug of listDirs(path.join(CATALOG_ROOT, family))) {
     const productDir = path.join(CATALOG_ROOT, family, slug);
-    const meta = readJson<ProductDoc>(path.join(productDir, "product.json"));
+    const productFile = path.join(productDir, "product.json");
+    if (!statSync(productFile, { throwIfNoEntry: false })) continue;
+    const meta = readJson<ProductDoc>(productFile);
     const product: Product = {
       slug: meta.slug,
       name: meta.name,
@@ -115,6 +122,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
       mark: meta.mark,
     };
     productList.push(product);
+    orderBySlug[product.slug] = meta.order ?? 0;
     productsEn[product.slug] = {
       tagline: meta.tagline_en ?? meta.tagline,
       description: meta.description_en ?? meta.description,
@@ -147,6 +155,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
           official_url: variant.official_url,
           notes: variant.notes,
         });
+        sha512ByVariant[variant.id] = variant.sha512 ?? null;
         for (const link of variant.links ?? []) {
           linkList.push({ ...link, release_id: variant.id });
         }
@@ -155,11 +164,121 @@ for (const family of listDirs(CATALOG_ROOT)) {
   }
 }
 
-productList.sort((a, b) => {
-  const orderA = readJson<ProductDoc>(path.join(CATALOG_ROOT, a.family, a.slug, "product.json")).order ?? 0;
-  const orderB = readJson<ProductDoc>(path.join(CATALOG_ROOT, b.family, b.slug, "product.json")).order ?? 0;
-  return orderA - orderB;
-});
+/**
+ * Windows 全量目录用一份紧凑清单（data/site/windows-catalog.json）展开成产品与版本：
+ * 一百多个 ISO 逐建目录并无意义，而且同一版本只是“消费者 / 商业 × x64 / x86 / Arm64”的笛卡尔积。
+ * 这里按“产品 → 版本 → 版本类型 × 架构 × 语言”生成，文件名 / 体积 / SHA / 链接默认留空，
+ * 站长在清单里补 links 就会出现在下载步骤，没补的版本自然显示为没有可用来源、不可选。
+ */
+type WSpecEdition = { name: string; note?: string };
+type WSpecLanguage = { code: string; name: string };
+type WSpecVersion = {
+  slug: string;
+  version: string;
+  build?: string;
+  channel?: string;
+  support_status?: SupportStatus;
+  release_date?: string;
+  eol?: string | null;
+  editions?: WSpecEdition[];
+  archs?: string[];
+  languages?: WSpecLanguage[];
+  latest?: boolean;
+  links?: Omit<Link, "release_id">[];
+};
+type WSpecProduct = {
+  slug: string;
+  name: string;
+  short_name?: string;
+  mark?: string;
+  accent?: string;
+  order?: number;
+  tagline?: string;
+  tagline_en?: string;
+  description?: string;
+  description_en?: string;
+  official_url?: string;
+  tags?: string[];
+  tags_en?: string[];
+  featured?: boolean;
+  cadence?: string;
+  defaults?: { editions?: WSpecEdition[]; archs?: string[]; languages?: WSpecLanguage[] };
+  versions: WSpecVersion[];
+};
+type WSpec = { defaults?: { languages?: WSpecLanguage[] }; products: WSpecProduct[] };
+
+const specPath = path.join(SITE_ROOT, "windows-catalog.json");
+if (statSync(specPath, { throwIfNoEntry: false })) {
+  const spec = readJson<WSpec>(specPath);
+  const fallbackLanguages: WSpecLanguage[] = spec.defaults?.languages ?? [{ code: "zh-CN", name: "简体中文" }];
+  const used = new Set(productList.map((item) => item.slug));
+  for (const entry of spec.products) {
+    if (used.has(entry.slug)) continue;
+    const product: Product = {
+      slug: entry.slug,
+      name: entry.name,
+      short_name: entry.short_name ?? entry.name,
+      family: "windows",
+      vendor: "Microsoft",
+      tagline: entry.tagline ?? entry.name,
+      description: entry.description ?? entry.tagline ?? entry.name,
+      official_url: entry.official_url ?? "https://www.microsoft.com/zh-cn/software-download",
+      accent: entry.accent ?? "#0ea5e9",
+      cadence: entry.cadence ?? "",
+      tags: entry.tags ?? [],
+      featured: Boolean(entry.featured),
+      mark: entry.mark ?? entry.name.slice(0, 2),
+    };
+    productList.push(product);
+    orderBySlug[product.slug] = entry.order ?? 0;
+    productsEn[product.slug] = {
+      tagline: entry.tagline_en ?? product.tagline,
+      description: entry.description_en ?? product.description,
+      cadence: entry.cadence ?? "",
+    };
+
+    for (const version of entry.versions) {
+      const editions = version.editions ?? entry.defaults?.editions ?? [{ name: "多版本合集" }];
+      const archs = version.archs ?? entry.defaults?.archs ?? ["x64"];
+      const languages = version.languages ?? entry.defaults?.languages ?? fallbackLanguages;
+      editions.forEach((edition, editionIndex) => {
+        for (const arch of archs) {
+          for (const language of languages) {
+            const langTag = language.code.toLowerCase().replace(/[^a-z0-9]+/g, "");
+            const id = `${entry.slug}-${version.slug}-${arch}-${langTag}-${editionIndex + 1}`;
+            releaseList.push({
+              id,
+              product_slug: product.slug,
+              version: version.version,
+              build: version.build ?? "",
+              channel: (version.channel ?? "GAC") as Channel,
+              edition: edition.name,
+              language: language.code,
+              language_name: language.name,
+              arch,
+              filename: "",
+              size_bytes: 0,
+              sha256: null,
+              sha1: null,
+              release_date: version.release_date ?? "",
+              eol: version.eol ?? null,
+              support_status: version.support_status ?? "supported",
+              latest: Boolean(version.latest),
+              official_url: product.official_url,
+              notes: edition.note,
+            });
+            sha512ByVariant[id] = null;
+            for (const link of version.links ?? []) {
+              linkList.push({ ...link, id: `${link.id}-${id}`, release_id: id });
+            }
+          }
+        }
+      });
+    }
+  }
+}
+
+productList.sort((a, b) => (orderBySlug[a.slug] ?? 0) - (orderBySlug[b.slug] ?? 0));
 
 export const products = productList;
 export const releases = releaseList.slice().sort((a, b) => {
@@ -170,6 +289,8 @@ export const releases = releaseList.slice().sort((a, b) => {
     if (langRank(a) !== langRank(b)) return langRank(a) - langRank(b);
     return a.id.localeCompare(b.id);
   }
+  if (!a.release_date) return 1;
+  if (!b.release_date) return -1;
   return a.release_date < b.release_date ? 1 : -1;
 });
 export const links = linkList;
@@ -254,6 +375,24 @@ export function getStats() {
   };
 }
 
+/** 是否有校验码（SHA-256 或只有 SHA-512） */
+export function digestOf(releaseId: string): { sha256: string | null; sha512: string | null } {
+  const release = releaseMap.get(releaseId);
+  return { sha256: release?.sha256 ?? null, sha512: sha512ByVariant[releaseId] ?? null };
+}
+
+/** 巡检页用的校验码覆盖情况：哪些产品还有镜像没补 SHA，分别缺多少 */
+export function shaAudit() {
+  const missingList = releases.filter((r) => !r.sha256 && !sha512ByVariant[r.id]);
+  const sha512Only = releases.filter((r) => !r.sha256 && Boolean(sha512ByVariant[r.id])).length;
+  const counts = new Map<string, number>();
+  for (const item of missingList) counts.set(item.product_slug, (counts.get(item.product_slug) ?? 0) + 1);
+  const rows = products
+    .filter((product) => (counts.get(product.slug) ?? 0) > 0)
+    .map((product) => ({ slug: product.slug, name: product.name, count: counts.get(product.slug) ?? 0 }));
+  return { total: releases.length, missing: missingList.length, sha512Only, rows };
+}
+
 export function lastCheckedAt(): string | null {
   const dates = links
     .map((l) => l.last_checked_at)
@@ -263,6 +402,8 @@ export function lastCheckedAt(): string | null {
 }
 
 export function formatBytes(bytes: number): string {
+  // 还没登记体积的条目（例如刚建好的 Windows 骨架）显示破折号，而不是 “0 MB”
+  if (!bytes || bytes <= 0) return "—";
   const gb = bytes / 1024 ** 3;
   if (gb >= 1) return `${gb.toFixed(gb >= 10 ? 1 : 2)} GB`;
   const mb = bytes / 1024 ** 2;
