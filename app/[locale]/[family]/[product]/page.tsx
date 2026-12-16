@@ -15,6 +15,7 @@ import {
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
+import { VersionPicker } from "@/components/version-picker";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
 
@@ -112,7 +113,7 @@ export default async function ProductPage({
             </p>
           </div>
           <div className="shrink-0 text-right text-[1rem] text-ink-400">
-            ≈ {formatBytes(lead.size_bytes)}
+            {lead.size_bytes > 0 ? `≈ ${formatBytes(lead.size_bytes)}` : "—"}
             {lead.eol ? (
               <span className="mt-1 block text-[0.9375rem]">
                 {dict.release.supportUntil} {formatDate(lead.eol)}
@@ -120,26 +121,22 @@ export default async function ProductPage({
             ) : null}
           </div>
         </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {items.map((release) => (
-            <Link
-              key={release.id}
-              href={localeHref(locale, releasePath(release))}
-              className="version-tile justify-between text-left"
-            >
-              <span className="min-w-0">
-                <span className="block">{languageLabel(locale, release.language, release.language_name)}</span>
-                <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
-                  {dict.release.arch} {release.arch}
-                </span>
-                <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
-                  {dict.release.edition} {release.edition}
-                </span>
-              </span>
-              <ChevronRight className="size-3.5 shrink-0 text-amethyst-400" />
-            </Link>
-          ))}
-        </div>
+        <VersionPicker
+          options={items.map((release) => ({
+            id: release.id,
+            language: release.language,
+            languageName: languageLabel(locale, release.language, release.language_name),
+            arch: release.arch,
+            edition: release.edition,
+            href: localeHref(locale, releasePath(release)),
+          }))}
+          labels={{
+            language: dict.release.language,
+            arch: dict.release.arch,
+            edition: dict.release.edition,
+          }}
+          goText={locale === "cn" ? "打开镜像" : "Open image"}
+        />
       </div>
     );
   };
