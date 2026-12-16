@@ -351,6 +351,7 @@ function ServerPicker({
   activeId,
   bestId,
   msMap,
+  probing,
   onPick,
   onReprobe,
 }: {
@@ -363,6 +364,7 @@ function ServerPicker({
     drive: string;
     all: string;
     more: string;
+    measuring: string;
     search: string;
     foot: string;
   };
@@ -370,12 +372,14 @@ function ServerPicker({
   activeId: string;
   bestId: string | null;
   msMap: Record<string, number | null>;
+  probing: boolean;
   onPick: (id: string) => void;
   onReprobe: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [q, setQ] = useState("");
+  const [folded, setFolded] = useState<Record<string, boolean>>({});
   const box = useRef<HTMLDivElement | null>(null);
   const active = sources.find((item) => item.id === activeId) ?? sources[0];
 
@@ -481,7 +485,11 @@ function ServerPicker({
       >
         <span className="dl-src-host">{active?.host ?? ""}</span>
         {activeId === bestId ? <span className="dl-src-flag">{labels.fastest}</span> : null}
-        {msText(activeMs) ? <span className="dl-src-ms">{msText(activeMs)}</span> : null}
+        {probing && typeof activeMs !== "number" ? (
+          <span className="dl-src-ms">{labels.measuring}</span>
+        ) : msText(activeMs) ? (
+          <span className="dl-src-ms">{msText(activeMs)}</span>
+        ) : null}
         <ChevronDown className={open ? "dl-src-caret is-open" : "dl-src-caret"} />
       </button>
 
@@ -518,18 +526,41 @@ function ServerPicker({
                 onChange={(event) => setQ(event.target.value)}
                 autoFocus
               />
-              <button type="button" className="dl-sheet-retry" onClick={onReprobe}>
-                {labels.more}
+              <button
+                type="button"
+                className="dl-sheet-retry"
+                onClick={onReprobe}
+                disabled={probing}
+                data-busy={probing || undefined}
+              >
+                {probing ? labels.measuring : labels.more}
               </button>
             </div>
             <div className="dl-sheet-body">
               {groups.map((group) => (
-                <section key={group.id} className="dl-sheet-group">
+                <section
+                  key={group.id}
+                  className="dl-sheet-group"
+                  data-folded={folded[group.id] ? "true" : undefined}
+                >
                   <h4>
-                    {group.label}
-                    <span>{group.items.length}</span>
+                    <button
+                      type="button"
+                      className="dl-sheet-fold"
+                      aria-expanded={!folded[group.id]}
+                      onClick={() =>
+                        setFolded((prev) => ({ ...prev, [group.id]: !prev[group.id] }))
+                      }
+                    >
+                      {group.label}
+                      <span>{group.items.length}</span>
+                      <ChevronDown
+                        style={{ transform: folded[group.id] ? "rotate(-90deg)" : "none" }}
+                        className="dl-sheet-fold-caret"
+                      />
+                    </button>
                   </h4>
-                  {group.items.map((item) =>
+                  {(folded[group.id] ? [] : group.items).map((item) =>
                     row(item, () => {
                       onPick(item.id);
                       setSheet(false);
@@ -652,6 +683,7 @@ export function FlowSteps({
   const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
   const [linkId, setLinkId] = useState<string | null>(null);
   const [msMap, setMsMap] = useState<Record<string, number | null>>({});
+  const [probing, setProbing] = useState(false);
   const [probeTick, setProbeTick] = useState(0);
 
   const stageRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -824,9 +856,11 @@ export function FlowSteps({
     const targets = sources.filter((item) => item.kind !== "pansite" && item.status !== "dead");
     if (!targets.length) {
       setMsMap({});
+      setProbing(false);
       return;
     }
     let alive = true;
+    setProbing(true);
     setMsMap((prev) => {
       const next: Record<string, number | null> = {};
       for (const item of targets) if (item.id in prev) next[item.id] = prev[item.id];
@@ -837,6 +871,7 @@ export function FlowSteps({
       const next: Record<string, number | null> = {};
       for (const item of results) next[item.id] = item.ms;
       setMsMap(next);
+      setProbing(false);
     });
     return () => {
       alive = false;
@@ -881,15 +916,20 @@ export function FlowSteps({
     metaRows.push({
       label: digestLabel,
       value: digest ? (
-        <span className="flex items-center justify-end gap-2">
-          <span className="break-all font-mono text-[0.75rem] leading-5 tracking-tight">{digest}</span>
+        <span className="flex min-w-0 items-center justify-end gap-2">
+          <span
+            title={digest}
+            className="min-w-0 truncate font-mono text-[0.9375rem] leading-6 tracking-tight"
+          >
+            {digest}
+          </span>
           <CopyButton value={digest} compact label={dict.release.copySha} />
         </span>
       ) : (
         <span className="text-amber-600">{dict.release.shaMissing}</span>
       ),
     });
-    metaRows.push({ label: dict.release.size, value: release.size });
+    metaRows.push({ label: locale === "cn" ? "大小" : "Size", value: release.size });
   }
 
   return (
@@ -1175,6 +1215,7 @@ export function FlowSteps({
                           drive: locale === "cn" ? "网盘" : "Drive",
                           all: locale === "cn" ? "全部镜像共 {n} 个" : "All {n} mirrors",
                           more: locale === "cn" ? "重新测速" : "Re-measure",
+                          measuring: locale === "cn" ? "测速中…" : "Measuring…",
                           search: locale === "cn" ? "搜索镜像站或域名" : "Search mirrors",
                           foot:
                             locale === "cn"
@@ -1185,6 +1226,7 @@ export function FlowSteps({
                         activeId={activeSource.id}
                         bestId={bestId}
                         msMap={msMap}
+                        probing={probing}
                         onPick={(id) => setLinkId(id)}
                         onReprobe={() => setProbeTick((v) => v + 1)}
                       />
