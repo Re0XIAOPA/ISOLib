@@ -70,7 +70,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const path = releasePath(release);
       entries.push({
         url: url(locale, path),
-        lastModified: new Date(`${release.release_date}T00:00:00+08:00`),
+        // 还没登记发布日期的条目（Windows 新骨架）不能直接 new Date("")，否则 sitemap 整个导出直接失败
+        lastModified: release.release_date
+          ? new Date(`${release.release_date}T00:00:00+08:00`)
+          : updated,
         changeFrequency: "monthly",
         priority: 0.7,
         alternates: alternates(path),
