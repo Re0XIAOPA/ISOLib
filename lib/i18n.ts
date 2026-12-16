@@ -145,7 +145,48 @@ const cn = {
     allTitle: "全部镜像",
     allLead: "左侧按产品筛选，右侧展开版本即可查看每个下载源与巡检状态。",
     filterByProduct: "按产品筛选",
-    filterAll: "全部产品",
+    filterAll: "README",
+    readme: {
+      title: "README · 全部镜像说明",
+      intro:
+        "本页收录可公开获取的操作系统与办公套件离线安装镜像。ISOLib 只整理文件名、版本、架构、校验码和下载来源，不直接托管 ISO 文件。",
+      sections: [
+        {
+          title: "系统镜像是什么",
+          items: [
+            "系统镜像是可写入 U 盘、光盘或虚拟机的离线安装包，通常为 .iso 格式。",
+            "每条记录包含产品名称、版本、镜像类型、系统架构、语言、文件名、大小与 SHA-256 / SHA-512 校验码。",
+            "下载前请确认架构（amd64 / x86_64、arm64、aarch64 等）和语言与目标设备一致。",
+          ],
+        },
+        {
+          title: "使用前注意事项",
+          items: [
+            "安装前请备份重要数据，并确认设备启动方式、磁盘分区和授权许可。",
+            "下载完成后务必对照详情页校验码核对文件；校验码不一致时不要安装。",
+            "镜像来源可能出现限速、排队、容量调整或链接迁移，详情页会保留当前已登记的公开来源。",
+            "商业系统、办公套件和批量授权内容需遵守对应厂商的许可条款，本站不提供破解或绕过授权。",
+          ],
+        },
+        {
+          title: "下载来源说明",
+          items: [
+            "官方直链：由系统厂商或社区官方仓库提供，文件路径与版本最容易追溯。",
+            "镜像站：高校、厂商或社区维护的公开镜像，通常用于分担官方带宽和加速下载。",
+            "网盘或对象存储分享：部分版本通过网盘、自建储存桶或归档链接分发，页面会保留访问码和登录要求等说明。",
+            "ISOLib 只对链接可访问性做例行巡检；文件是否被替换，仍需以校验码为准。",
+          ],
+        },
+        {
+          title: "为什么部分商业系统没有官方 ISO 直链",
+          items: [
+            "Windows、Office 等商业内容通常需要订阅、批量授权、开发者账户或媒体创建工具才能获取原始镜像。",
+            "公开网络中常见的归档多为网盘、对象存储或第三方备份；未登记公开可靠来源的版本不会进入公开列表。",
+            "本站不收录无法核对授权来源、无法提供校验码或来源状态长期不明的版本，避免把不可靠镜像分发给用户。",
+          ],
+        },
+      ],
+    },
     file: "文件",
     date: "日期",
     size: "大小",
@@ -358,7 +399,48 @@ const en: Dict = {
     allTitle: "All images",
     allLead: "Filter by product on the left, then expand a version to inspect every source and its status.",
     filterByProduct: "Filter by product",
-    filterAll: "All products",
+    filterAll: "README",
+    readme: {
+      title: "README · All image notes",
+      intro:
+        "This page indexes publicly available offline installers for operating systems and office suites. ISOLib records filenames, versions, architectures, checksums and download sources; it does not host ISO files.",
+      sections: [
+        {
+          title: "What an image is",
+          items: [
+            "A system image is an offline installer that can be written to a USB drive, disc or virtual machine, usually in .iso format.",
+            "Each record includes product, version, image type, architecture, language, filename, size and SHA-256 / SHA-512 checksum.",
+            "Confirm that the architecture (amd64 / x86_64, arm64, aarch64, etc.) and language match the target device before downloading.",
+          ],
+        },
+        {
+          title: "Before you install",
+          items: [
+            "Back up important data and confirm boot mode, disk partitions and license terms.",
+            "Always verify the downloaded file against the checksum on the detail page; do not install a file whose checksum does not match.",
+            "Sources may throttle, queue, resize storage or move links; the detail page keeps the currently registered public sources.",
+            "Commercial systems, suites and volume-license content must comply with the vendor's license terms. This site does not provide cracks or license bypasses.",
+          ],
+        },
+        {
+          title: "Download sources",
+          items: [
+            "Official links: files from the vendor or community repository, where the path and version are easiest to trace.",
+            "Mirrors: public mirrors maintained by universities, vendors or communities to share official bandwidth and improve download speed.",
+            "Cloud drives or object storage shares: some versions are distributed through cloud drives, self-hosted buckets or archive links; access codes and sign-in requirements are recorded when available.",
+            "ISOLib runs routine link reachability checks, but a replaced file must still be detected by its checksum.",
+          ],
+        },
+        {
+          title: "Why some commercial systems do not have an official ISO link",
+          items: [
+            "Windows, Office and other commercial content usually require a subscription, volume license, developer account or media creation tool to obtain the original image.",
+            "Public archives are often cloud drives, object storage or third-party backups. Versions without a reliable public source are not listed.",
+            "This site does not include versions with unverifiable licensing, missing checksums or long-term unclear sources, to avoid distributing unreliable images.",
+          ],
+        },
+      ],
+    },
     file: "File",
     date: "Date",
     size: "Size",

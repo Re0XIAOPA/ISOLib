@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import {
-  formatDate,
   getProduct,
   getProductReleases,
   localizedProduct,
@@ -14,7 +13,7 @@ import {
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
-import { VersionPicker } from "@/components/version-picker";
+import { ProductFlow } from "@/components/product-flow";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
 
@@ -66,8 +65,6 @@ export default async function ProductPage({
   const local = localizedProduct(product, locale);
   const familyMeta = familyText[locale][product.family as Family];
   const releaseList = getProductReleases(slug);
-  const supported = releaseList.filter((r) => r.support_status === "supported");
-  const discontinued = releaseList.filter((r) => r.support_status === "discontinued");
   const others = products.filter((p) => p.family === product.family && p.slug !== slug);
   const versionCount = new Set(releaseList.map((r) => `${r.version}::${r.build}`)).size;
 
@@ -84,62 +81,41 @@ export default async function ProductPage({
     })),
   };
 
-  // 同一版本的多语言 / 多架构合并成一行，语言标签单独进入具体镜像
-  const groupsOf = (list: typeof releaseList) => {
-    const map = new Map<string, typeof releaseList>();
-    for (const release of list) {
-      const key = `${release.version}::${release.build}`;
-      map.set(key, [...(map.get(key) ?? []), release]);
-    }
-    return Array.from(map.entries());
-  };
-
-  const versionRow = ([key, items]: [string, typeof releaseList]) => {
-    const lead = items[0];
-    return (
-      <div key={key} className="version-row">
-        <div className="version-row-header">
-          <div className="min-w-0">
-            <div className="version-row-title-line">
-              <ProductMark slug={product.slug} family={product.family} className="size-5" />
-              <span className="version-row-title">
-                {versionLabel(locale, lead.version)}
-              </span>
-              {items.some((r) => r.latest) ? <span className="badge-latest">{dict.flow.latest}</span> : null}
-            </div>
-            <p className="version-row-sub">
-              {lead.codename
-                ? lead.codename
-                : [lead.channel, `${items.length} ${locale === "cn" ? "个镜像" : "images"}`]
-                    .filter(Boolean)
-                    .join(" · ")}
-            </p>
-          </div>
-          {lead.eol ? (
-            <div className="version-row-support">
-              {dict.release.supportUntil} {formatDate(lead.eol)}
-            </div>
-          ) : null}
-        </div>
-        <VersionPicker
-          options={items.map((release) => ({
-            id: release.id,
-            language: release.language,
-            languageName: languageLabel(locale, release.language, release.language_name),
-            arch: release.arch,
-            edition: release.edition,
-            href: localeHref(locale, releasePath(release)),
-          }))}
-          labels={{
-            language: dict.release.language,
-            arch: dict.release.arch,
-            edition: dict.release.edition,
-          }}
-          goText={locale === "cn" ? "打开镜像" : "Open image"}
-        />
-      </div>
-    );
-  };
+  // 同一版本的多语言 / 多架构 / 多版本类型合并为一个分步选择组
+  const flowGroups = Array.from(
+    releaseList
+      .reduce((map, release) => {
+        const key = `${release.version}::${release.build}`;
+        const group = map.get(key) ?? [];
+        group.push(release);
+        map.set(key, group);
+        return map;
+      }, new Map<string, typeof releaseList>())
+      .entries(),
+  ).map(([key, items]) => {
+      const lead = items[0];
+      return {
+        key,
+        version: lead.version,
+        codename: lead.codename ?? null,
+        channel: lead.channel,
+        eol: lead.eol,
+        latest: items.some((item) => item.latest),
+        supportStatus: lead.support_status,
+        releases: items.map((release) => ({
+          id: release.id,
+          version: release.version,
+          edition: release.edition,
+          arch: release.arch,
+          language: release.language,
+          languageName: languageLabel(locale, release.language, release.language_name),
+          eol: release.eol,
+          latest: Boolean(release.latest),
+          supportStatus: release.support_status,
+          href: localeHref(locale, releasePath(release)),
+        })),
+      };
+    });
 
   return (
     <>
@@ -159,9 +135,9 @@ export default async function ProductPage({
         }
       />
 
-      <div className="container-narrow pb-16 pt-10">
+      <div className="container-flow pb-16 pt-10">
         <nav
-          className="mb-6 flex flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
+          className="mx-auto mb-6 flex w-full max-w-[576px] flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
         >
           <Link href={localeHref(locale)} className="hover:text-amethyst-500">
@@ -178,25 +154,9 @@ export default async function ProductPage({
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <div className="mx-auto w-full space-y-2.5">
-          {supported.length ? (
-            <>
-              <p className="group-divider mt-0">{dict.product.supportedGroup(supported.length)}</p>
-              {groupsOf(supported).map(versionRow)}
-            </>
-          ) : null}
+        <ProductFlow locale={locale} family={product.family} groups={flowGroups} />
 
-          {discontinued.length ? (
-            <>
-              <p className="group-divider">
-                {dict.product.stoppedGroup(discontinued.length)}
-              </p>
-              {groupsOf(discontinued).map(versionRow)}
-            </>
-          ) : null}
-        </div>
-
-        <div className="mx-auto w-full pt-10">
+        <div className="container-narrow pt-10">
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>
@@ -213,7 +173,7 @@ export default async function ProductPage({
             <p className="mt-10 text-center text-[0.8125rem] text-ink-400">
               {dict.product.otherProducts(familyMeta.label)}
             </p>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <div className="mx-auto mt-3 flex w-full max-w-[576px] flex-wrap items-center justify-center gap-2">
               {others.map((item) => (
                 <Link
                   key={item.slug}

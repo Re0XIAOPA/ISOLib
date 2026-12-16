@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ExternalLink, FileText, KeyRound } from "lucide-react";
+import { ChevronDown, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t, type Locale } from "@/lib/i18n";
-import { FamilyIcon } from "./family-icon";
-import { ProductMark } from "./product-icon";
-import { ProviderIcon } from "./provider-icon";
 
 export type AllLink = {
   id: string;
@@ -45,17 +42,22 @@ export type AllProduct = {
 
 export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduct[] }) {
   const dict = t(locale);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(groups[0]?.releases[0]?.id ?? null);
+  const [selected, setSelected] = useState<string>("README");
+  const [open, setOpen] = useState<Set<string>>(new Set());
 
-  const visible = selected ? groups.filter((group) => group.slug === selected) : groups;
+  const visible = selected === "README" ? [] : groups.filter((group) => group.slug === selected);
 
-  const statusLabel = (status: AllLink["status"]) =>
-    status === "active"
-      ? dict.status.stats[0]
-      : status === "unchecked"
-        ? dict.status.stats[1]
-        : dict.status.stats[2];
+  const toggleOpen = (id: string) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="grid min-w-0 gap-8 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
@@ -66,10 +68,10 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
         <div className="flex w-full min-w-0 flex-wrap gap-2 pb-2 lg:block lg:space-y-1.5 lg:overflow-visible lg:pb-0">
           <button
             type="button"
-            onClick={() => setSelected(null)}
+            onClick={() => setSelected("README")}
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-left text-[0.9375rem] transition-colors lg:w-full",
-              selected === null
+              selected === "README"
                 ? "bg-amethyst-50 font-semibold text-amethyst-700"
                 : "text-ink-600 hover:bg-amethyst-50/60",
             )}
@@ -89,7 +91,6 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                   : "text-ink-600 hover:bg-amethyst-50/60",
               )}
             >
-              <ProductMark slug={group.slug} family={group.family} className="size-4 shrink-0" />
               <span className="truncate">{group.name}</span>
               <span className="ml-auto hidden text-[0.75rem] font-normal text-ink-400 lg:inline">
                 {group.releases.length}
@@ -100,9 +101,27 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
       </aside>
 
       <div className="min-w-0 space-y-4">
+        {selected === "README" ? (
+          <div className="space-y-5 rounded-xl border-[1.5px] border-amethyst-100 bg-white px-5 py-6 sm:px-7">
+            <div>
+              <h2 className="text-[1.375rem] font-bold text-ink-900">{dict.status.readme.title}</h2>
+              <p className="mt-2 text-[0.9375rem] leading-7 text-ink-600">{dict.status.readme.intro}</p>
+            </div>
+            {dict.status.readme.sections.map((section) => (
+              <section key={section.title} className="space-y-2.5">
+                <h3 className="text-[1rem] font-bold text-amethyst-700">{section.title}</h3>
+                <ul className="list-disc space-y-2 pl-5 text-[0.9375rem] leading-7 text-ink-600">
+                  {section.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ) : null}
         {visible.map((group) =>
           group.releases.map((release) => {
-            const expanded = open === release.id;
+            const expanded = open.has(release.id);
             return (
               <article
                 key={release.id}
@@ -113,11 +132,10 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
               >
                 <button
                   type="button"
-                  onClick={() => setOpen(expanded ? null : release.id)}
+                  onClick={() => toggleOpen(release.id)}
                   aria-expanded={expanded}
                   className="flex w-full items-start gap-3 px-4 py-4 text-left sm:px-5"
                 >
-                  <FamilyIcon family={group.family} className="mt-0.5 size-6 shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[1.0625rem] font-semibold leading-6 text-ink-900">
                       {release.title}
@@ -129,7 +147,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                       <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
                         {dict.release.arch} {release.arch}
                       </span>
-                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-emerald-700">
+                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
                         {dict.release.edition} {release.edition}
                       </span>
                       <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
@@ -157,17 +175,14 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                           className={cn(
                             "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
                             link.status === "active"
-                              ? "bg-emerald-600 text-white"
+                              ? "bg-amethyst-600 text-white"
                               : link.status === "unchecked"
-                                ? "bg-amber-100 text-amber-800"
+                                ? "border border-amethyst-200 bg-amethyst-50 text-amethyst-700"
                                 : "bg-rose-50 text-rose-700",
                           )}
                         >
-                          <ProviderIcon provider={link.provider} className="size-3.5" />
+                          <Download className="size-3.5" />
                           {link.providerName}
-                          <span className="text-[0.6875rem] font-medium opacity-80">
-                            {statusLabel(link.status)}
-                          </span>
                           {link.signin ? <KeyRound className="size-3 opacity-80" /> : null}
                         </a>
                       ))}
