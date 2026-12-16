@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Download, RotateCcw, Shuffle, Tag } from "lucide-react";
+import { ChevronDown, Download, RotateCcw, Shuffle } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
@@ -74,6 +74,7 @@ type FlowConfig = {
   products?: Record<string, string[]>;
   alwaysShow?: string[];
   labels?: Record<string, Record<string, Text>>;
+  valueLabels?: Record<string, Record<string, Text>>;
   editionNotes?: Record<string, Text>;
 };
 
@@ -117,7 +118,7 @@ function groupVersions(list: FlowRelease[]): VersionGroup[] {
   });
 }
 
-/** 步骤的三种状态：可交互、下一步预览（只露出第一张卡片的上沿）、未到达（不渲染） */
+/** 步骤的三种状态：可交互、下一步预览（只露出第一张卡的上沿）、未到达（不渲染） */
 type StageState = "active" | "peek" | "hidden";
 
 function Stage({
@@ -221,16 +222,96 @@ function eosLine(locale: Locale, eol: string | null): string {
   return locale === "cn" ? `还剩 ${span} · ${eol}` : `EoS in ${span} (${dateText})`;
 }
 
-/** 构建号后面带上发布月份，像 os.click 的 “28000.14501 / 9/2026” */
-function buildLine(locale: Locale, build: string, releaseDate: string): string {
+/** 版本构建的日期，放在构建号下面当说明 */
+function buildDate(locale: Locale, releaseDate: string): string {
   const date = new Date(`${releaseDate}T00:00:00Z`);
-  if (!build || Number.isNaN(date.getTime())) return build;
-  const month = new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-US", {
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-US", {
     year: "numeric",
-    month: "short",
+    month: locale === "cn" ? "numeric" : "short",
+    day: "numeric",
     timeZone: "UTC",
   }).format(date);
-  return `${build} · ${month}`;
+}
+
+/** 自绘下拉：原生 select 在移动端和桌面端样式都不听使唤，这里自己做面板 */
+function Dropdown({
+  label,
+  placeholder,
+  value,
+  options,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  placeholder: string;
+  value: string | null;
+  options: { value: string; label: string; hint?: string }[];
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement | null>(null);
+  const current = options.find((item) => item.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="dropdown" ref={box}>
+      <button
+        type="button"
+        className="dropdown-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className={current ? "dropdown-value" : "dropdown-placeholder"}>
+          {current ? current.label : placeholder}
+        </span>
+        <ChevronDown className={open ? "dropdown-caret is-open" : "dropdown-caret"} />
+      </button>
+      {open ? (
+        <div className="dropdown-panel" role="listbox" aria-label={label}>
+          <p className="dropdown-head">{placeholder}</p>
+          <div className="dropdown-list">
+            {options.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="option"
+                aria-selected={item.value === value}
+                data-active={item.value === value}
+                className="dropdown-option"
+                onClick={() => {
+                  onChange(item.value);
+                  setOpen(false);
+                }}
+              >
+                <span className="min-w-0 flex-1 text-left">{item.label}</span>
+                {item.hint ? <span className="dropdown-hint">{item.hint}</span> : null}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function FlowSteps({
@@ -249,6 +330,7 @@ export function FlowSteps({
   const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<"supported" | "discontinued">("supported");
   const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
+  const [linkId, setLinkId] = useState<string | null>(null);
 
   const stageRefs = useRef<Record<string, HTMLElement | null>>({});
   const lastScroll = useRef(-1);
@@ -328,7 +410,8 @@ export function FlowSteps({
       const hit = selectedGroup?.releases.find((item) => item.language === value);
       return hit ? `${hit.languageName}` : value;
     }
-    return value;
+    const custom = flowConfig.valueLabels?.[attr]?.[value];
+    return custom ? custom[locale] : value;
   };
 
   const attrNote = (attr: AttrKey, value: string) => {
@@ -408,6 +491,14 @@ export function FlowSteps({
     setTab(group.supportStatus);
     setPicks(pickLanguage(group));
   }
+
+  // 下载源：优先国内镜像站，其次是官方直链；用户可以在下载卡里手动切换
+  const links = release?.links ?? [];
+  const preferredLink =
+    links.find((link) => link.kind === "mirror") ??
+    links.find((link) => link.kind === "official") ??
+    links[0];
+  const activeLink = links.find((link) => link.id === linkId) ?? preferredLink;
 
   const metaRows: { label: string; value: React.ReactNode }[] = [];
   if (release) {
@@ -568,9 +659,10 @@ export function FlowSteps({
                 >
                   <span className="option-radio mt-1.5" />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <Tag className="size-4 text-amethyst-500" strokeWidth={2} aria-hidden="true" />
-                      <span className="font-bold">{versionLabel(locale, group.version)}</span>
+                    <span className="flex items-center gap-3">
+                      <span className="min-w-0 flex-1 font-bold">
+                        {versionLabel(locale, group.version)}
+                      </span>
                       {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                     </span>
                     <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
@@ -604,22 +696,16 @@ export function FlowSteps({
                   state={state}
                   innerRef={setStageRef(attr)}
                 >
-                  <div className="select-wrap">
-                    <select
-                      className="select-pill"
-                      aria-label={attrLabel(attr)}
-                      value={picks.language ?? ""}
-                      onChange={(event) =>
-                        setPicks((prev) => ({ ...prev, language: event.target.value }))
-                      }
-                    >
-                      {values.map((item) => (
-                        <option key={item.value} value={item.value}>
-                          {attrDisplay(attr, item.value)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <Dropdown
+                    label={attrLabel(attr)}
+                    placeholder={locale === "cn" ? "选择语言" : "Select language"}
+                    value={picks.language ?? null}
+                    options={values.map((item) => ({
+                      value: item.value,
+                      label: attrDisplay(attr, item.value),
+                    }))}
+                    onChange={(value) => setPicks((prev) => ({ ...prev, language: value }))}
+                  />
                 </Stage>
               );
             }
@@ -633,11 +719,11 @@ export function FlowSteps({
                 innerRef={setStageRef(attr)}
               >
                 {values.map((item) => {
-                  const note = attrNote(attr, item.value);
-                  const label =
-                    attr === "build" && selectedGroup
-                      ? buildLine(locale, item.value, selectedGroup.releaseDate)
-                      : attrDisplay(attr, item.value);
+                  const note =
+                    attr === "build"
+                      ? buildDate(locale, selectedGroup?.releaseDate ?? "")
+                      : attrNote(attr, item.value);
+                  const label = attrDisplay(attr, item.value);
                   return (
                     <button
                       key={item.value}
@@ -689,54 +775,84 @@ export function FlowSteps({
               ))}
             </dl>
 
-            <div className="border-t border-[#f0ebff] px-5 py-4">
-              <div className="space-y-4">
-                {release.links.map((link) => {
-                  const pansite = link.kind === "pansite";
-                  return (
-                    <div key={link.id}>
-                      {link.status === "dead" ? (
-                        <span className="dl-btn" data-dead="true">
-                          <Download className="size-[1.15rem] shrink-0" strokeWidth={3} />
-                          <span className="dl-file">{release.filename}</span>
-                          <span className="shrink-0 text-[0.8125rem]">{dict.flow.dead}</span>
-                        </span>
-                      ) : (
-                        <a
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="dl-btn"
-                        >
-                          <Download className="size-[1.15rem] shrink-0" strokeWidth={3} />
-                          <span className="dl-file">{release.filename}</span>
-                        </a>
-                      )}
-                      <p className="dl-src">
-                        <span className="text-ink-400">{pansite ? dict.flow.service : dict.flow.server}：</span>
-                        <span className="font-medium text-ink-700">
-                          {pansite ? link.providerName : urlHost(link.url)}
-                        </span>
-                        {pansite && link.requiresSignin ? (
-                          <span className="text-amber-600"> · {dict.flow.signin}</span>
-                        ) : null}
-                        {link.accessCode ? (
-                          <span className="text-ink-400"> · {dict.flow.accessCode(link.accessCode)}</span>
-                        ) : null}
-                        {link.status === "unchecked" ? (
-                          <span className={cn(" · ", statusTone.unchecked)}>
-                            {statusNames[locale].unchecked}
-                          </span>
-                        ) : null}
-                      </p>
-                    </div>
-                  );
-                })}
-                {release.links.length === 0 ? (
-                  <p className="option-pill cursor-default justify-center text-ink-400">{dict.flow.dead}</p>
-                ) : null}
-              </div>
+            <div className="dl-body">
+              {links.length ? (
+                <>
+                  <Dropdown
+                    label={locale === "cn" ? "下载服务器" : "Download server"}
+                    placeholder={locale === "cn" ? "选择下载服务器" : "Select a server"}
+                    value={activeLink?.id ?? null}
+                    options={links.map((link) => ({
+                      value: link.id,
+                      label: link.kind === "pansite" ? link.providerName : urlHost(link.url),
+                      hint:
+                        link.kind === "mirror"
+                          ? locale === "cn"
+                            ? "镜像"
+                            : "Mirror"
+                          : link.kind === "official"
+                            ? locale === "cn"
+                              ? "官方"
+                              : "Official"
+                            : locale === "cn"
+                              ? "网盘"
+                              : "Drive",
+                    }))}
+                    onChange={(value) => setLinkId(value)}
+                  />
 
+                  <div className="dl-center">
+                    {activeLink && activeLink.status !== "dead" ? (
+                      <a
+                        href={activeLink.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="dl-btn"
+                      >
+                        <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                        <span className="dl-file">{release.filename}</span>
+                      </a>
+                    ) : (
+                      <span className="dl-btn" data-dead="true">
+                        <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                        <span className="dl-file">{release.filename}</span>
+                        <span className="shrink-0 text-[0.8125rem]">{dict.flow.dead}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {activeLink ? (
+                    <p className="dl-src">
+                      <span className="text-ink-400">
+                        {activeLink.kind === "pansite" ? dict.flow.service : dict.flow.server}：
+                      </span>
+                      <span className="font-medium text-ink-700">
+                        {activeLink.kind === "pansite"
+                          ? activeLink.providerName
+                          : urlHost(activeLink.url)}
+                      </span>
+                      {activeLink.kind === "pansite" && activeLink.requiresSignin ? (
+                        <span className="text-amber-600"> · {dict.flow.signin}</span>
+                      ) : null}
+                      {activeLink.accessCode ? (
+                        <span className="text-ink-400">
+                          {" "}
+                          · {dict.flow.accessCode(activeLink.accessCode)}
+                        </span>
+                      ) : null}
+                      {activeLink.status === "unchecked" ? (
+                        <span className={cn(" · ", statusTone.unchecked)}>
+                          {statusNames[locale].unchecked}
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <p className="option-pill cursor-default justify-center text-ink-400">
+                  {dict.flow.dead}
+                </p>
+              )}
             </div>
           </div>
         ) : (
