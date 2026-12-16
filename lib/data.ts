@@ -85,6 +85,7 @@ type VersionDoc = {
   version: string;
   build: string;
   channel: string;
+  codename?: string | null;
   support_status: string;
   release_date: string;
   eol: string | null;
@@ -97,7 +98,7 @@ const releaseList: Release[] = [];
 const linkList: Link[] = [];
 /** 产品排序权重：目录型产品取 product.json 的 order，展开型产品取清单里的 order */
 const orderBySlug: Record<string, number> = {};
-/** 官方只发 SHA-512 的文件（如 openSUSE Leap）单独记一份，用于巡检页的“缺校验码”统计 */
+/** 官方只发 SHA-512 的文件（如 openSUSE）单独记一份，用于巡检页的“缺校验码”统计 */
 const sha512ByVariant: Record<string, string | null> = {};
 
 for (const family of listDirs(CATALOG_ROOT)) {
@@ -140,6 +141,7 @@ for (const family of listDirs(CATALOG_ROOT)) {
           version: doc.version,
           build: doc.build,
           channel: doc.channel as Channel,
+          codename: doc.codename ?? null,
           edition: variant.edition,
           language: variant.language,
           language_name: variant.language_name,
