@@ -175,3 +175,188 @@ svg.shrink-0[fill="currentColor"] {
   margin: 0.3rem 0.6rem;
   background: #eef4fb;
 }
+
+/* ---------- 全站配色收口：边框、文字、浅底都换成鸢尾紫，不再留原来的蓝色系 ---------- */
+
+:root {
+  --color-ink-900: #211c38;
+  --color-ink-600: #5b5480;
+  --color-ink-400: #8f88b5;
+  --color-line: #e4ddff;
+}
+
+.topbar {
+  background: linear-gradient(180deg, #f3f0ff 0%, #f8f6ff 58%, #fdfcff 100%);
+}
+
+.hero {
+  background: linear-gradient(180deg, #fbfaff 0%, #f3efff 24%, #fbfaff 70%, #ffffff 100%);
+}
+
+.hero-count,
+.step-hint {
+  color: #8f88b5;
+}
+
+.step-title {
+  color: var(--color-ink-900);
+}
+
+.option-pill,
+.option-radio,
+.segment,
+.btn-outline,
+.download-card,
+.version-row,
+.lang-trigger {
+  border-color: #cdc4ff;
+}
+
+.option-pill:hover {
+  background: #f8f5ff;
+}
+
+.btn-outline:hover {
+  border-color: var(--color-amethyst-500);
+}
+
+.meta-row {
+  border-top-color: #f0ebff;
+}
+
+.page-rule,
+.timeline::before {
+  background: #e4ddff;
+}
+
+.faq-item {
+  border-top-color: #e4ddff;
+}
+
+.faq-item[open] .faq-summary {
+  background: #f3efff;
+}
+
+.chip-dark,
+.chip-soft,
+.version-chip,
+.version-tile,
+.lang-pop {
+  border-color: #e4ddff;
+}
+
+.version-chip,
+.version-tile {
+  background: #f9f7ff;
+}
+
+.lang-trigger:hover {
+  border-color: #a89bff;
+}
+
+.lang-option:hover {
+  background: #f8f5ff;
+}
+
+.footer-cta {
+  background: linear-gradient(180deg, #ffffff 0%, #f9f7ff 48%, #efeaff 100%);
+}
+
+.stage[data-stage-state="peek"] .step-num {
+  background: #ece8ff;
+  color: #b3a9e0;
+}
+
+.stage[data-stage-state="peek"] .step-title {
+  color: #9a93bd;
+}
+
+.stage[data-stage-state="peek"] .step-hint {
+  color: #c2bbdd;
+}
+
+/* ---------- 语言：下拉选择，默认跟着浏览器语言 ---------- */
+
+.select-wrap {
+  width: 100%;
+}
+
+.select-pill {
+  width: 100%;
+  height: 3.9rem;
+  padding: 0 2.9rem 0 1.15rem;
+  border: 1.5px solid #cdc4ff;
+  border-radius: 1rem;
+  background-color: #f5f2ff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238f88b5' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  color: var(--color-amethyst-700);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.select-pill:focus-visible {
+  outline: 2px solid var(--color-amethyst-500);
+  outline-offset: 2px;
+}
+
+/* ---------- 主按钮：直角一点、点击扩散一圈边框 ---------- */
+
+.btn-cta {
+  position: relative;
+  border-radius: 0.875rem;
+  box-shadow: 0 10px 24px -14px rgba(91, 75, 255, 0.65);
+  transition: background-color 0.15s ease;
+}
+
+.btn-cta:hover {
+  transform: none;
+  background: var(--color-amethyst-600);
+}
+
+.btn-cta::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 1.05rem;
+  border: 2px solid rgba(91, 75, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-cta[data-pressed]::after {
+  animation: cta-ring 0.45s ease-out;
+}
+
+@keyframes cta-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+/* ---------- 下载按钮：纯色，不要渐变与上浮 ---------- */
+
+.dl-btn {
+  background: var(--color-amethyst-500);
+  background-image: none;
+  border-radius: 0.85rem;
+}
+
+.dl-btn:hover {
+  filter: none;
+  transform: none;
+  background: var(--color-amethyst-600);
+}
+
+.dl-btn:active {
+  transform: none;
+}
