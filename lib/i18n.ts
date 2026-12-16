@@ -58,7 +58,7 @@ const cn = {
     stepLanguage: "语言",
     stepArch: "系统架构",
     hintAttr: (n: number) => `${n} 个可选`,
-    hintDownload: "先核对 SHA-256 与体积，再挑一个来源",
+    hintDownload: "先核对 SHA-256 与大小，再挑一个来源",
     service: "服务",
     server: "Server",
     mirror: "镜像站",
@@ -81,7 +81,7 @@ const cn = {
     shaMissing: "未收录 · 待补充",
     shaOk: "官方校验码已收录",
     copySha: "复制 SHA-256",
-    size: "体积",
+    size: "大小",
     version: "版本",
     channel: "版本通道",
     edition: "版本类型",
@@ -95,7 +95,7 @@ const cn = {
     freeSources: (n: number) => `直接下载 · ${n} 个来源`,
     memberSources: (n: number) => `需登录网盘 · ${n} 个来源`,
     officialPage: "厂商官方页面",
-    statusPage: "链接巡检状态",
+    statusPage: "巡检状态",
     verifyTitle: "下载后先校验",
     verifyDesc: "在命令行执行下面任意一条命令，输出与上方 SHA-256 完全一致，即说明文件未被改动。",
     otherVersions: (name: string) => `${name} 的其他版本`,
@@ -117,7 +117,7 @@ const cn = {
     count: (n: number) => `${n} 个版本`,
   },
   status: {
-    title: "链接巡检状态",
+    title: "巡检状态",
     lead: (active: number, unchecked: number, dead: number) => `${active} 条可访问 · ${unchecked} 条待巡检 · ${dead} 条不可访问`,
     checked: (date: string) => `最近一次巡检 ${date}`,
     waiting: "等待首轮巡检",
@@ -155,7 +155,7 @@ const cn = {
     title: "关于 ISOLib",
     lead: (releases: number, links: number, products: number) =>
       `${releases} 个版本 · ${links} 条链接 · ${products} 个产品`,
-    lead2: (date: string) => `链接状态最近更新于 ${date}`,
+    lead2: (date: string) => `巡检状态最近更新于 ${date}（取全部下载源里最近一次的检测时间）`,
     leadFallback: "索引与巡检自建站起持续维护",
     blocks: [
       {
@@ -169,7 +169,7 @@ const cn = {
         title: "信息从哪里来",
         paragraphs: [
           "版本号、文件名、发布日期与 SHA-256 校验码均来自厂商官方页面或官方校验文件（例如 Ubuntu 的 SHA256SUMS、Rocky 的 CHECKSUM）。未能在官方渠道核实的字段会明确标注为「未收录 / 待补充」，不会用猜测值填充。",
-          "体积统一以 ≈ 展示，取自官方页面标注或按文件大小换算。",
+          "大小统一以 ≈ 展示，取自官方页面标注或按文件大小换算。",
         ],
       },
       {
@@ -196,7 +196,7 @@ const cn = {
     ],
     outro: "想直接开始挑？回首页分步向导，或查看链接巡检状态。",
     outroHome: "首页的分步向导",
-    outroStatus: "链接巡检状态",
+    outroStatus: "巡检状态",
   },
   changelog: {
     title: "更新日志",
@@ -304,7 +304,7 @@ const en: Dict = {
     freeSources: (n: number) => `Direct download · ${n} sources`,
     memberSources: (n: number) => `Cloud drives · ${n} sources`,
     officialPage: "Vendor page",
-    statusPage: "Link status",
+    statusPage: "Check status",
     verifyTitle: "Verify before installing",
     verifyDesc: "Run any command below. The output must match the SHA-256 above exactly.",
     otherVersions: (name: string) => `Other ${name} versions`,
@@ -326,7 +326,7 @@ const en: Dict = {
     count: (n: number) => `${n} versions`,
   },
   status: {
-    title: "Link status",
+    title: "Check status",
     lead: (active: number, unchecked: number, dead: number) => `${active} reachable · ${unchecked} pending · ${dead} unreachable`,
     checked: (date: string) => `Last check ${date}`,
     waiting: "Awaiting the first check",
@@ -364,7 +364,7 @@ const en: Dict = {
     title: "About ISOLib",
     lead: (releases: number, links: number, products: number) =>
       `${releases} versions · ${links} links · ${products} products`,
-    lead2: (date: string) => `Link status last updated ${date}`,
+    lead2: (date: string) => `Check status last updated ${date} (latest check across all download sources)`,
     leadFallback: "Index and link checks have been maintained since launch",
     blocks: [
       {
@@ -403,9 +403,9 @@ const en: Dict = {
         ],
       },
     ],
-    outro: "Want to start right away? Go back to the home wizard or check link status.",
+    outro: "Want to start right away? Go back to the home wizard or check check status.",
     outroHome: "home wizard",
-    outroStatus: "link status",
+    outroStatus: "check status",
   },
   changelog: {
     title: "Changelog",
@@ -425,7 +425,7 @@ const en: Dict = {
     cta: "Pick an ISO",
     count: (n: number) => `ISO versions available: ${n}`,
     license: "About",
-    bugs: "Link status",
+    bugs: "Check status",
     allLinks: "All images",
     contact: "Feedback",
     mail: "Contact",
@@ -465,11 +465,16 @@ export const providerNames: Record<Locale, Record<string, string>> = {
     ustc: "中科大镜像站",
     aliyun: "阿里云镜像站",
     huawei: "华为云镜像站",
-    "123": "123 网盘",
+    "123": "123 云盘",
+    aliyunpan: "阿里云盘",
     quark: "夸克网盘",
     baidu: "百度网盘",
     xunlei: "迅雷云盘",
     guangya: "光鸭云盘",
+    mega: "MEGA",
+    gdrive: "谷歌云盘",
+    terabox: "TeraBox",
+    pikpak: "PikPak",
   },
   en: {
     official: "Official mirror",
@@ -478,10 +483,15 @@ export const providerNames: Record<Locale, Record<string, string>> = {
     aliyun: "Aliyun mirror",
     huawei: "Huawei Cloud mirror",
     "123": "123Pan",
+    aliyunpan: "Aliyun Drive",
     quark: "Quark",
     baidu: "Baidu Netdisk",
     xunlei: "Xunlei",
     guangya: "Guangya",
+    mega: "MEGA",
+    gdrive: "Google Drive",
+    terabox: "TeraBox",
+    pikpak: "PikPak",
   },
 };
 
