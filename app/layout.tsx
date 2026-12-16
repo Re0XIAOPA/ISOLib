@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./flow-ui.css";
+import "./flow-picker.css";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
