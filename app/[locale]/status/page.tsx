@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLinkSummary, getProduct, getRelease, lastCheckedAt, links, localizedProduct, providers, providerLabel, releasePath } from "@/lib/data";
+import {
+  getLinkSummary,
+  getProduct,
+  getRelease,
+  lastCheckedAt,
+  links,
+  localizedProduct,
+  productPath,
+  providers,
+  providerLabel,
+  releasePath,
+  shaAudit,
+} from "@/lib/data";
 import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { ProviderBadge } from "@/components/provider-icon";
@@ -18,11 +30,11 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
   return {
-    title: locale === "cn" ? "链接巡检状态" : "Link status",
+    title: locale === "cn" ? "巡检状态" : "Check status",
     description:
       locale === "cn"
-        ? `${SITE.name} 的下载链接健康度看板：定期自动探测网盘分享页有效性，标记可用、待巡检与已失效的链接。`
-        : `${SITE.name} link health dashboard: share pages are probed on a schedule and marked alive, pending or dead.`,
+        ? `${SITE.name} 的下载链接健康度看板：定期自动探测网盘分享页有效性，标记可用、待巡检与已失效的链接，并汇总还没补校验码的镜像。`
+        : `${SITE.name} link health dashboard: share pages are probed on a schedule and marked alive, pending or dead, with a checksum coverage table.`,
     alternates: {
       canonical: `/${locale}/status`,
       languages: { "zh-CN": "/cn/status", en: "/en/status" },
@@ -38,6 +50,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
   const dict = t(locale);
   const summary = getLinkSummary();
   const checked = lastCheckedAt();
+  const audit = shaAudit();
 
   const byProvider = providers.map((provider) => {
     const items = links.filter((l) => l.provider === provider.id);
@@ -124,6 +137,50 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
             </tbody>
           </table>
         </div>
+
+        {/* 校验码覆盖：哪些产品还有镜像没补 SHA-256 / SHA-512 */}
+        <p className="group-divider">
+          {locale === "cn"
+            ? `缺校验码的镜像 · ${audit.missing} / ${audit.total}`
+            : `Images without a checksum · ${audit.missing} / ${audit.total}`}
+        </p>
+        {audit.rows.length ? (
+          <div className="overflow-hidden rounded-xl border-[1.5px] border-[#e2e8f6]">
+            <table className="w-full text-[1rem]">
+              <thead>
+                <tr className="bg-amethyst-50/70 text-ink-400">
+                  <th className="px-3 py-2.5 text-left font-normal">
+                    {locale === "cn" ? "产品" : "Product"}
+                  </th>
+                  <th className="px-3 py-2.5 text-right font-normal">
+                    {locale === "cn" ? "待补校验码" : "Missing"}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {audit.rows.map((row) => (
+                  <tr key={row.slug} className="border-t border-[#eff5fb]">
+                    <td className="px-3 py-2.5 font-medium text-ink-900">
+                      <Link href={localeHref(locale, productPath(row.slug))} className="hover:underline">
+                        {row.name}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2.5 text-right font-mono text-amber-600">{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="rounded-xl bg-amethyst-50 px-4 py-5 text-center text-[0.875rem] text-ink-400">
+            {locale === "cn" ? "全部镜像都已登记校验码。" : "Every image has a checksum."}
+          </p>
+        )}
+        <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">
+          {locale === "cn"
+            ? `把清单里补上 sha256 / sha512 后，这里会自动减少；其中 ${audit.sha512Only} 个发行版官方只发 SHA-512，不算缺失但也不便直接比对，需要单独标注。`
+            : `Fill in sha256 / sha512 in the data files and this table shrinks by itself. ${audit.sha512Only} of them publish SHA-512 only.`}
+        </p>
 
         <p className="group-divider">{dict.status.deadTitle(deadList.length)}</p>
         {deadList.length ? (

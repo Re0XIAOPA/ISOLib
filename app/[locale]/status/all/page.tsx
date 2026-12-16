@@ -38,12 +38,25 @@ export async function generateMetadata({
   };
 }
 
+/** 侧边栏顺序：Office 先，其次 Windows，最后 Linux（Linux 内部按名称 A-Z） */
+const FAMILY_RANK: Record<string, number> = { office: 0, windows: 1, linux: 2 };
+
 export default async function AllLinksPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const dictLocale = t(locale);
 
-  const groups: AllProduct[] = products.map((product) => {
+  const ordered = products.slice().sort((a, b) => {
+    const ra = FAMILY_RANK[a.family] ?? 9;
+    const rb = FAMILY_RANK[b.family] ?? 9;
+    if (ra !== rb) return ra - rb;
+    if (a.family === "linux") {
+      return a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" });
+    }
+    return 0;
+  });
+
+  const groups: AllProduct[] = ordered.map((product) => {
     const localized = localizedProduct(product, locale);
     return {
       slug: product.slug,
