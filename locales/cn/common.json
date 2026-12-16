@@ -1,0 +1,32 @@
+{
+  "nav": {
+    "home": "首页",
+    "changelog": "更新日志",
+    "faq": "常见问题",
+    "menu": "打开菜单",
+    "close": "收起菜单"
+  },
+  "langSwitch": "English",
+  "langButton": "切换语言",
+  "footer": {
+    "tagline1": "系统镜像与校验码集中收录",
+    "tagline2": "按系统与版本筛选，即可获取下载地址",
+    "cta": "开始筛选",
+    "count": "已收录镜像版本：{n}",
+    "license": "关于本站",
+    "bugs": "巡检状态",
+    "allLinks": "全部镜像",
+    "contact": "反馈建议",
+    "mail": "联系"
+  },
+  "notFound": {
+    "title": "这一页不存在",
+    "lead": "可能是版本已下架、链接已调整，或者地址拼错了。",
+    "back": "回到首页",
+    "browse": "按分类进入"
+  },
+  "common": {
+    "home": "首页",
+    "officialPage": "厂商官方页面"
+  }
+}

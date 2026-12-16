@@ -1,0 +1,48 @@
+{
+  "about": {
+    "title": "About ISOLib",
+    "lead": "{releases} versions · {links} links · {products} products",
+    "lead2": "Check status last updated {date}",
+    "leadFallback": "Index and link checks have been maintained since launch",
+    "blocks": [
+      {
+        "title": "What this is",
+        "paragraphs": [
+          "ISOLib is an index, not a mirror. It does not host files or accelerate downloads. It only answers: which version can be downloaded, what the file is called, what its checksum is, and where it is shared.",
+          "The images always live on vendor servers or third-party cloud drives. This site records the official file facts plus publicly shared links."
+        ]
+      },
+      {
+        "title": "Where the data comes from",
+        "paragraphs": [
+          "Version numbers, file names, release dates and checksums (SHA-256 or SHA-512) come from vendor pages or official checksum files (Ubuntu SHA256SUMS, Rocky CHECKSUM, and so on). Fields that cannot be confirmed officially are marked as not collected rather than filled with guesses.",
+          "Sizes are shown with ≈ and converted from the official file size."
+        ]
+      },
+      {
+        "title": "Why some sources say “sign in”",
+        "paragraphs": [
+          "Cloud-drive and object-storage share pages may require signing in before showing a file. A website cannot see whether you hold a paid plan, so the label says “sign in”, not “membership required”.",
+          "Official direct links usually cover only versions the vendor still publishes. Public mirrors serve the same official file directly, so verify its checksum after downloading. Cloud-drive sign-in requirements and speed limits depend on each provider."
+        ]
+      },
+      {
+        "title": "What happens when a link dies",
+        "paragraphs": [
+          "The checker probes share pages on a schedule. An unreachable page is marked unreachable but never silently replaced with an unknown source — that is exactly where mirror sites get unsafe.",
+          "Unreachable links stay visible with a label until a human uploads a replacement; new links start as pending and become reachable after a successful probe."
+        ]
+      },
+      {
+        "title": "Copyright and disclaimer",
+        "paragraphs": [
+          "Copyright for each system or product belongs to its vendor, community or foundation. ISOLib claims no copyright over any image and provides no activation, cracking or licence-bypass method.",
+          "Every link points to a third-party public share page or a public mirror. File integrity, availability and legality cannot be guaranteed. Verify with the checksum on the release page and judge whether the source fits your licence."
+        ]
+      }
+    ],
+    "outro": "Want to start right away? Go back to the home wizard or check the status page.",
+    "outroHome": "home wizard",
+    "outroStatus": "check status"
+  }
+}

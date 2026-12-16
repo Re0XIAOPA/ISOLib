@@ -1,0 +1,78 @@
+{
+  "status": {
+    "title": "Check status",
+    "lead": "{active} reachable · {unchecked} pending · {dead} unreachable",
+    "checked": "Last check {date}",
+    "waiting": "Awaiting the first check",
+    "stats": [
+      "Reachable",
+      "Pending",
+      "Unreachable",
+      "Total links"
+    ],
+    "mirrorTitle": "Official links & mirrors",
+    "mirrorNote": "Only mirrors with a verified ISO direct link are listed; campus-only sites or those that block automated probes are left out for now.",
+    "cloudTitle": "Supported cloud drives",
+    "cloudNote": "Cloud-drive sources are registered manually and are mainly used for Windows images that have no official direct download. Once links are added, they go through the same check process.",
+    "table": [
+      "Source",
+      "Reachable",
+      "Pending",
+      "Unreachable",
+      "Last check"
+    ],
+    "deadTitle": "Unreachable links · {n}",
+    "noneDead": "No link is currently marked as unreachable.",
+    "mechanism": "Check process",
+    "steps": [
+      "GitHub Actions runs scripts/check_links.py on a weekly schedule.",
+      "The script requests every share page and decides by status code and keywords.",
+      "Results are written back to each link's status and last_checked_at in the version JSON.",
+      "The commit triggers a Cloudflare Pages rebuild, so the page reflects the new state."
+    ],
+    "note": "A check only proves the share page still opens, not that the file is unchanged. Always verify with the checksum on the release page.",
+    "aboutLink": "Data sources and disclaimer",
+    "never": "never",
+    "viewAll": "View all links",
+    "viewAllHint": "Browse every product and version, with filenames, checksums and all sources",
+    "allTitle": "All images",
+    "allLead": "Filter by product on the left, then expand a version to inspect every source and its status.",
+    "filterByProduct": "Filter by product",
+    "filterAll": "README",
+    "readme": {
+      "title": "README",
+      "intro": "This page indexes publicly available offline installers for operating systems. ISOLib records filenames, versions, architectures, checksums and download sources; it does not host ISO files.",
+      "sections": [
+        {
+          "title": "Before you download",
+          "items": [
+            "Confirm the architecture, language and image type match the target device.",
+            "Back up important data and check the license terms."
+          ]
+        },
+        {
+          "title": "Verify the file",
+          "items": [
+            "After downloading, compare the file with the SHA-256 / SHA-512 checksum on the detail page; do not install a mismatched file.",
+            "Mirrors, cloud drives or object-storage shares may throttle or move links; rely on the checksum to detect replaced files."
+          ]
+        },
+        {
+          "title": "Commercial systems",
+          "items": [
+            "Windows, Office and similar content usually require a subscription, license or media creation tool to obtain the original image.",
+            "Versions without a reliable public source, missing checksum or unclear long-term status are not listed."
+          ]
+        }
+      ]
+    },
+    "file": "File",
+    "date": "Date",
+    "size": "Size",
+    "sha": "SHA-256",
+    "sources": "Sources",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "noLinks": "No download links recorded for this version."
+  }
+}

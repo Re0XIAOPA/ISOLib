@@ -35,7 +35,7 @@ export async function generateMetadata({
     title: locale === "cn" ? "巡检状态" : "Check status",
     description:
       locale === "cn"
-        ? `${SITE.name} 的下载链接健康度看板：定期自动探测网盘分享页有效性，标记可用、待巡检与已失效的链接，并汇总还没补校验码的镜像。`
+        ? `${SITE.name} 的下载链接健康度看板：定期自动探测网盘分享页有效性，标记可用、待巡检与已失效的链接，并汇总校验码登记情况。`
         : `${SITE.name} link health dashboard: share pages are probed on a schedule and marked alive, pending or dead, with a checksum coverage table.`,
     alternates: {
       canonical: `/${locale}/status`,
@@ -54,23 +54,37 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
   const checked = lastCheckedAt();
   const audit = shaAudit();
 
-  const byProvider = providers
-    .map((provider) => {
-      const items = links.filter((l) => l.provider === provider.id);
-      return {
-        id: provider.id,
-        name: providerLabel(provider.id, locale),
-        active: items.filter((l) => l.status === "active").length,
-        unchecked: items.filter((l) => l.status === "unchecked").length,
-        dead: items.filter((l) => l.status === "dead").length,
-        latest: items
-          .map((l) => l.last_checked_at)
-          .filter((d): d is string => Boolean(d))
-          .sort()
-          .pop(),
-      };
-    })
-    .filter((row) => row.active + row.unchecked + row.dead > 0 || providers.find((p) => p.id === row.id)?.kind === "mirror");
+  const providerRows = providers.map((provider) => {
+    const items = links.filter((l) => l.provider === provider.id);
+    return {
+      id: provider.id,
+      kind: provider.kind,
+      name: providerLabel(provider.id, locale),
+      active: items.filter((l) => l.status === "active").length,
+      unchecked: items.filter((l) => l.status === "unchecked").length,
+      dead: items.filter((l) => l.status === "dead").length,
+      latest: items
+        .map((l) => l.last_checked_at)
+        .filter((d): d is string => Boolean(d))
+        .sort()
+        .pop(),
+    };
+  });
+
+  const providerTables = [
+    {
+      key: "mirrors",
+      title: dict.status.mirrorTitle,
+      note: dict.status.mirrorNote,
+      rows: providerRows.filter((row) => row.kind !== "pansite"),
+    },
+    {
+      key: "cloud",
+      title: dict.status.cloudTitle,
+      note: dict.status.cloudNote,
+      rows: providerRows.filter((row) => row.kind === "pansite"),
+    },
+  ];
 
   const deadList = links
     .filter((l) => l.status === "dead")
@@ -114,34 +128,38 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
           ))}
         </div>
 
-        <p className="group-divider">{dict.status.byProvider}</p>
-        <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
-          <table className="w-full text-[1rem]">
-            <thead>
-              <tr className="bg-amethyst-50/70 text-ink-400">
-                {dict.status.table.map((head) => (
-                  <th key={head} className="px-3 py-2.5 text-left font-normal last:text-right">
-                    {head}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {byProvider.map((row) => (
-                <tr key={row.id} className="border-t border-amethyst-50">
-                  <td className="px-3 py-2.5 font-medium text-ink-900">{row.name}</td>
-                  <td className="px-3 py-2.5 text-emerald-600">{row.active}</td>
-                  <td className="px-3 py-2.5 text-amber-600">{row.unchecked}</td>
-                  <td className="px-3 py-2.5 text-rose-600">{row.dead}</td>
-                  <td className="px-3 py-2.5 text-right text-ink-400">
-                    {row.latest ? stamp(row.latest) : dict.status.never}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">{dict.status.mirrorNote}</p>
+        {providerTables.map((section) => (
+          <div key={section.key}>
+            <p className="group-divider">{section.title}</p>
+            <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
+              <table className="w-full text-[1rem]">
+                <thead>
+                  <tr className="bg-amethyst-50/70 text-ink-400">
+                    {dict.status.table.map((head) => (
+                      <th key={head} className="px-3 py-2.5 text-left font-normal last:text-right">
+                        {head}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {section.rows.map((row) => (
+                    <tr key={row.id} className="border-t border-amethyst-50">
+                      <td className="px-3 py-2.5 font-medium text-ink-900">{row.name}</td>
+                      <td className="px-3 py-2.5 text-emerald-600">{row.active}</td>
+                      <td className="px-3 py-2.5 text-amber-600">{row.unchecked}</td>
+                      <td className="px-3 py-2.5 text-rose-600">{row.dead}</td>
+                      <td className="px-3 py-2.5 text-right text-ink-400">
+                        {row.latest ? stamp(row.latest) : dict.status.never}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">{section.note}</p>
+          </div>
+        ))}
 
         {/* 校验码覆盖：哪些产品还有镜像没补 SHA-256 / SHA-512 */}
         <p className="group-divider">

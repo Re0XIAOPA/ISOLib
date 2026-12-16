@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
+import { FlagIcon } from "@/components/flag-icon";
 
-const languages: Record<Locale, { label: string; flag: string }> = {
-  cn: { label: "简体中文", flag: "🇨🇳" },
-  en: { label: "English", flag: "🇺🇸" },
+const languages: Record<Locale, { label: string }> = {
+  cn: { label: "简体中文" },
+  en: { label: "English" },
 };
 
 export function LanguageMenu({ locale }: { locale: Locale }) {
@@ -47,7 +48,7 @@ export function LanguageMenu({ locale }: { locale: Locale }) {
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
       >
-        <span aria-hidden="true">{current.flag}</span>
+        <FlagIcon locale={locale} />
         <span>{current.label}</span>
       </button>
       {open ? (
@@ -60,7 +61,7 @@ export function LanguageMenu({ locale }: { locale: Locale }) {
                 data-current={key === locale}
                 onClick={() => setOpen(false)}
               >
-                <span aria-hidden="true">{languages[key].flag}</span>
+                <FlagIcon locale={key} />
                 <span>{languages[key].label}</span>
               </Link>
             </li>

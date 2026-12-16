@@ -1,0 +1,59 @@
+{
+  "hero": {
+    "docLabel": "ISO document",
+    "lines": [
+      "Download system images",
+      "without hunting vendor sites",
+      "filter by system and version",
+      "get the download link"
+    ],
+    "sub1": "Reinstalling an operating system,",
+    "sub2": "or switching to a Linux distribution?",
+    "cta": "Start filtering",
+    "count": "ISO versions available: {n}",
+    "chips": "Popular"
+  },
+  "flow": {
+    "step1": "Family",
+    "step2": "Operating System",
+    "step3": "Version",
+    "step4": "Download",
+    "hint1": "Pick a family, then choose a system",
+    "ghost2": "Choose a family above to expand the systems",
+    "hint2": "{n} systems",
+    "hint3": "{n} versions",
+    "hint4": "Match the checksum, then pick a source",
+    "productsCount": "{n} products",
+    "supported": "Supported",
+    "discontinued": "Discontinued",
+    "latest": "Latest",
+    "emptyGroup": "No versions in this group. Switch to the other tab.",
+    "variantCount": "{n} images",
+    "stepBuild": "Build",
+    "stepEdition": "Edition",
+    "stepMedia": "Media",
+    "stepLanguage": "Language",
+    "stepArch": "Architecture",
+    "hintAttr": "{n} options",
+    "hintDownload": "Check the checksum and size, then pick a source",
+    "service": "Service",
+    "server": "Server",
+    "mirror": "Mirror",
+    "pansite": "Cloud drive",
+    "download": "Download",
+    "recommended": "Recommended",
+    "changeVersion": "Change version",
+    "restart": "Restart",
+    "downloadLink": "Download",
+    "open": "Open",
+    "copyLink": "Copy link",
+    "dead": "Unreachable",
+    "signin": "Sign in",
+    "accessCode": "Code {code}"
+  },
+  "browse": {
+    "leading": "products",
+    "otherFamilies": "Other families",
+    "tip": "Pick a product to see versions, or use the home wizard."
+  }
+}

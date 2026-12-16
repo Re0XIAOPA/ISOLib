@@ -1,0 +1,14 @@
+{
+  "changelog": {
+    "title": "Changelog",
+    "lead": "Site structure, image catalogue and link maintenance.",
+    "added": "added",
+    "updated": "updated",
+    "fixed": "fixed",
+    "removed": "removed"
+  },
+  "faq": {
+    "title": "FAQ",
+    "lead": "Common questions about ISOLib, ISO files and installing a system."
+  }
+}

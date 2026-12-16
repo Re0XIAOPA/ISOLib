@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { editionLabel, t, type Locale } from "@/lib/i18n";
+import { ProductMark } from "./product-icon";
 
 export type AllLink = {
   id: string;
@@ -91,6 +92,11 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                   : "text-ink-600 hover:bg-amethyst-50/60",
               )}
             >
+              <ProductMark
+                slug={group.slug}
+                family={group.family}
+                className={cn("size-4 shrink-0", selected === group.slug ? "text-amethyst-600" : "text-amethyst-500")}
+              />
               <span className="truncate">{group.name}</span>
               <span className="ml-auto hidden text-[0.75rem] font-normal text-ink-400 lg:inline">
                 {group.releases.length}

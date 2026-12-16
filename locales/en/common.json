@@ -1,0 +1,32 @@
+{
+  "nav": {
+    "home": "Home",
+    "changelog": "Changelog",
+    "faq": "FAQ",
+    "menu": "Open menu",
+    "close": "Close menu"
+  },
+  "langSwitch": "中文",
+  "langButton": "Switch language",
+  "footer": {
+    "tagline1": "System images and checksums in one index —",
+    "tagline2": "filter by system and version, then download",
+    "cta": "Pick an ISO",
+    "count": "ISO versions available: {n}",
+    "license": "About",
+    "bugs": "Check status",
+    "allLinks": "All images",
+    "contact": "Feedback",
+    "mail": "Contact"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "lead": "The version may be retired, the link moved, or the address is wrong.",
+    "back": "Back home",
+    "browse": "Browse by family"
+  },
+  "common": {
+    "home": "Home",
+    "officialPage": "Vendor page"
+  }
+}

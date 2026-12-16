@@ -1,0 +1,14 @@
+{
+  "changelog": {
+    "title": "更新日志",
+    "lead": "站点结构、镜像收录与链接维护的记录。",
+    "added": "新增",
+    "updated": "更新",
+    "fixed": "修复",
+    "removed": "移除"
+  },
+  "faq": {
+    "title": "常见问题",
+    "lead": "关于 ISOLib、ISO 文件与安装的几个高频问题。"
+  }
+}

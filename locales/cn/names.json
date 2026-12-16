@@ -1,0 +1,70 @@
+{
+  "familyText": {
+    "windows": {
+      "label": "Windows",
+      "zh": "桌面与服务器系统",
+      "desc": "Windows 11 / 10 与 Server 2025 / 2022 的官方 ISO，含多版本合集、企业评估版与 LTSC。"
+    },
+    "linux": {
+      "label": "Linux",
+      "zh": "发行版镜像",
+      "desc": "Ubuntu、Debian、Fedora、Linux Mint、Rocky、AlmaLinux、Arch，桌面与服务器都覆盖。"
+    },
+    "office": {
+      "label": "Office",
+      "zh": "办公套件",
+      "desc": "Office 2021 与 Office LTSC 2024 的批量授权离线镜像，含中英文与 32/64 位。"
+    }
+  },
+  "providerNames": {
+    "123": "123 云盘",
+    "official": "官方直链",
+    "tuna": "清华镜像站",
+    "ustc": "中科大镜像站",
+    "aliyun": "阿里云镜像站",
+    "huawei": "华为云镜像站",
+    "bfsu": "北京外国语大学开源软件镜像站",
+    "hernet": "河南省教科网开源软件镜像站",
+    "hit": "哈尔滨工业大学开源镜像站",
+    "hust": "华中科技大学开源镜像站",
+    "jcut": "荆楚理工学院开源镜像站",
+    "jlu": "吉林大学开源镜像站",
+    "lzuoss": "兰州大学开源社区镜像站",
+    "nju": "南京大学开源镜像站",
+    "nwafu": "Mirrors@NWAFU",
+    "nyist": "南阳理工学院开源软件镜像站",
+    "pku": "北京大学开源镜像站",
+    "qlut": "齐鲁工业大学开源软件镜像站",
+    "sau": "沈阳航空航天大学开源软件镜像站",
+    "wsyu": "武昌首义学院开源软件镜像站",
+    "xjtu": "西安交通大学软件镜像站",
+    "xtom_nl": "XTOM 开源软件镜像站（荷兰）",
+    "zju": "浙江大学开源软件镜像站",
+    "xtom_de": "XTOM 开源软件镜像站（德国）",
+    "aliyunpan": "阿里云盘",
+    "quark": "夸克网盘",
+    "baidu": "百度网盘",
+    "xunlei": "迅雷云盘",
+    "guangya": "光鸭云盘",
+    "mega": "MEGA",
+    "gdrive": "谷歌云盘",
+    "terabox": "TeraBox",
+    "pikpak": "PikPak"
+  },
+  "statusNames": {
+    "active": "可访问",
+    "dead": "不可访问",
+    "unchecked": "待巡检"
+  },
+  "languageNames": {
+    "zh-CN": "简体中文",
+    "en-US": "英语（美国）",
+    "mul": "多语言（含中文）"
+  },
+  "editionNames": {
+    "DVD (完整)": "DVD (完整)"
+  },
+  "versionNames": {
+    "滚动版": "滚动版"
+  }
+}

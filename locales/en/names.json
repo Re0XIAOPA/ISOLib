@@ -1,0 +1,73 @@
+{
+  "familyText": {
+    "windows": {
+      "label": "Windows",
+      "zh": "Desktop & server",
+      "desc": "Official ISOs for Windows 11 / 10 and Server 2025 / 2022, including multi-edition, evaluation and LTSC media."
+    },
+    "linux": {
+      "label": "Linux",
+      "zh": "Distributions",
+      "desc": "Ubuntu, Debian, Fedora, Linux Mint, Rocky, AlmaLinux and Arch, for desktop and server use."
+    },
+    "office": {
+      "label": "Office",
+      "zh": "Productivity suites",
+      "desc": "Volume-licensed offline images for Office 2021 and Office LTSC 2024, in Chinese or English, 32 or 64 bit."
+    }
+  },
+  "providerNames": {
+    "123": "123Pan",
+    "official": "Official direct link",
+    "tuna": "TUNA mirror",
+    "ustc": "USTC mirror",
+    "aliyun": "Aliyun mirror",
+    "huawei": "Huawei Cloud mirror",
+    "bfsu": "BFSU mirror",
+    "hernet": "HERNET mirror",
+    "hit": "HIT mirror",
+    "hust": "HUST mirror",
+    "jcut": "JCUT mirror",
+    "jlu": "JLU mirror",
+    "lzuoss": "LZUOSS mirror",
+    "nju": "NJU mirror",
+    "nwafu": "NWAFU mirror",
+    "nyist": "NYIST mirror",
+    "pku": "PKU mirror",
+    "qlut": "QLUT mirror",
+    "sau": "SAU mirror",
+    "wsyu": "WSYU mirror",
+    "xjtu": "XJTU mirror",
+    "xtom_nl": "XTOM NL mirror",
+    "zju": "ZJU mirror",
+    "xtom_de": "XTOM DE mirror",
+    "aliyunpan": "Aliyun Drive",
+    "quark": "Quark",
+    "baidu": "Baidu Netdisk",
+    "xunlei": "Xunlei",
+    "guangya": "Guangya",
+    "mega": "MEGA",
+    "gdrive": "Google Drive",
+    "terabox": "TeraBox",
+    "pikpak": "PikPak"
+  },
+  "statusNames": {
+    "active": "Reachable",
+    "dead": "Unreachable",
+    "unchecked": "Pending"
+  },
+  "languageNames": {
+    "zh-CN": "Chinese (Simplified)",
+    "en-US": "English (US)",
+    "mul": "Multiple (incl. Chinese)",
+    "多语言（含中文）": "Multiple (incl. Chinese)",
+    "简体中文": "Chinese (Simplified)",
+    "英语（美国）": "English (US)"
+  },
+  "editionNames": {
+    "DVD (完整)": "DVD (full)"
+  },
+  "versionNames": {
+    "滚动版": "Rolling"
+  }
+}

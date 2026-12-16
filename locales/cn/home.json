@@ -1,0 +1,59 @@
+{
+  "hero": {
+    "docLabel": "ISO 文档",
+    "lines": [
+      "下载系统镜像",
+      "不必逐家翻找官网",
+      "按系统与版本筛选",
+      "直接获取下载链接"
+    ],
+    "sub1": "需要重装系统，",
+    "sub2": "或更换 Linux 发行版？",
+    "cta": "开始筛选",
+    "count": "已收录镜像版本：{n}",
+    "chips": "热门直达"
+  },
+  "flow": {
+    "step1": "系统类别",
+    "step2": "操作系统",
+    "step3": "版本",
+    "step4": "下载",
+    "hint1": "按类别选择需要的系统",
+    "ghost2": "选择上方类别后展开全部系统",
+    "hint2": "{n} 个系统",
+    "hint3": "{n} 个版本",
+    "hint4": "先核对校验码，再选择来源",
+    "productsCount": "{n} 个产品",
+    "supported": "受支持",
+    "discontinued": "已停止支持",
+    "latest": "最新",
+    "emptyGroup": "这一组暂无版本，切换到另一边查看。",
+    "variantCount": "{n} 个镜像",
+    "stepBuild": "版本构建",
+    "stepEdition": "版本类型",
+    "stepMedia": "镜像类型",
+    "stepLanguage": "语言",
+    "stepArch": "系统架构",
+    "hintAttr": "{n} 个可选",
+    "hintDownload": "先核对校验码与大小，再挑一个来源",
+    "service": "服务",
+    "server": "Server",
+    "mirror": "镜像站",
+    "pansite": "网盘",
+    "download": "下载",
+    "recommended": "推荐",
+    "changeVersion": "换一个版本",
+    "restart": "重新开始",
+    "downloadLink": "下载链接",
+    "open": "打开",
+    "copyLink": "复制链接",
+    "dead": "不可访问",
+    "signin": "需登录",
+    "accessCode": "提取码 {code}"
+  },
+  "browse": {
+    "leading": "个产品",
+    "otherFamilies": "其他分类",
+    "tip": "点产品进入版本列表，或回首页分步挑选。"
+  }
+}
