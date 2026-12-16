@@ -1,0 +1,44 @@
+/* ---------- 第五轮：抽屉分组各自折叠、按钮忙碌态 ---------- */
+
+/* 每一组标题本身就是按钮，多组可以同时收起或展开，互不影响 */
+.dl-sheet-group h4 {
+  padding: 0;
+}
+
+.dl-sheet-fold {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.7rem 0.5rem 0.35rem;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dl-sheet-group[data-folded="true"] .dl-sheet-fold {
+  padding-bottom: 0.6rem;
+}
+
+.dl-sheet-fold-caret {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #b3abd4;
+  transition: transform 0.15s ease;
+}
+
+/* 重新测速进行中：按钮变成进度光标，文字换成“测速中…” */
+.dl-sheet-retry[data-busy] {
+  color: #a89fcc;
+  cursor: progress;
+}
+
+/* 下载卡里的 SHA 行：长哈希给一点左侧呼吸位，复制按钮贴近右边缘 */
+.download-card .meta-row dd {
+  padding-left: 0.35rem;
+}

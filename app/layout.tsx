@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./flow-ui.css";
 import "./flow-picker.css";
+import "./flow-fold.css";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+    googleBot: { index: true, "max-image-preview": "large" },
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
