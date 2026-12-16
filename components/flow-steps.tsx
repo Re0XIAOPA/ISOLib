@@ -28,6 +28,7 @@ export type FlowRelease = {
   version: string;
   build: string;
   channel: string;
+  codename?: string | null;
   edition: string;
   arch: string;
   language: string;
@@ -86,6 +87,8 @@ type VersionGroup = {
   key: string;
   version: string;
   build: string;
+  channel: string;
+  codename: string | null;
   supportStatus: FlowRelease["supportStatus"];
   eol: string | null;
   latest: boolean;
@@ -107,6 +110,8 @@ function groupVersions(list: FlowRelease[]): VersionGroup[] {
       key: release.version,
       version: release.version,
       build: release.build,
+      channel: release.channel,
+      codename: release.codename ?? null,
       supportStatus: release.supportStatus,
       eol: release.eol,
       latest: release.latest,
@@ -197,31 +202,21 @@ function detectLanguage(values: string[]): string | null {
   );
 }
 
-/** 版本副标题：os.click 那种 “EoS in 1 year (Mar 14, 2028)”；没有 eol 就不显示 */
+/** 版本副标题只给绝对日期，不算“还剩几年”，页面不会随日期漂移 */
 function eosLine(locale: Locale, eol: string | null): string {
   if (!eol) return "";
   const end = new Date(`${eol}T00:00:00Z`);
   if (Number.isNaN(end.getTime())) return "";
-  const months = Math.round((end.getTime() - Date.now()) / (30.44 * 864e5));
   const dateText = new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-US", {
     year: "numeric",
-    month: locale === "cn" ? "numeric" : "short",
-    day: "numeric",
+    month: "2-digit",
+    day: "2-digit",
     timeZone: "UTC",
   }).format(end);
-  if (months <= 0) {
-    return locale === "cn" ? `已停止支持（${dateText}）` : `EoS reached (${dateText})`;
+  if (end.getTime() < Date.now()) {
+    return locale === "cn" ? `已于 ${dateText} 停止支持` : `EOS ${dateText}`;
   }
-  const years = Math.round(months / 12);
-  const span =
-    years >= 1
-      ? locale === "cn"
-        ? `${years} 年`
-        : `${years} year${years > 1 ? "s" : ""}`
-      : locale === "cn"
-        ? `${months} 个月`
-        : `${months} months`;
-  return locale === "cn" ? `还剩 ${span} · ${eol}` : `EoS in ${span} (${dateText})`;
+  return locale === "cn" ? `支持至 ${dateText}` : `Supported until ${dateText}`;
 }
 
 /** 系统列表按名称 A-Z 排（Linux 发行版用它，Windows 保持运营顺序） */
@@ -680,6 +675,7 @@ export function FlowSteps({
   const [vkey, setVkey] = useState<string | null>(null);
   const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<"supported" | "discontinued">("supported");
+  const [chan, setChan] = useState<string | null>(null);
   const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
   const [linkId, setLinkId] = useState<string | null>(null);
   const [msMap, setMsMap] = useState<Record<string, number | null>>({});
@@ -717,6 +713,12 @@ export function FlowSteps({
     discontinued: allGroups.filter((g) => g.supportStatus === "discontinued"),
   };
   const activeGroups = product ? grouped[tab] : [];
+  /** 版本再按频道分段：Ubuntu 是 LTS / Interim，Debian 是 stable / oldstable / testing ... */
+  const channelTabs = Array.from(new Set(activeGroups.map((g) => g.channel).filter(Boolean)));
+  const chanKey = chan && channelTabs.includes(chan) ? chan : null;
+  const visibleGroups = chanKey ? activeGroups.filter((g) => g.channel === chanKey) : activeGroups;
+  const chanLabel = (value: string) =>
+    value.length <= 4 ? value.toUpperCase() : value.charAt(0).toUpperCase() + value.slice(1);
 
   const attrs = useMemo<AttrKey[]>(() => {
     if (!family) return [];
@@ -1054,8 +1056,42 @@ export function FlowSteps({
               </div>
             ) : null}
 
-            {activeGroups.length ? (
-              activeGroups.map((group) => (
+            {channelTabs.length > 1 && activeGroups.length > 1 ? (
+              <div className="flex flex-wrap justify-center pb-2">
+                <div className="segment" role="tablist" aria-label={dict.flow.step3}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={chanKey === null}
+                    data-active={chanKey === null}
+                    onClick={() => setChan(null)}
+                    className="segment-item"
+                  >
+                    {locale === "cn" ? "全部" : "All"}
+                    <span className="segment-count">{activeGroups.length}</span>
+                  </button>
+                  {channelTabs.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="tab"
+                      aria-selected={chanKey === value}
+                      data-active={chanKey === value}
+                      onClick={() => setChan(value)}
+                      className="segment-item"
+                    >
+                      {chanLabel(value)}
+                      <span className="segment-count">
+                        {activeGroups.filter((g) => g.channel === value).length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {visibleGroups.length ? (
+              visibleGroups.map((group) => (
                 <button
                   key={group.key}
                   type="button"
@@ -1072,7 +1108,7 @@ export function FlowSteps({
                       {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                     </span>
                     <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                      {eosLine(locale, group.eol)}
+                      {group.codename || eosLine(locale, group.eol)}
                     </span>
                   </span>
                 </button>

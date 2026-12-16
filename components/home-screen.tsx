@@ -54,6 +54,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         version: release.version,
         build: release.build,
         channel: release.channel,
+        codename: release.codename ?? null,
         edition: release.edition,
         arch: release.arch,
         language: release.language,
