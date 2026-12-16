@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Tag } from "lucide-react";
 import {
-  formatBytes,
   formatDate,
   getProduct,
   getProductReleases,
@@ -107,19 +106,18 @@ export default async function ProductPage({
               {items.some((r) => r.latest) ? <span className="badge-latest">{dict.flow.latest}</span> : null}
             </div>
             <p className="mt-1.5 text-[1rem] text-ink-600">
-              {[lead.build, lead.channel, `${items.length} ${locale === "cn" ? "个镜像" : "images"}`]
-                .filter(Boolean)
-                .join(" · ")}
+              {lead.codename
+                ? lead.codename
+                : [lead.channel, `${items.length} ${locale === "cn" ? "个镜像" : "images"}`]
+                    .filter(Boolean)
+                    .join(" · ")}
             </p>
           </div>
-          <div className="shrink-0 text-right text-[1rem] text-ink-400">
-            {lead.size_bytes > 0 ? `≈ ${formatBytes(lead.size_bytes)}` : "—"}
-            {lead.eol ? (
-              <span className="mt-1 block text-[0.9375rem]">
-                {dict.release.supportUntil} {formatDate(lead.eol)}
-              </span>
-            ) : null}
-          </div>
+          {lead.eol ? (
+            <div className="shrink-0 text-right text-[0.9375rem] text-ink-400">
+              {dict.release.supportUntil} {formatDate(lead.eol)}
+            </div>
+          ) : null}
         </div>
         <VersionPicker
           options={items.map((release) => ({
