@@ -118,7 +118,7 @@ function groupVersions(list: FlowRelease[]): VersionGroup[] {
   });
 }
 
-/** 步骤的三种状态：可交互、下一步预览（只露出第一张卡的上沿）、未到达（不渲染） */
+/** 步骤的三种状态：可交互、下一步预览（只露出第一张卡片的上沿）、未到达（不渲染） */
 type StageState = "active" | "peek" | "hidden";
 
 function Stage({
@@ -222,6 +222,13 @@ function eosLine(locale: Locale, eol: string | null): string {
   return locale === "cn" ? `还剩 ${span} · ${eol}` : `EoS in ${span} (${dateText})`;
 }
 
+/** 系统列表按名称 A-Z 排（Linux 发行版用它，Windows 保持运营顺序） */
+function sortByName<T extends { name: string }>(list: T[], locale: Locale): T[] {
+  return list
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, locale === "cn" ? "zh-Hans-CN" : "en", { numeric: true }));
+}
+
 /** 版本构建的日期，放在构建号下面当说明 */
 function buildDate(locale: Locale, releaseDate: string): string {
   const date = new Date(`${releaseDate}T00:00:00Z`);
@@ -234,6 +241,161 @@ function buildDate(locale: Locale, releaseDate: string): string {
   }).format(date);
 }
 
+/** 国内镜像站大多是同构目录：把上游路径原样套到镜像域名上就能直连 */
+const MIRRORS: { id: string; cn: string; en: string; host: string; paths?: string[] }[] = [
+  { id: "ustc", cn: "中科大镜像站", en: "USTC mirror", host: "mirrors.ustc.edu.cn" },
+  { id: "aliyun", cn: "阿里云镜像站", en: "Aliyun mirror", host: "mirrors.aliyun.com" },
+  { id: "huawei", cn: "华为云镜像站", en: "Huawei Cloud mirror", host: "mirrors.huaweicloud.com" },
+  {
+    id: "tencent",
+    cn: "腾讯云镜像站",
+    en: "Tencent Cloud mirror",
+    host: "mirrors.cloud.tencent.com",
+    // 腾讯云没有 Ubuntu 的 ISO 目录，别给出死链
+    paths: ["/debian-cd/", "/fedora/", "/rocky/", "/almalinux/", "/archlinux/"],
+  },
+  { id: "nju", cn: "南大镜像站", en: "NJU mirror", host: "mirror.nju.edu.cn" },
+  { id: "sjtu", cn: "上交镜像站", en: "SJTU mirror", host: "mirror.sjtu.edu.cn" },
+];
+
+/** 用清华那条直链的路径给每个发行版补出其它镜像站的入口 */
+function expandMirrors(links: FlowLink[], locale: Locale): FlowLink[] {
+  const template = links.find((link) => link.provider === "tuna" && /^https?:/i.test(link.url));
+  if (!template) return links;
+  let pathname = "";
+  try {
+    pathname = new URL(template.url).pathname;
+  } catch {
+    return links;
+  }
+  if (!pathname) return links;
+
+  const have = new Set(links.map((link) => link.provider));
+  const extra: FlowLink[] = [];
+  for (const mirror of MIRRORS) {
+    if (have.has(mirror.id)) continue;
+    if (mirror.paths && !mirror.paths.some((pre) => pathname.startsWith(pre))) continue;
+    extra.push({
+      ...template,
+      id: `${template.id}-${mirror.id}`,
+      provider: mirror.id,
+      providerName: locale === "cn" ? mirror.cn : mirror.en,
+      kind: "mirror",
+      url: `https://${mirror.host}${pathname}`,
+      accessCode: null,
+      status: "unchecked",
+      requiresSignin: false,
+      note: "",
+    });
+  }
+  return [...links, ...extra];
+}
+
+/** 拿 HEAD 请求测一下各下载源的往返时间，用来自动挑当前网络最快的那个 */
+async function probeLink(link: FlowLink): Promise<{ id: string; ms: number | null }> {
+  if (typeof window === "undefined" || !/^https?:/i.test(link.url)) return { id: link.id, ms: null };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 2500);
+  const start = performance.now();
+  try {
+    await fetch(link.url, {
+      method: "HEAD",
+      mode: "no-cors",
+      cache: "no-store",
+      redirect: "follow",
+      signal: ctrl.signal,
+    });
+    return { id: link.id, ms: Math.round(performance.now() - start) };
+  } catch {
+    return { id: link.id, ms: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 下载服务器：写在 “Server：” 后面的一小段可点文字，点开才出面板，不占一块版面 */
+function ServerPicker({
+  labels,
+  links,
+  activeId,
+  bestId,
+  fastest,
+  onPick,
+}: {
+  labels: { prefix: string; title: string; fastest: string; mirror: string; official: string; drive: string };
+  links: FlowLink[];
+  activeId: string;
+  bestId: string | null;
+  fastest: number | null;
+  onPick: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement | null>(null);
+  const active = links.find((link) => link.id === activeId) ?? links[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const kindText = (link: FlowLink) =>
+    link.kind === "pansite" ? labels.drive : link.kind === "mirror" ? labels.mirror : labels.official;
+
+  return (
+    <div className="dl-src" ref={box}>
+      <span className="dl-src-prefix">{labels.prefix}：</span>
+      <button
+        type="button"
+        className="dl-src-pick"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="dl-src-host">{active?.kind === "pansite" ? active.providerName : urlHost(active?.url ?? "")}</span>
+        {activeId === bestId && fastest !== null ? <span className="dl-src-flag">{labels.fastest}</span> : null}
+        <ChevronDown className={open ? "dl-src-caret is-open" : "dl-src-caret"} />
+      </button>
+
+      {open ? (
+        <div className="dl-src-panel" role="listbox">
+          <p className="dl-src-panel-head">{labels.title}</p>
+          {links.map((link) => (
+            <button
+              key={link.id}
+              type="button"
+              role="option"
+              aria-selected={link.id === activeId}
+              data-active={link.id === activeId}
+              className="dl-src-opt"
+              onClick={() => {
+                onPick(link.id);
+                setOpen(false);
+              }}
+            >
+              <span className="min-w-0 flex-1 truncate text-left">
+                {link.kind === "pansite" ? link.providerName : urlHost(link.url)}
+              </span>
+              {link.id === bestId ? <span className="dl-src-opt-tag is-best">{labels.fastest}</span> : null}
+              <span className="dl-src-opt-tag">{kindText(link)}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** 自绘下拉：原生 select 在移动端和桌面端样式都不听使唤，这里自己做面板 */
 function Dropdown({
   label,
@@ -242,6 +404,7 @@ function Dropdown({
   options,
   onChange,
   disabled,
+  inline,
 }: {
   label: string;
   placeholder: string;
@@ -249,6 +412,8 @@ function Dropdown({
   options: { value: string; label: string; hint?: string }[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** 行内样式：挂在 “Server：” 后面当小按钮用，不占一整行 */
+  inline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
@@ -287,7 +452,11 @@ function Dropdown({
         <ChevronDown className={open ? "dropdown-caret is-open" : "dropdown-caret"} />
       </button>
       {open ? (
-        <div className="dropdown-panel" role="listbox" aria-label={label}>
+        <div
+          className={inline ? "dropdown-panel dropdown-panel-src" : "dropdown-panel"}
+          role="listbox"
+          aria-label={label}
+        >
           <p className="dropdown-head">{placeholder}</p>
           <div className="dropdown-list">
             {options.map((item) => (
@@ -331,6 +500,7 @@ export function FlowSteps({
   const [tab, setTab] = useState<"supported" | "discontinued">("supported");
   const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
   const [linkId, setLinkId] = useState<string | null>(null);
+  const [bestLink, setBestLink] = useState<{ id: string; ms: number } | null>(null);
 
   const stageRefs = useRef<Record<string, HTMLElement | null>>({});
   const lastScroll = useRef(-1);
@@ -342,7 +512,9 @@ export function FlowSteps({
   );
 
   const familyName = families.find((item) => item.id === family)?.name ?? "";
-  const familyProducts = family ? products.filter((p) => p.family === family) : [];
+  const familyProducts = (family ? products.filter((p) => p.family === family) : []).sort(
+    (a, b) => (family === "linux" ? a.name.localeCompare(b.name, "en") : 0),
+  );
   const osGroups = {
     supported: familyProducts.filter((p) =>
       p.releases.some((r) => r.supportStatus === "supported"),
@@ -351,7 +523,7 @@ export function FlowSteps({
       (p) => !p.releases.some((r) => r.supportStatus === "supported"),
     ),
   };
-  const osVisible = osGroups[osTab];
+  const osVisible = family === "linux" ? sortByName(osGroups[osTab], locale) : osGroups[osTab];
   const product = slug ? products.find((p) => p.slug === slug) : undefined;
   const allGroups = useMemo(() => (product ? groupVersions(product.releases) : []), [product]);
   const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
@@ -493,12 +665,37 @@ export function FlowSteps({
   }
 
   // 下载源：优先国内镜像站，其次是官方直链；用户可以在下载卡里手动切换
-  const links = release?.links ?? [];
+  const links = useMemo(() => expandMirrors(release?.links ?? [], locale), [release, locale]);
   const preferredLink =
     links.find((link) => link.kind === "mirror") ??
     links.find((link) => link.kind === "official") ??
     links[0];
-  const activeLink = links.find((link) => link.id === linkId) ?? preferredLink;
+  const activeLink =
+    links.find((link) => link.id === linkId) ??
+    links.find((link) => link.id === bestLink?.id) ??
+    preferredLink;
+
+  // 进到下载这步时对每个直链发一个 HEAD，谁快用谁；网盘页面不测
+  useEffect(() => {
+    const targets = (release?.links ?? []).filter(
+      (link) => link.kind !== "pansite" && link.status !== "dead",
+    );
+    if (targets.length < 2) {
+      setBestLink(null);
+      return;
+    }
+    let alive = true;
+    Promise.all(targets.map(probeLink)).then((results) => {
+      if (!alive) return;
+      const ok = results
+        .filter((item): item is { id: string; ms: number } => item.ms !== null)
+        .sort((a, b) => a.ms - b.ms)[0];
+      setBestLink(ok ?? null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [release]);
 
   const metaRows: { label: string; value: React.ReactNode }[] = [];
   if (release) {
@@ -778,29 +975,6 @@ export function FlowSteps({
             <div className="dl-body">
               {links.length ? (
                 <>
-                  <Dropdown
-                    label={locale === "cn" ? "下载服务器" : "Download server"}
-                    placeholder={locale === "cn" ? "选择下载服务器" : "Select a server"}
-                    value={activeLink?.id ?? null}
-                    options={links.map((link) => ({
-                      value: link.id,
-                      label: link.kind === "pansite" ? link.providerName : urlHost(link.url),
-                      hint:
-                        link.kind === "mirror"
-                          ? locale === "cn"
-                            ? "镜像"
-                            : "Mirror"
-                          : link.kind === "official"
-                            ? locale === "cn"
-                              ? "官方"
-                              : "Official"
-                            : locale === "cn"
-                              ? "网盘"
-                              : "Drive",
-                    }))}
-                    onChange={(value) => setLinkId(value)}
-                  />
-
                   <div className="dl-center">
                     {activeLink && activeLink.status !== "dead" ? (
                       <a
@@ -822,30 +996,34 @@ export function FlowSteps({
                   </div>
 
                   {activeLink ? (
-                    <p className="dl-src">
-                      <span className="text-ink-400">
-                        {activeLink.kind === "pansite" ? dict.flow.service : dict.flow.server}：
-                      </span>
-                      <span className="font-medium text-ink-700">
-                        {activeLink.kind === "pansite"
-                          ? activeLink.providerName
-                          : urlHost(activeLink.url)}
-                      </span>
+                    <div className="dl-src-row">
+                      <ServerPicker
+                        labels={{
+                          prefix: activeLink.kind === "pansite" ? dict.flow.service : dict.flow.server,
+                          title: locale === "cn" ? "切换下载服务器" : "Switch download server",
+                          fastest: locale === "cn" ? "最快" : "Fastest",
+                          mirror: locale === "cn" ? "镜像" : "Mirror",
+                          official: locale === "cn" ? "官方" : "Official",
+                          drive: locale === "cn" ? "网盘" : "Drive",
+                        }}
+                        links={links}
+                        activeId={activeLink.id}
+                        bestId={bestLink?.id ?? null}
+                        fastest={bestLink?.ms ?? null}
+                        onPick={(id) => setLinkId(id)}
+                      />
                       {activeLink.kind === "pansite" && activeLink.requiresSignin ? (
-                        <span className="text-amber-600"> · {dict.flow.signin}</span>
+                        <span className="text-amber-600">· {dict.flow.signin}</span>
                       ) : null}
                       {activeLink.accessCode ? (
-                        <span className="text-ink-400">
-                          {" "}
-                          · {dict.flow.accessCode(activeLink.accessCode)}
-                        </span>
+                        <span className="dl-src-note">· {dict.flow.accessCode(activeLink.accessCode)}</span>
                       ) : null}
                       {activeLink.status === "unchecked" ? (
-                        <span className={cn(" · ", statusTone.unchecked)}>
-                          {statusNames[locale].unchecked}
+                        <span className={cn("dl-src-note", statusTone.unchecked)}>
+                          · {statusNames[locale].unchecked}
                         </span>
                       ) : null}
-                    </p>
+                    </div>
                   ) : null}
                 </>
               ) : (
