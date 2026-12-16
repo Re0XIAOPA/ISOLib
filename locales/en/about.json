@@ -16,7 +16,7 @@
         "title": "Where the data comes from",
         "paragraphs": [
           "Version numbers, file names, release dates and checksums (SHA-256 or SHA-512) come from vendor pages or official checksum files (Ubuntu SHA256SUMS, Rocky CHECKSUM, and so on). Fields that cannot be confirmed officially are marked as not collected rather than filled with guesses.",
-          "Sizes are shown with ≈ and converted from the official file size."
+          "Sizes are taken from the exact byte counts in official checksum files or mirror directory listings."
         ]
       },
       {

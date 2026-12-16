@@ -145,7 +145,7 @@
   align-items: center;
   gap: 0.1rem;
   color: #5b4bff;
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 /* ---------- 下载卡：照 os.click 那种“左标签加粗深色 / 右值紫色、行间距宽松” ---------- */
@@ -230,13 +230,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.3rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
   border-radius: 9999px;
   background: #f0edff;
   color: #7a6ef0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -254,7 +254,7 @@
 
 .download-card .meta-row {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
+  grid-template-columns: 9rem minmax(0, 1fr);
   align-items: center;
   gap: 0.85rem;
   padding: 0.95rem 1.4rem;
@@ -268,22 +268,28 @@
 
 .download-card .meta-row dt {
   color: #3b2cbe;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .download-card .meta-row dd {
   min-width: 0;
   padding-left: 0;
   color: #7b71b0;
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.75rem;
   text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.download-card .meta-row dd.is-wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .download-card .meta-row dd > span {
@@ -305,7 +311,7 @@
 
 @media (max-width: 520px) {
   .download-card .meta-row {
-    grid-template-columns: 5.4rem minmax(0, 1fr);
+    grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: 0.6rem;
     padding: 0.8rem 1rem;
   }

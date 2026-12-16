@@ -38,7 +38,7 @@ export interface Release {
   language_name: string;
   arch: string;
   filename: string;
-  /** 参考体积（字节），前端统一以 ≈ 展示 */
+  /** 参考体积（字节），前端以格式化字节数展示 */
   size_bytes: number;
   /** 官方公布的 SHA-256；为空时优先使用 SHA-512 */
   sha256: string | null;

@@ -60,7 +60,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         language: release.language,
         languageName: languageLabel(locale, release.language, release.language_name),
         filename: release.filename,
-        size: `≈ ${formatBytes(release.size_bytes)}`,
+        size: formatBytes(release.size_bytes),
         sha256: release.sha256,
         sha512: release.sha512 ?? null,
         latest: Boolean(release.latest),

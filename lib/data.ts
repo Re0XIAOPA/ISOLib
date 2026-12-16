@@ -571,7 +571,7 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
         group.zh,
         release.sha256 ?? "",
       ].join(" "),
-      meta: `≈ ${formatBytes(release.size_bytes)}`,
+      meta: formatBytes(release.size_bytes),
       badge: release.latest ? (locale === "cn" ? "最新" : "Latest") : undefined,
     });
   }

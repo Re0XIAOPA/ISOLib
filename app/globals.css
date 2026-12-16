@@ -431,12 +431,13 @@ button:disabled {
 }
 
 .btn-primary {
-  min-height: 2.625rem;
+  min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
   border-color: var(--color-amethyst-500);
   background: var(--color-amethyst-500);
   color: #fff;
-  font-size: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .btn-primary:hover {
@@ -814,7 +815,7 @@ button:disabled {
   padding: 0.875rem 0;
   border-bottom: 1px solid var(--color-amethyst-100);
   font-size: 1.25rem;
-  line-height: 1.5rem;
+  line-height: 1.75rem;
 }
 
 .meta-row:last-child {
@@ -997,7 +998,7 @@ button:disabled {
   padding: 0.42rem 0.6rem;
   border-radius: 0.55rem;
   color: var(--color-ink-600);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .dl-src-opt:hover,

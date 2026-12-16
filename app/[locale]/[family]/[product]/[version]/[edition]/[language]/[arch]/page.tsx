@@ -245,7 +245,7 @@ export default async function ReleasePage({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
-                <p className="mt-1.5 break-all font-mono text-[1rem] leading-6 text-ink-900">
+                <p className="mt-1.5 break-all font-mono text-[1.25rem] leading-7 text-ink-900">
                   {release.filename}
                 </p>
               </div>
@@ -302,7 +302,7 @@ export default async function ReleasePage({
             </div>
             <div className="meta-row">
               <dt>{dict.release.size}</dt>
-              <dd>≈ {formatBytes(release.size_bytes)}</dd>
+              <dd>{formatBytes(release.size_bytes)}</dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.releaseDate}</dt>
@@ -315,7 +315,7 @@ export default async function ReleasePage({
             {release.notes && locale === "cn" ? (
               <div className="meta-row">
                 <dt>{dict.release.notes}</dt>
-                <dd className="text-[0.9375rem] leading-6 text-ink-600">{release.notes}</dd>
+                <dd className="is-wrap text-[1.0625rem] leading-7 text-ink-600">{release.notes}</dd>
               </div>
             ) : null}
           </dl>

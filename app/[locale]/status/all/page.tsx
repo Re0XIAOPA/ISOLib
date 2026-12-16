@@ -76,7 +76,7 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
         language: languageLabel(locale, release.language, release.language_name),
         filename: release.filename,
         date: formatDate(release.release_date),
-        size: `≈ ${formatBytes(release.size_bytes)}`,
+        size: formatBytes(release.size_bytes),
         sha: release.sha256 ?? release.sha512 ?? null,
         shaLabel: release.sha256
           ? dictLocale.release.sha

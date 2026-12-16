@@ -101,7 +101,7 @@ export default async function BrowsePage({
                 <ProductMark slug={product.slug} family={product.family} className="size-10" />
                 <span className="min-w-0 flex-1 truncate font-semibold">{local.name}</span>
                 <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
-                  {latest ? `${versionLabel(locale, latest.version)} · ≈ ${formatBytes(latest.size_bytes)}` : ""}
+                  {latest ? `${versionLabel(locale, latest.version)} · ${formatBytes(latest.size_bytes)}` : ""}
                 </span>
               </Link>
             );
