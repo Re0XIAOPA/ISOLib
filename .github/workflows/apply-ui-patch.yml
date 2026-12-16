@@ -1,11 +1,8 @@
 name: apply-ui-patch
 
-# 一次性补丁：把「首页版本步两级分段 + 代号副标题」「发行版品牌图标」写进源码并提交。
-# 只在 scripts/apply_ui_patch.mjs 变动时触发，脚本内部锚点不匹配会直接失败，不会改坏仓库。
+# 一次性补丁脚本：把「首页版本步两级分段 + 代号副标题」「发行版品牌图标」写进源码。
+# 已在 090a5908 跑过一次，改成仅手动触发，避免以后 push 时重复执行。
 on:
-  push:
-    paths:
-      - "scripts/apply_ui_patch.mjs"
   workflow_dispatch:
 
 permissions:
