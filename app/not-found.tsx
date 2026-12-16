@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export default function NotFound() {
   return (
     <div className="grid min-h-screen place-items-center bg-[#fbfbfd] px-6 text-center">
@@ -11,14 +9,6 @@ export default function NotFound() {
           <br />
           The version may be retired, or the address is wrong.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/" className="btn-cta">
-            中文站
-          </Link>
-          <Link href="/en" className="btn-outline">
-            English site
-          </Link>
-        </div>
       </div>
     </div>
   );

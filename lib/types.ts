@@ -1,7 +1,7 @@
 export type Family = "windows" | "linux" | "office";
 
 export type SupportStatus = "supported" | "discontinued";
-export type Channel = "GAC" | "LTSC" | "LTS" | "Stable" | "Rolling";
+export type Channel = "GAC" | "LTSC" | "LTS" | "Interim" | "Stable" | "Oldstable" | "Rolling";
 export type LinkStatus = "active" | "dead" | "unchecked";
 export type LinkType = "share" | "direct";
 export type ProviderKind = "pansite" | "mirror" | "official";
@@ -31,6 +31,8 @@ export interface Release {
   version: string;
   build: string;
   channel: Channel;
+  /** 发行版代号（Noble Numbat 之类），没有就不显示 */
+  codename?: string | null;
   edition: string;
   language: string;
   language_name: string;
