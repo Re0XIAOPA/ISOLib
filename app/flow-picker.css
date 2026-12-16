@@ -144,3 +144,136 @@
     transform: none;
   }
 }
+
+/* 延迟数字与“全部镜像”入口：都是小号文字，不抢版面 */
+.dl-src-ms {
+  color: #8f88b5;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-src-opt-ms {
+  flex-shrink: 0;
+  min-width: 2.6rem;
+  text-align: right;
+  color: #b3abd4;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-src-more {
+  margin-top: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border-top: 1px solid #f0ecff;
+  color: var(--color-amethyst-600);
+  font-size: 0.75rem;
+  text-align: left;
+  width: 100%;
+}
+
+.dl-src-more:hover {
+  color: var(--color-amethyst-700);
+}
+
+/* 全部镜像：整屏抽屉，独立滚动，不再受卡片边界限制 */
+.dl-sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(33, 28, 56, 0.38);
+  backdrop-filter: blur(2px);
+}
+
+.dl-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, 100%);
+  max-height: min(78vh, 40rem);
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(33, 28, 56, 0.25);
+}
+
+.dl-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem 0.7rem;
+  border-bottom: 1px solid #f0ecff;
+}
+
+.dl-sheet-search {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  color: var(--color-ink-900);
+  font-size: 0.8125rem;
+}
+
+.dl-sheet-search:focus {
+  border-color: var(--color-amethyst-500);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(91, 75, 255, 0.12);
+}
+
+.dl-sheet-retry {
+  flex-shrink: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  color: var(--color-amethyst-600);
+  font-size: 0.75rem;
+}
+
+.dl-sheet-retry:hover {
+  background: #f8f6ff;
+}
+
+.dl-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.35rem 0.6rem 0.6rem;
+  overscroll-behavior: contain;
+}
+
+.dl-sheet-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.5rem 0.35rem;
+  color: #9a93bd;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.dl-sheet-group h4 span {
+  color: #c6bfe4;
+  font-weight: 400;
+}
+
+.dl-sheet-group .dl-src-opt {
+  width: 100%;
+}
+
+.dl-sheet-foot {
+  padding: 0.6rem 1rem 0.85rem;
+  border-top: 1px solid #f0ecff;
+  color: #a89fcc;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+.dl-sheet-empty {
+  padding: 2rem 0;
+  color: #a89fcc;
+  font-size: 0.8125rem;
+  text-align: center;
+}

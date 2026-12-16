@@ -1,0 +1,810 @@
+{
+ "updated": "2026-12-16",
+ "regions": [
+  {
+   "id": "cn-cloud",
+   "cn": "中国大陆 · 商业云",
+   "en": "China · cloud"
+  },
+  {
+   "id": "cn-edu",
+   "cn": "中国大陆 · 高校与科研",
+   "en": "China · universities"
+  },
+  {
+   "id": "apac",
+   "cn": "亚太（港澳台 / 日韩 / 东南亚 / 澳洲）",
+   "en": "Asia-Pacific"
+  },
+  {
+   "id": "na",
+   "cn": "北美",
+   "en": "North America"
+  },
+  {
+   "id": "eu",
+   "cn": "欧洲与欧亚",
+   "en": "Europe"
+  },
+  {
+   "id": "sa-af",
+   "cn": "南美与非洲",
+   "en": "South America & Africa"
+  }
+ ],
+ "sites": [
+  {
+   "id": "aliyun",
+   "name": {
+    "cn": "阿里云镜像站",
+    "en": "Aliyun mirror"
+   },
+   "host": "mirrors.aliyun.com",
+   "region": "cn-cloud",
+   "note": {
+    "cn": "国内 CDN 节点最多，综合速度首选",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler"
+   ],
+   "priority": 1
+  },
+  {
+   "id": "tencent",
+   "name": {
+    "cn": "腾讯云镜像站",
+    "en": "Tencent Cloud mirror"
+   },
+   "host": "mirrors.cloud.tencent.com",
+   "region": "cn-cloud",
+   "note": {
+    "cn": "多线 BGP，延迟低；没有 Ubuntu ISO 目录",
+    "en": ""
+   },
+   "prefixes": [
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler"
+   ],
+   "priority": 2
+  },
+  {
+   "id": "huawei",
+   "name": {
+    "cn": "华为云镜像站",
+    "en": "Huawei Cloud mirror"
+   },
+   "host": "repo.huaweicloud.com",
+   "region": "cn-cloud",
+   "note": {
+    "cn": "企业级带宽，ISO 检索界面清晰",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 3
+  },
+  {
+   "id": "netease",
+   "name": {
+    "cn": "网易镜像站",
+    "en": "NetEase mirror"
+   },
+   "host": "mirrors.163.com",
+   "region": "cn-cloud",
+   "note": {
+    "cn": "老牌商业镜像，主流发行版稳定",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos",
+    "rocky",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "kali-images",
+    "deepin-cd"
+   ],
+   "priority": 4
+  },
+  {
+   "id": "sohu",
+   "name": {
+    "cn": "搜狐镜像站",
+    "en": "Sohu mirror"
+   },
+   "host": "mirrors.sohu.com",
+   "region": "cn-cloud",
+   "note": {
+    "cn": "老牌镜像，适合 CentOS/Ubuntu 归档",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos",
+    "fedora",
+    "archlinux",
+    "opensuse",
+    "deepin-cd"
+   ],
+   "priority": 5
+  },
+  {
+   "id": "cmecloud",
+   "name": {
+    "cn": "移动云镜像站",
+    "en": "China Mobile Cloud mirror"
+   },
+   "host": "mirrors.cmecloud.cn",
+   "region": "cn-cloud",
+   "note": {
+    "cn": "移动宽带同网访问快",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "centos",
+    "rocky",
+    "opensuse",
+    "openeuler"
+   ],
+   "priority": 6
+  },
+  {
+   "id": "cernet",
+   "name": {
+    "cn": "教育网联合镜像 MirrorZ",
+    "en": "CERNET MirrorZ"
+   },
+   "host": "mirrors.cernet.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "按测速自动 302 到最快高校节点",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 10
+  },
+  {
+   "id": "tuna",
+   "name": {
+    "cn": "清华大学 TUNA",
+    "en": "Tsinghua TUNA"
+   },
+   "host": "mirrors.tuna.tsinghua.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "国内资源最全，生态最完善",
+    "en": ""
+   },
+   "prefixes": [
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 11
+  },
+  {
+   "id": "ustc",
+   "name": {
+    "cn": "中国科学技术大学",
+    "en": "USTC"
+   },
+   "host": "mirrors.ustc.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "自带智能调度，跨网体验好",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "rocky",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 12
+  },
+  {
+   "id": "nju",
+   "name": {
+    "cn": "南京大学",
+    "en": "NJU"
+   },
+   "host": "mirror.nju.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "软件源种类极全，华东带宽大",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 13
+  },
+  {
+   "id": "bfsu",
+   "name": {
+    "cn": "北京外国语大学",
+    "en": "BFSU"
+   },
+   "host": "mirrors.bfsu.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "清华 TUNA 团队协助维护的分流站",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "deepin-cd"
+   ],
+   "priority": 14
+  },
+  {
+   "id": "sjtu",
+   "name": {
+    "cn": "上海交通大学",
+    "en": "SJTUG"
+   },
+   "host": "mirror.sjtu.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "现代化架构，同步延迟低",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 15
+  },
+  {
+   "id": "zju",
+   "name": {
+    "cn": "浙江大学",
+    "en": "ZJU"
+   },
+   "host": "mirrors.zju.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "老牌高校站，华东长期稳定",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 16
+  },
+  {
+   "id": "iscas",
+   "name": {
+    "cn": "中科院软件所",
+    "en": "ISCAS"
+   },
+   "host": "mirror.iscas.ac.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "科研主干网，RISC-V 等前沿架构资源多",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "centos-stream",
+    "centos",
+    "fedora",
+    "archlinux",
+    "opensuse",
+    "openeuler"
+   ],
+   "priority": 17
+  },
+  {
+   "id": "sdu",
+   "name": {
+    "cn": "山东大学",
+    "en": "SDU"
+   },
+   "host": "mirrors.sdu.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "华东华北过渡区高速节点",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "archlinux",
+    "linuxmint",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 18
+  },
+  {
+   "id": "hit",
+   "name": {
+    "cn": "哈尔滨工业大学",
+    "en": "HIT"
+   },
+   "host": "mirrors.hit.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "东北地区最快的综合镜像",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "deepin-cd"
+   ],
+   "priority": 19
+  },
+  {
+   "id": "lzu",
+   "name": {
+    "cn": "兰州大学",
+    "en": "LZU"
+   },
+   "host": "mirror.lzu.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "西北唯一大型高校综合镜像",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "fedora",
+    "archlinux",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler",
+    "deepin-cd"
+   ],
+   "priority": 20
+  },
+  {
+   "id": "xjtu",
+   "name": {
+    "cn": "西安交通大学",
+    "en": "XJTU"
+   },
+   "host": "mirrors.xjtu.edu.cn",
+   "region": "cn-edu",
+   "note": {
+    "cn": "西北教育网骨干",
+    "en": ""
+   },
+   "prefixes": [
+    "debian-cd",
+    "centos",
+    "archlinux",
+    "kali-images",
+    "alpine",
+    "openeuler"
+   ],
+   "priority": 21
+  },
+  {
+   "id": "kaist",
+   "name": {
+    "cn": "韩国科学技术院",
+    "en": "KAIST"
+   },
+   "host": "ftp.kaist.ac.kr",
+   "region": "apac",
+   "note": {
+    "cn": "韩国最大开源镜像",
+    "en": ""
+   },
+   "prefixes": [
+    "debian-cd",
+    "centos-stream",
+    "fedora",
+    "linuxmint",
+    "opensuse"
+   ],
+   "priority": 30
+  },
+  {
+   "id": "jaist",
+   "name": {
+    "cn": "北陆先端大学院大学",
+    "en": "JAIST"
+   },
+   "host": "ftp.jaist.ac.jp",
+   "region": "apac",
+   "note": {
+    "cn": "亚洲最知名的老牌超级镜像",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd"
+   ],
+   "priority": 31
+  },
+  {
+   "id": "aarnet",
+   "name": {
+    "cn": "澳大利亚学术网",
+    "en": "AARNet"
+   },
+   "host": "mirror.aarnet.edu.au",
+   "region": "apac",
+   "note": {
+    "cn": "大洋洲 100Gbps 主干网",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "deepin-cd"
+   ],
+   "priority": 32
+  },
+  {
+   "id": "mit",
+   "name": {
+    "cn": "麻省理工学院",
+    "en": "MIT"
+   },
+   "host": "mirrors.mit.edu",
+   "region": "na",
+   "note": {
+    "cn": "美东老牌高校镜像",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "fedora",
+    "archlinux"
+   ],
+   "priority": 40
+  },
+  {
+   "id": "berkeley",
+   "name": {
+    "cn": "加州大学伯克利分校",
+    "en": "UC Berkeley"
+   },
+   "host": "mirrors.ocf.berkeley.edu",
+   "region": "na",
+   "note": {
+    "cn": "美西核心节点",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "opensuse",
+    "kali-images",
+    "alpine",
+    "openeuler"
+   ],
+   "priority": 41
+  },
+  {
+   "id": "umd",
+   "name": {
+    "cn": "马里兰大学",
+    "en": "UMD"
+   },
+   "host": "mirror.umd.edu",
+   "region": "na",
+   "note": {
+    "cn": "美东大型开源与 ISO 镜像库",
+    "en": ""
+   },
+   "prefixes": [
+    "centos",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse"
+   ],
+   "priority": 42
+  },
+  {
+   "id": "osuosl",
+   "name": {
+    "cn": "俄勒冈州立大学 OSL",
+    "en": "OSUOSL"
+   },
+   "host": "ftp.osuosl.org",
+   "region": "na",
+   "note": {
+    "cn": "众多开源项目的一级主镜像托管地",
+    "en": ""
+   },
+   "prefixes": [
+    "debian-cd"
+   ],
+   "priority": 43
+  },
+  {
+   "id": "duke",
+   "name": {
+    "cn": "杜克大学",
+    "en": "Duke"
+   },
+   "host": "archive.linux.duke.edu",
+   "region": "na",
+   "note": {
+    "cn": "RedHat 系归档极稳",
+    "en": ""
+   },
+   "prefixes": [
+    "centos-stream",
+    "almalinux",
+    "fedora"
+   ],
+   "priority": 44
+  },
+  {
+   "id": "uwaterloo",
+   "name": {
+    "cn": "滑铁卢大学",
+    "en": "UWaterloo"
+   },
+   "host": "mirror.csclub.uwaterloo.ca",
+   "region": "na",
+   "note": {
+    "cn": "加拿大容量最大的高校镜像",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "rocky",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse",
+    "alpine"
+   ],
+   "priority": 45
+  },
+  {
+   "id": "rwth",
+   "name": {
+    "cn": "亚琛工业大学",
+    "en": "RWTH Aachen"
+   },
+   "host": "ftp.halifax.rwth-aachen.de",
+   "region": "eu",
+   "note": {
+    "cn": "欧洲带宽最大的高校节点之一",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "kali-images",
+    "alpine"
+   ],
+   "priority": 50
+  },
+  {
+   "id": "leaseweb",
+   "name": {
+    "cn": "Leaseweb",
+    "en": "Leaseweb"
+   },
+   "host": "mirror.leaseweb.net",
+   "region": "eu",
+   "note": {
+    "cn": "阿姆斯特丹枢纽节点",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "opensuse",
+    "alpine"
+   ],
+   "priority": 51
+  },
+  {
+   "id": "yandex",
+   "name": {
+    "cn": "Yandex",
+    "en": "Yandex"
+   },
+   "host": "mirror.yandex.ru",
+   "region": "eu",
+   "note": {
+    "cn": "东欧与俄语区速度快",
+    "en": ""
+   },
+   "prefixes": [
+    "ubuntu-releases",
+    "debian-cd",
+    "centos-stream",
+    "centos",
+    "almalinux",
+    "fedora",
+    "archlinux",
+    "linuxmint",
+    "opensuse"
+   ],
+   "priority": 52
+  },
+  {
+   "id": "accum",
+   "name": {
+    "cn": "瑞典于默奥大学 ACC",
+    "en": "ACC Umeå"
+   },
+   "host": "mirror.accum.se",
+   "region": "eu",
+   "note": {
+    "cn": "全球容量最大的高校镜像之一",
+    "en": ""
+   },
+   "prefixes": [
+    "debian-cd"
+   ],
+   "priority": 53
+  }
+ ]
+}
