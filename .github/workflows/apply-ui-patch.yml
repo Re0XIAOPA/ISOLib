@@ -1,0 +1,35 @@
+name: apply-ui-patch
+
+# 一次性补丁：把「首页版本步两级分段 + 代号副标题」「发行版品牌图标」写进源码并提交。
+# 只在 scripts/apply_ui_patch.mjs 变动时触发，脚本内部锚点不匹配会直接失败，不会改坏仓库。
+on:
+  push:
+    paths:
+      - "scripts/apply_ui_patch.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply patch
+        run: node scripts/apply_ui_patch.mjs
+      - name: Commit & push
+        run: |
+          git config user.name "isolib-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "ui: 首页版本步按频道分段 + 代号副标题，Linux 换真实品牌图标"
+          git push
