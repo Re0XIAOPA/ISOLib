@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Download, RotateCcw, Shuffle, Tag } from "lucide-react";
+import { Download, RotateCcw, Shuffle, Tag } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
-import { ProviderBadge } from "./provider-icon";
 import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
 import { statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
@@ -197,6 +196,33 @@ function detectRecommendation(attr: AttrKey, values: string[]): string | null {
   return null;
 }
 
+/** 版本副标题：os.click 那种 “EoS in 1 year (Mar 14, 2028)”；没有 eol 就不显示 */
+function eosLine(locale: Locale, eol: string | null): string {
+  if (!eol) return "";
+  const end = new Date(`${eol}T00:00:00Z`);
+  if (Number.isNaN(end.getTime())) return "";
+  const months = Math.round((end.getTime() - Date.now()) / (30.44 * 864e5));
+  const dateText = new Intl.DateTimeFormat(locale === "cn" ? "zh-CN" : "en-US", {
+    year: "numeric",
+    month: locale === "cn" ? "numeric" : "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(end);
+  if (months <= 0) {
+    return locale === "cn" ? `已停止支持（${dateText}）` : `EoS reached (${dateText})`;
+  }
+  const years = Math.round(months / 12);
+  const span =
+    years >= 1
+      ? locale === "cn"
+        ? `${years} 年`
+        : `${years} year${years > 1 ? "s" : ""}`
+      : locale === "cn"
+        ? `${months} 个月`
+        : `${months} months`;
+  return locale === "cn" ? `还剩 ${span} · ${eol}` : `EoS in ${span} (${dateText})`;
+}
+
 export function FlowSteps({
   locale,
   families,
@@ -295,6 +321,9 @@ export function FlowSteps({
 
   const downloadIndex = 4 + stepAttrs.length;
 
+  // 选了类别或系统、但还没选版本时，下一步先露出“版本类型”的占位，不要直接露出下载
+  const previewAttr: AttrKey | null = family && slug && !vkey ? "edition" : null;
+
   // 展开发生在目标步骤自己的位置，标题不动，所以按顶部对齐滚动是稳定的
   useEffect(() => {
     if (currentIdx <= 0) return;
@@ -385,7 +414,6 @@ export function FlowSteps({
             <span className="option-radio" />
             <FamilyIcon family={item.id} className="size-10" />
             <span className="flex-1 font-bold">{item.name}</span>
-            <span className="text-[0.875rem] font-medium text-ink-400">{item.count}</span>
           </button>
         ))}
       </Stage>
@@ -413,13 +441,12 @@ export function FlowSteps({
               className="option-pill"
             >
               <span className="option-radio" />
-              <ProductMark slug={item.slug} family={item.family} className="size-10" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">{item.name}</span>
-                <span className="mt-0.5 block truncate text-[0.875rem] font-normal text-ink-500">
-                  {item.tagline}
-                </span>
-              </span>
+              {item.family === "windows" ? (
+                <FamilyIcon family="windows" className="size-10" />
+              ) : (
+                <ProductMark slug={item.slug} family={item.family} className="size-10" />
+              )}
+              <span className="min-w-0 flex-1 font-bold">{item.name}</span>
             </button>
           ))
         ) : (
@@ -479,14 +506,8 @@ export function FlowSteps({
                       <span className="font-bold">{versionLabel(locale, group.version)}</span>
                       {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                     </span>
-                    <span className="mt-1.5 block text-[1rem] leading-6 text-ink-600">
-                      {[
-                        group.build && group.build !== group.version ? group.build : null,
-                        dict.flow.variantCount(group.releases.length),
-                        group.eol ? `${dict.release.eol} ${group.eol}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                    <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
+                      {eosLine(locale, group.eol)}
                     </span>
                   </span>
                 </button>
@@ -530,19 +551,11 @@ export function FlowSteps({
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-bold">{attrDisplay(attr, item.value)}</span>
-                        {attr === "language" && item.value !== attrDisplay(attr, item.value) ? (
-                          <span className="text-[0.8125rem] font-medium uppercase tracking-wide text-ink-400">
-                            {item.value}
-                          </span>
-                        ) : null}
                         {recommended === item.value && picks[attr] !== item.value ? (
                           <span className="rounded bg-amethyst-50 px-2 py-px text-[0.75rem] font-semibold text-amethyst-600">
                             {dict.flow.recommended}
                           </span>
                         ) : null}
-                      </span>
-                      <span className="mt-1 block text-[0.875rem] text-ink-400">
-                        {dict.flow.variantCount(item.count)}
                       </span>
                     </span>
                   </button>
@@ -552,12 +565,18 @@ export function FlowSteps({
           })
         : null}
 
+      {previewAttr ? (
+        <Stage index={4} title={attrLabel(previewAttr)} state="peek">
+          <PlaceholderRows count={2} />
+        </Stage>
+      ) : null}
+
       {/* 下载 */}
       <Stage
         index={downloadIndex}
         title={dict.flow.step4}
         hint={dict.flow.hintDownload}
-        state={stateOf(stageKeys.indexOf("download"))}
+        state={vkey ? stateOf(stageKeys.indexOf("download")) : "hidden"}
         innerRef={setStageRef("download")}
         wide
       >
@@ -573,19 +592,14 @@ export function FlowSteps({
             </dl>
 
             <div className="border-t border-[#eff5fb] px-5 py-4">
-              <p className="flex items-center gap-2 text-[1.0625rem] font-bold text-amethyst-600">
-                <Download className="size-4" strokeWidth={2.2} />
-                {dict.flow.downloadLink} · {release.links.length}
-              </p>
-
-              <div className="mt-3 space-y-4">
+              <div className="space-y-4">
                 {release.links.map((link) => {
                   const pansite = link.kind === "pansite";
                   return (
                     <div key={link.id}>
                       {link.status === "dead" ? (
                         <span className="dl-btn" data-dead="true">
-                          <Download className="size-[1.15rem] shrink-0" strokeWidth={2.2} />
+                          <Download className="size-[1.15rem] shrink-0" strokeWidth={3} />
                           <span className="dl-file">{release.filename}</span>
                           <span className="shrink-0 text-[0.8125rem]">{dict.flow.dead}</span>
                         </span>
@@ -596,9 +610,8 @@ export function FlowSteps({
                           rel="noopener noreferrer"
                           className="dl-btn"
                         >
-                          <Download className="size-[1.15rem] shrink-0" strokeWidth={2.2} />
+                          <Download className="size-[1.15rem] shrink-0" strokeWidth={3} />
                           <span className="dl-file">{release.filename}</span>
-                          <ArrowUpRight className="size-4 shrink-0 opacity-70" />
                         </a>
                       )}
                       <p className="dl-src">
@@ -626,25 +639,6 @@ export function FlowSteps({
                 ) : null}
               </div>
 
-              <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-ink-400">
-                <ProviderBadge provider={release.links[0]?.provider ?? "official"} className="size-7" />
-                <span>
-                  {dict.release.sha}: {release.sha256 ? dict.release.shaOk : dict.release.shaMissing}
-                </span>
-                <a
-                  href={release.official}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-amethyst-600 hover:underline"
-                >
-                  {dict.release.officialPage}
-                </a>
-              </p>
-
-              <details className="status-note mt-4">
-                <summary>{dict.release.statusNoteTitle}</summary>
-                <p>{dict.release.statusNote}</p>
-              </details>
             </div>
           </div>
         ) : (
