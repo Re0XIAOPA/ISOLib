@@ -17,6 +17,7 @@
     }
   },
   "providerNames": {
+    "115": "115 网盘",
     "123": "123 云盘",
     "official": "官方直链",
     "tuna": "清华镜像站",
@@ -49,7 +50,25 @@
     "mega": "MEGA",
     "gdrive": "谷歌云盘",
     "terabox": "TeraBox",
-    "pikpak": "PikPak"
+    "pikpak": "PikPak",
+    "weiyun": "腾讯微云",
+    "tianyi": "天翼云盘",
+    "mcloud": "中国移动云盘",
+    "unicom": "联通云盘",
+    "uc": "UC 网盘",
+    "huawei_cloud": "华为云空间",
+    "nutstore": "坚果云",
+    "onedrive": "OneDrive",
+    "dropbox": "Dropbox",
+    "box": "Box",
+    "pcloud": "pCloud",
+    "mediafire": "MediaFire",
+    "icloud": "iCloud 云盘",
+    "yandex": "Yandex Disk",
+    "proton": "Proton Drive",
+    "sync": "Sync.com",
+    "koofr": "Koofr",
+    "1fichier": "1fichier"
   },
   "statusNames": {
     "active": "可访问",

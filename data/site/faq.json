@@ -61,8 +61,8 @@
       "en": "What does “sign in” mean, and why not “membership required”?"
     },
     "a": {
-      "cn": "夸克、百度、迅雷等网盘的分享页要求先登录对应账号，网页只能确认这一步，无法判断你是否开通了会员，因此统一标注「需登录」，不写「需会员」。下载是否限速由各网盘自己的规则决定。官方直链、123 网盘与光鸭云盘不需要账号。",
-      "en": "Quark, Baidu and Xunlei require you to sign in to their account before a share page opens. A website cannot tell whether you hold a paid plan, so every such source is marked “sign in”, not “membership required”. Speed limits are set by each provider. Official mirrors, 123Pan and Guangya need no account."
+      "cn": "夸克、百度、阿里云盘等网盘的分享页要求先登录对应账号，网页只能确认这一步，无法判断你是否开通了会员，因此统一标注「需登录」，不写「需会员」。下载是否限速由各网盘自己的规则决定。官方直链和 123 云盘、光鸭云盘、MEGA、MediaFire 等公开分享页不需要账号。",
+      "en": "Quark, Baidu, Aliyun Drive and many other drives require you to sign in before a share page opens. A website cannot tell whether you hold a paid plan, so every such source is marked “sign in”, not “membership required”. Speed limits are set by each provider. Official links and public share pages on 123Pan, Guangya, MEGA, MediaFire and similar services need no account."
     }
   },
   {

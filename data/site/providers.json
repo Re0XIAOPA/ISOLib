@@ -290,6 +290,86 @@
     "note": "免登录下载，免费用户不限速，适合备用"
   },
   {
+    "id": "weiyun",
+    "name": "腾讯微云",
+    "short": "微云",
+    "color": "#2b7ff5",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://www.weiyun.com/",
+    "note": "腾讯出品，需登录，免费空间较小，适合补充来源"
+  },
+  {
+    "id": "tianyi",
+    "name": "天翼云盘",
+    "short": "天翼",
+    "color": "#0066ff",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://cloud.189.cn/",
+    "note": "中国电信旗下，长期稳定，需登录，下载速度较好"
+  },
+  {
+    "id": "mcloud",
+    "name": "中国移动云盘",
+    "short": "移动云盘",
+    "color": "#0085d0",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://yun.139.com/",
+    "note": "中国移动旗下，需登录，国内直连稳定"
+  },
+  {
+    "id": "unicom",
+    "name": "联通云盘",
+    "short": "联通云盘",
+    "color": "#e60012",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://pan.wo.cn/",
+    "note": "中国联通旗下，需登录，国内直连稳定"
+  },
+  {
+    "id": "115",
+    "name": "115 网盘",
+    "short": "115",
+    "color": "#2f7cf6",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://115.com/",
+    "note": "老牌大容量网盘，适合大文件长期分享，需登录"
+  },
+  {
+    "id": "uc",
+    "name": "UC 网盘",
+    "short": "UC",
+    "color": "#ff6a00",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://drive.uc.cn/",
+    "note": "阿里旗下，需登录，非会员有速度限制"
+  },
+  {
+    "id": "huawei_cloud",
+    "name": "华为云空间",
+    "short": "华为",
+    "color": "#c7000b",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://cloud.huawei.com/",
+    "note": "华为旗下，需登录华为账号，适合临时取件与分享"
+  },
+  {
+    "id": "nutstore",
+    "name": "坚果云",
+    "short": "坚果云",
+    "color": "#16a34a",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://www.jianguoyun.com/",
+    "note": "老牌同步网盘，需登录，免费流量较小，适合小文件"
+  },
+  {
     "id": "mega",
     "name": "MEGA",
     "short": "MEGA",
@@ -328,5 +408,115 @@
     "requires_signin": true,
     "homepage": "https://mypikpak.com/",
     "note": "需登录，支持离线秒传与云解压，免费额度每日有限"
+  },
+  {
+    "id": "onedrive",
+    "name": "OneDrive",
+    "short": "OneDrive",
+    "color": "#0078d4",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://onedrive.live.com/",
+    "note": "微软出品，需登录微软账号，国内大多可访问"
+  },
+  {
+    "id": "dropbox",
+    "name": "Dropbox",
+    "short": "Dropbox",
+    "color": "#0061ff",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://www.dropbox.com/",
+    "note": "海外老牌网盘，需登录，国内访问不稳定"
+  },
+  {
+    "id": "box",
+    "name": "Box",
+    "short": "Box",
+    "color": "#0061d5",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://www.box.com/",
+    "note": "海外企业级网盘，需登录，免费额度较小"
+  },
+  {
+    "id": "pcloud",
+    "name": "pCloud",
+    "short": "pCloud",
+    "color": "#2b80ff",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://www.pcloud.com/",
+    "note": "海外网盘，公开链接可免登录下载，国内速度一般"
+  },
+  {
+    "id": "mediafire",
+    "name": "MediaFire",
+    "short": "MediaFire",
+    "color": "#1299f3",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://www.mediafire.com/",
+    "note": "海外老牌文件分享站，免登录下载，免费用户有广告与限速"
+  },
+  {
+    "id": "icloud",
+    "name": "iCloud 云盘",
+    "short": "iCloud",
+    "color": "#3693f3",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://www.icloud.com/",
+    "note": "苹果 iCloud 云盘，需登录 Apple 账号，分享链接有有效期"
+  },
+  {
+    "id": "yandex",
+    "name": "Yandex Disk",
+    "short": "Yandex",
+    "color": "#fc3f1d",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://disk.yandex.com/",
+    "note": "俄罗斯 Yandex 网盘，公开链接可免登录下载，国内访问不稳定"
+  },
+  {
+    "id": "proton",
+    "name": "Proton Drive",
+    "short": "Proton",
+    "color": "#6d4aff",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://drive.proton.me/",
+    "note": "瑞士加密网盘，需登录，注重隐私，国内访问不稳定"
+  },
+  {
+    "id": "sync",
+    "name": "Sync.com",
+    "short": "Sync",
+    "color": "#0b6bcb",
+    "kind": "pansite",
+    "requires_signin": true,
+    "homepage": "https://www.sync.com/",
+    "note": "加拿大加密网盘，需登录，免费额度较小"
+  },
+  {
+    "id": "koofr",
+    "name": "Koofr",
+    "short": "Koofr",
+    "color": "#4f7cff",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://koofr.eu/",
+    "note": "欧洲网盘，公开链接可免登录下载，国内速度一般"
+  },
+  {
+    "id": "1fichier",
+    "name": "1fichier",
+    "short": "1fichier",
+    "color": "#f59e0b",
+    "kind": "pansite",
+    "requires_signin": false,
+    "homepage": "https://1fichier.com/",
+    "note": "法国老牌文件托管，免登录下载，免费用户有等待与限速"
   }
 ]

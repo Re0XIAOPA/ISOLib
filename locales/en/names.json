@@ -17,6 +17,7 @@
     }
   },
   "providerNames": {
+    "115": "115 Drive",
     "123": "123Pan",
     "official": "Official direct link",
     "tuna": "TUNA mirror",
@@ -49,7 +50,25 @@
     "mega": "MEGA",
     "gdrive": "Google Drive",
     "terabox": "TeraBox",
-    "pikpak": "PikPak"
+    "pikpak": "PikPak",
+    "weiyun": "Tencent Weiyun",
+    "tianyi": "Tianyi Cloud Drive",
+    "mcloud": "China Mobile Cloud",
+    "unicom": "China Unicom Cloud",
+    "uc": "UC Drive",
+    "huawei_cloud": "Huawei Cloud",
+    "nutstore": "Nutstore",
+    "onedrive": "OneDrive",
+    "dropbox": "Dropbox",
+    "box": "Box",
+    "pcloud": "pCloud",
+    "mediafire": "MediaFire",
+    "icloud": "iCloud Drive",
+    "yandex": "Yandex Disk",
+    "proton": "Proton Drive",
+    "sync": "Sync.com",
+    "koofr": "Koofr",
+    "1fichier": "1fichier"
   },
   "statusNames": {
     "active": "Reachable",
