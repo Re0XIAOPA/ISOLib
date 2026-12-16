@@ -20,6 +20,7 @@ const slugToBrand: Record<string, string> = {
   "kali-linux": "kalilinux",
   deepin: "deepin",
   "centos-stream": "centos",
+  centos: "centos",
   "alpine-linux": "alpinelinux",
   openeuler: "openeuler",
 };

@@ -674,7 +674,7 @@ export function FlowSteps({
   const [slug, setSlug] = useState<string | null>(null);
   const [vkey, setVkey] = useState<string | null>(null);
   const [picks, setPicks] = useState<Picks>({});
-  const [tab, setTab] = useState<"supported" | "discontinued">("supported");
+  const [tab, setTab] = useState<"all" | "supported" | "discontinued">("all");
   const [chan, setChan] = useState<string | null>(null);
   const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
   const [linkId, setLinkId] = useState<string | null>(null);
@@ -709,6 +709,7 @@ export function FlowSteps({
   const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
 
   const grouped = {
+    all: allGroups,
     supported: allGroups.filter((g) => g.supportStatus === "supported"),
     discontinued: allGroups.filter((g) => g.supportStatus === "discontinued"),
   };
@@ -821,7 +822,7 @@ export function FlowSteps({
       const target = groups.find((group) => group.latest) ?? groups[0];
       setVkey(target?.key ?? null);
       setPicks(target ? pickLanguage(target) : {});
-      setTab(target?.supportStatus ?? "supported");
+      setTab("all");
     };
     window.addEventListener("isolib:pick", onPick);
     return () => window.removeEventListener("isolib:pick", onPick);
@@ -839,14 +840,13 @@ export function FlowSteps({
     setSlug(null);
     setVkey(null);
     setPicks({});
-    setTab("supported");
+    setTab("all");
     setOsTab("supported");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function chooseVersion(group: VersionGroup) {
     setVkey(group.key);
-    setTab(group.supportStatus);
     setPicks(pickLanguage(group));
   }
 
@@ -1002,7 +1002,7 @@ export function FlowSteps({
                   setSlug(item.slug);
                   setVkey(null);
                   setPicks({});
-                  setTab("supported");
+                  setTab("all");
                 }}
                 className="option-pill"
               >
@@ -1030,11 +1030,12 @@ export function FlowSteps({
       >
         {product ? (
           <>
-            {grouped.discontinued.length ? (
+            {grouped.supported.length && grouped.discontinued.length ? (
               <div className="flex justify-center pb-2">
                 <div className="segment" role="tablist" aria-label={dict.flow.step3}>
                   {(
                     [
+                      ["all", locale === "cn" ? "全部" : "All", grouped.all.length],
                       ["supported", dict.flow.supported, grouped.supported.length],
                       ["discontinued", dict.flow.discontinued, grouped.discontinued.length],
                     ] as const
@@ -1101,14 +1102,14 @@ export function FlowSteps({
                     onClick={() => chooseVersion(group)}
                     className="option-pill option-pill-stacked"
                   >
-                    <span className="option-head">
-                      <span className="option-radio" />
-                      <span className="min-w-0 flex-1 font-bold">
+                    <span className="option-radio" />
+                    <span className="option-main">
+                      <span className="option-title font-bold">
                         {versionLabel(locale, group.version)}
                       </span>
-                      {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                      {sub ? <span className="option-sub">{sub}</span> : null}
                     </span>
-                    {sub ? <span className="option-sub">{sub}</span> : null}
+                    {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                   </button>
                 );
               })
@@ -1173,11 +1174,11 @@ export function FlowSteps({
                       onClick={() => setPicks((prev) => ({ ...prev, [attr]: item.value }))}
                       className="option-pill option-pill-stacked"
                     >
-                      <span className="option-head">
-                        <span className="option-radio" />
-                        <span className="min-w-0 flex-1 font-bold">{label}</span>
+                      <span className="option-radio" />
+                      <span className="option-main">
+                        <span className="option-title font-bold">{label}</span>
+                        {note ? <span className="option-sub">{note}</span> : null}
                       </span>
-                      {note ? <span className="option-sub">{note}</span> : null}
                     </button>
                   );
                 })}

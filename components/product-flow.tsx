@@ -63,13 +63,14 @@ export function ProductFlow({
   groups: ProductFlowGroup[];
 }) {
   const dict = t(locale);
-  const [tab, setTab] = useState<SupportStatus>("supported");
+  type TabKey = "all" | SupportStatus;
+  const [tab, setTab] = useState<TabKey>("all");
   const [versionKey, setVersionKey] = useState<string | null>(null);
   const [picks, setPicks] = useState<{ edition?: string; arch?: string }>({});
 
   const supported = groups.filter((group) => group.supportStatus === "supported");
   const discontinued = groups.filter((group) => group.supportStatus === "discontinued");
-  const visibleGroups = tab === "supported" ? supported : discontinued;
+  const visibleGroups = tab === "all" ? groups : groups.filter((group) => group.supportStatus === tab);
   const selectedGroup = groups.find((group) => group.key === versionKey);
 
   const stepEditionLabel =
@@ -117,7 +118,7 @@ export function ProductFlow({
     flowConfig.valueLabels?.arch?.[value]?.[locale] ?? value;
   const editionNote = (value: string) => flowConfig.editionNotes?.[value]?.[locale] ?? "";
 
-  const chooseTab = (next: SupportStatus) => {
+  const chooseTab = (next: TabKey) => {
     setTab(next);
     setVersionKey(null);
     setPicks({});
@@ -151,6 +152,7 @@ export function ProductFlow({
             <div className="segment" role="tablist" aria-label={dict.flow.step3}>
               {(
                 [
+                  ["all", locale === "cn" ? "全部" : "All", groups.length],
                   ["supported", dict.flow.supported, supported.length],
                   ["discontinued", dict.flow.discontinued, discontinued.length],
                 ] as const
@@ -183,14 +185,14 @@ export function ProductFlow({
                 onClick={() => chooseVersion(group)}
                 className="option-pill option-pill-stacked"
               >
-                <span className="option-head">
-                  <span className="option-radio" />
-                  <span className="min-w-0 flex-1 font-bold">
+                <span className="option-radio" />
+                <span className="option-main">
+                  <span className="option-title font-bold">
                     {versionLabel(locale, group.version)}
                   </span>
-                  {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                  {sub ? <span className="option-sub">{sub}</span> : null}
                 </span>
-                {sub ? <span className="option-sub">{sub}</span> : null}
+                {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
               </button>
             );
           })}
@@ -214,11 +216,11 @@ export function ProductFlow({
                   onClick={() => chooseEdition(item.value)}
                   className="option-pill option-pill-stacked"
                 >
-                  <span className="option-head">
-                    <span className="option-radio" />
-                    <span className="min-w-0 flex-1 font-bold">{editionLabel(locale, item.value)}</span>
+                  <span className="option-radio" />
+                  <span className="option-main">
+                    <span className="option-title font-bold">{editionLabel(locale, item.value)}</span>
+                    {note ? <span className="option-sub">{note}</span> : null}
                   </span>
-                  {note ? <span className="option-sub">{note}</span> : null}
                 </button>
               );
             })}
@@ -242,11 +244,11 @@ export function ProductFlow({
                   onClick={() => setPicks((prev) => ({ ...prev, arch: item.value }))}
                   className="option-pill option-pill-stacked"
                 >
-                  <span className="option-head">
-                    <span className="option-radio" />
-                    <span className="min-w-0 flex-1 font-bold">{archText(item.value)}</span>
+                  <span className="option-radio" />
+                  <span className="option-main">
+                    <span className="option-title font-bold">{archText(item.value)}</span>
+                    <span className="option-sub">{dict.flow.variantCount(item.count)}</span>
                   </span>
-                  <span className="option-sub">{dict.flow.variantCount(item.count)}</span>
                 </button>
               );
             })}
