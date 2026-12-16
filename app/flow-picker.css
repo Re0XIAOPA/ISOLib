@@ -277,3 +277,40 @@
   font-size: 0.8125rem;
   text-align: center;
 }
+
+/* ---------- 第四轮：可点的东西一律手型光标 + 下载按钮补描边 ---------- */
+
+/* 预置样式把按钮的指针变成了默认箭头，看着不像能点，这里统一收回来 */
+button:not(:disabled),
+[role="option"],
+[role="tab"],
+[role="radio"],
+summary,
+label[for] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* 下载按钮外面套一圈浅紫描边，跟卡片底色分开，一眼知道是按钮 */
+.dl-btn {
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 0 0 3px #ece9ff,
+    0 10px 22px -14px rgba(91, 75, 255, 0.75);
+}
+
+.dl-btn:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 0 0 3px #e3dbff,
+    0 12px 24px -14px rgba(91, 75, 255, 0.8);
+}
+
+.dl-btn[data-dead="true"],
+.dl-btn[data-dead="true"]:hover {
+  border-color: #e2e8f3;
+  box-shadow: 0 0 0 3px #f2f5fa;
+}
