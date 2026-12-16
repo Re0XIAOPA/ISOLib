@@ -55,7 +55,8 @@ def load() -> tuple[list, list, list, list]:
         for product_dir in sorted(p for p in family_dir.iterdir() if p.is_dir()):
             product_file = product_dir / "product.json"
             if not product_file.exists():
-                errors.append(f"缺少 {product_file.relative_to(ROOT)}")
+                # 只剩 README 的历史目录（例如 Windows 已迁到 site/windows-catalog.json）不算错误
+                warnings.append(f"{product_dir.relative_to(ROOT)} 没有 product.json，已跳过")
                 continue
             product = read_json(product_file)
             if product is None:
@@ -156,8 +157,8 @@ def main() -> int:
             if value and not DATE.match(value):
                 errors.append(f"版本 {rid} 的 {field} 需为 YYYY-MM-DD：{value}")
         size = release.get("size_bytes")
-        if not isinstance(size, int) or size <= 0:
-            errors.append(f"版本 {rid} 的 size_bytes 必须为正整数")
+        if not isinstance(size, int) or size < 0:
+            errors.append(f"版本 {rid} 的 size_bytes 必须是非负整数（0 表示尚未登记）")
         if release.get("support_status") not in {"supported", "discontinued"}:
             errors.append(f"版本 {rid} 的 support_status 非法")
         if not sha:
@@ -187,7 +188,7 @@ def main() -> int:
         link_by_release[link.get("release_id")] = link_by_release.get(link.get("release_id"), 0) + 1
     for release in releases:
         if link_by_release.get(release.get("id"), 0) == 0:
-            errors.append(f"版本 {release.get('id')} 没有任何下载链接")
+            warnings.append(f"版本 {release.get('id')} 尚未登记下载链接，页面显示为不可下载")
 
     for product in products:
         own = [r for r in releases if r.get("product_slug") == product.get("slug")]
