@@ -42,3 +42,13 @@
 .download-card .meta-row dd {
   padding-left: 0.35rem;
 }
+
+/* 还没登记下载链接的版本：卡片里居中一行浅色说明，不给可点的假按钮 */
+.dl-empty {
+  margin: 0;
+  padding: 0.35rem 0 0.6rem;
+  color: #8f88b5;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: center;
+}
