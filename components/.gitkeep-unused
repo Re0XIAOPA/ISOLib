@@ -1,4 +1,0 @@
-/* 系统与发行版标记：组件里用内联 style 写了品牌蓝，这里统一改成主题紫 */
-svg.shrink-0[fill="currentColor"] {
-  color: var(--color-amethyst-500) !important;
-}
