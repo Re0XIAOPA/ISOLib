@@ -173,28 +173,33 @@ export function ProductFlow({
         ) : null}
 
         <div className="stage-body mx-auto w-full space-y-3 md:max-w-[576px]">
-          {visibleGroups.map((group) => (
-            <button
-              key={group.key}
-              type="button"
-              data-selected={versionKey === group.key}
-              onClick={() => chooseVersion(group)}
-              className="option-pill items-start"
-            >
-              <span className="option-radio mt-1.5" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-3">
-                  <span className="min-w-0 flex-1 font-bold">
-                    {versionLabel(locale, group.version)}
+          {visibleGroups.map((group) => {
+            const sub = group.codename || formatEol(locale, group.eol);
+            return (
+              <button
+                key={group.key}
+                type="button"
+                data-selected={versionKey === group.key}
+                onClick={() => chooseVersion(group)}
+                className="option-pill items-start"
+              >
+                <span className="option-radio mt-1.5" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1 font-bold">
+                      {versionLabel(locale, group.version)}
+                    </span>
+                    {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
                   </span>
-                  {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                  {sub ? (
+                    <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
+                      {sub}
+                    </span>
+                  ) : null}
                 </span>
-                <span className="mt-1.5 block text-[0.9375rem] leading-6 text-ink-400">
-                  {group.codename || formatEol(locale, group.eol)}
-                </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </section>
 

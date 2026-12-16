@@ -518,6 +518,11 @@ button:disabled {
   border-color: var(--color-amethyst-800);
 }
 
+/* 带副标题的选项让单选框对齐第一行文字（globals 里的 align-items 会压过 Tailwind 的 items-start） */
+.option-pill.items-start {
+  align-items: flex-start;
+}
+
 .option-pill[data-selected="true"] {
   border-color: var(--color-amethyst-400);
   background: var(--color-amethyst-50);
