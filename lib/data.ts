@@ -457,7 +457,6 @@ export function releaseTitle(release: Release): string {
 
 /** 版本名转 URL 段：25H2 → 25h2，24.04.5 LTS → 24.04.5-lts */
 export function routeSlug(value: string): string {
-  if (value === "滚动版") return "rolling";
   const ascii = value
     .toLowerCase()
     .replace(/[()]/g, " ")

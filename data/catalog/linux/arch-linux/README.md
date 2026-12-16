@@ -5,7 +5,7 @@
 - 家族：`linux`
 - 厂商：Arch Linux
 - 官方页面：https://archlinux.org/download/
-- 版本目录：`versions/latest.json`（滚动版）
+- 版本目录：`versions/rolling.json`（Rolling）
 
 ## 目录约定
 
@@ -27,7 +27,7 @@ linux/arch-linux/
 
 ```json
 {
-  "version": "滚动版",
+  "version": "Rolling",
   "build": "2026.12.01",
   "channel": "Rolling",
   "support_status": "supported",
