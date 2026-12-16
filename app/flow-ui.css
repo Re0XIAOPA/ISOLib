@@ -37,6 +37,7 @@ svg.shrink-0[fill="currentColor"] {
   color: var(--color-amethyst-500) !important;
 }
 
+
 /* ---------- 下载按钮：按钮里放文件名，下面一行写来源 ---------- */
 
 .dl-btn {
@@ -360,3 +361,177 @@ svg.shrink-0[fill="currentColor"] {
 .dl-btn:active {
   transform: none;
 }
+
+/* ---------- 第二轮细化：2px 边框、紫色文字、卡片行、下载区 ---------- */
+
+.option-pill,
+.option-radio,
+.segment,
+.download-card,
+.btn-outline,
+.version-row {
+  border-width: 2px;
+}
+
+.option-pill {
+  color: #5b4bff;
+}
+
+.option-pill .font-bold {
+  color: #5b4bff;
+}
+
+.option-pill .text-ink-400 {
+  color: #7f77ac;
+}
+
+.badge-latest {
+  margin-left: auto;
+}
+
+/* 下载卡里的信息行：标题深一点加粗，内容淡一点不加粗 */
+.meta-row dt {
+  color: var(--color-amethyst-700);
+  font-weight: 700;
+}
+
+.meta-row dd {
+  color: #5b5480;
+  font-weight: 400;
+}
+
+.dl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid #f0ebff;
+}
+
+.dl-center {
+  display: flex;
+  justify-content: center;
+}
+
+/* 下载按钮：内容自适应宽度、居中、字号大一点 */
+.dl-btn {
+  display: inline-flex;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  padding: 1.1rem 1.9rem;
+  border-radius: 1rem;
+  font-size: 1.25rem;
+}
+
+.dl-file {
+  flex: 0 1 auto;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.dl-src {
+  margin-top: 0;
+  text-align: center;
+  color: #9a93bd;
+}
+
+/* ---------- 自绘下拉 ---------- */
+
+.dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: 0.55rem 1rem 0.55rem 1.15rem;
+  border: 2px solid #cdc4ff;
+  border-radius: 1rem;
+  background: #f5f2ff;
+  color: var(--color-amethyst-700);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.dropdown-value,
+.dropdown-placeholder {
+  flex: 1;
+  min-width: 0;
+}
+
+.dropdown-placeholder {
+  color: #9a93bd;
+  font-weight: 600;
+}
+
+.dropdown-caret {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  color: #a89bff;
+  transition: transform 0.16s ease;
+}
+
+.dropdown-caret.is-open {
+  transform: rotate(180deg);
+}
+
+.dropdown-panel {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  border: 2px solid var(--color-amethyst-500);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 22px 44px -22px rgba(59, 44, 190, 0.4);
+  overflow: hidden;
+}
+
+.dropdown-head {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid #f0ebff;
+  color: var(--color-amethyst-700);
+  font-weight: 700;
+}
+
+.dropdown-list {
+  max-height: 17rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+}
+
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.7rem;
+  color: var(--color-amethyst-700);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.dropdown-option:hover {
+  background: #f5f2ff;
+}
+
+.dropdown-option[data-active="true"] {
+  background: #eeecff;
+}
+
+.dropdown-hint {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a89bff;
+}
+s
