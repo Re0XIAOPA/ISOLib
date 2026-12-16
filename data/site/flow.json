@@ -1,0 +1,24 @@
+{
+  "attrs": {
+    "windows": ["build", "edition", "language", "arch"],
+    "linux": ["edition", "arch"],
+    "office": ["edition", "language", "arch"]
+  },
+  "products": {},
+  "alwaysShow": ["build", "edition", "language", "arch"],
+  "labels": {
+    "windows": { "edition": { "cn": "版本类型", "en": "Edition" } },
+    "linux": { "edition": { "cn": "镜像类型", "en": "Media" } },
+    "office": { "edition": { "cn": "版本类型", "en": "Edition" } }
+  },
+  "editionNotes": {
+    "多版本合集": {
+      "cn": "含家庭版、家庭中文版、家庭单语言版、教育版、专业版、专业教育版、专业工作站版等 11 个版本",
+      "en": "Home, Home N, Home Single Language, Education, Pro, Pro Education, Pro for Workstations (11 SKUs)"
+    },
+    "企业版": { "cn": "企业批量授权版", "en": "Enterprise volume edition" },
+    "Live": { "cn": "带桌面环境，可直接试用或安装", "en": "Live desktop image" },
+    "Netinst": { "cn": "网络安装镜像，安装时联网下载软件包", "en": "Network installer" },
+    "DVD": { "cn": "完整安装镜像，可离线安装", "en": "Full DVD installer" }
+  }
+}
