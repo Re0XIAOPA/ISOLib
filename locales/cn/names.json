@@ -83,5 +83,14 @@
   "editionNames": {
     "DVD (完整)": "DVD (完整)"
   },
+  "channelNames": {
+    "GAC": "正式版",
+    "LTSC": "长期服务版",
+    "LTS": "长期支持版",
+    "Interim": "过渡版",
+    "Stable": "稳定版",
+    "Oldstable": "旧稳定版",
+    "Rolling": "滚动版"
+  },
   "versionNames": {}
 }

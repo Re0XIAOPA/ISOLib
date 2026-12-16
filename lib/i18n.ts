@@ -160,6 +160,13 @@ const editionNames = pairNames(cnNames.editionNames, enNames.editionNames);
 /** 少数非数字版本名需要按界面语言改写 */
 const versionNames = pairNames(cnNames.versionNames, enNames.versionNames);
 
+/** 版本筛选里的发布通道名称按界面语言改写 */
+const channelNames = pairNames(cnNames.channelNames, enNames.channelNames);
+
+export function channelLabel(locale: Locale, channel: string): string {
+  return channelNames[channel]?.[locale] ?? channel;
+}
+
 export function versionLabel(locale: Locale, version: string): string {
   return versionNames[version]?.[locale] ?? version;
 }

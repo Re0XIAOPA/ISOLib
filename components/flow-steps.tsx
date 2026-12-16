@@ -8,7 +8,7 @@ import { ProductMark } from "./product-icon";
 import flowConfigRaw from "@/data/site/flow.json";
 import mirrorsRaw from "@/data/site/mirrors.json";
 import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
-import { editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
+import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
 export type FlowLink = {
   id: string;
@@ -718,8 +718,10 @@ export function FlowSteps({
   const channelTabs = Array.from(new Set(activeGroups.map((g) => g.channel).filter(Boolean)));
   const chanKey = chan && channelTabs.includes(chan) ? chan : null;
   const visibleGroups = chanKey ? activeGroups.filter((g) => g.channel === chanKey) : activeGroups;
-  const chanLabel = (value: string) =>
-    value.length <= 4 ? value.toUpperCase() : value.charAt(0).toUpperCase() + value.slice(1);
+  const chanLabel = (value: string) => {
+    if (locale === "cn" && slug === "centos" && value === "Rolling") return "Stream版";
+    return channelLabel(locale, value);
+  };
 
   const attrs = useMemo<AttrKey[]>(() => {
     if (!family) return [];
