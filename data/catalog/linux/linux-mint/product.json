@@ -22,7 +22,7 @@
   "tagline_en": "The most Windows-like desktop, kind to old laptops",
   "description": "Linux Mint 基于 Ubuntu LTS，默认 Cinnamon 桌面布局接近 Windows，输入法、驱动与常用软件开箱即用，适合第一次装 Linux 的普通用户。",
   "description_en": "Based on Ubuntu LTS, Mint ships Cinnamon with a Windows-like layout, working input methods and drivers. It is the friendliest first Linux for non-technical users.",
-  "cadence": "跟随 Ubuntu LTS，约两年一版",
-  "cadence_en": "Follows Ubuntu LTS, roughly every two years",
+  "cadence": "基于 Ubuntu LTS，年度版本",
+  "cadence_en": "Annual releases based on Ubuntu LTS",
   "order": 7
 }
