@@ -1,40 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Download, ExternalLink } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Download, ExternalLink } from "lucide-react";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import type { ToolPublicLink } from "@/lib/types";
 import { t, type Locale } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 type ToolLinkKind = NonNullable<ToolPublicLink["kind"]>;
 
-const GROUP_ORDER: ToolLinkKind[] = ["github", "official", "archive", "mirror"];
-
-function groupLabel(kind: ToolLinkKind, locale: Locale): string {
+function kindLabel(kind: ToolLinkKind, locale: Locale): string {
   if (locale === "cn") {
-    if (kind === "github") return "GitHub Releases 直链";
-    if (kind === "official") return "官方渠道";
-    if (kind === "archive") return "历史归档";
-    return "下载站点 / 镜像重定向";
+    if (kind === "github") return "GitHub";
+    if (kind === "archive") return "归档";
+    if (kind === "mirror") return "镜像";
+    return "官方";
   }
-  if (kind === "github") return "GitHub Releases";
-  if (kind === "official") return "Official channels";
+  if (kind === "github") return "GitHub";
   if (kind === "archive") return "Archive";
-  return "Download mirrors / redirects";
-}
-
-function groupNote(kind: ToolLinkKind, hasArchTabs: boolean, locale: Locale): string | null {
-  if (kind === "github" && hasArchTabs) {
-    return locale === "cn"
-      ? "当前版本 GitHub Releases 官方文件"
-      : "Official files for this release on GitHub Releases";
-  }
-  if (kind === "mirror") {
-    return locale === "cn"
-      ? "经官方下载页重定向，始终指向最新 Runtime 版本"
-      : "Redirects through the official download page and always points to the latest Runtime build";
-  }
-  return null;
+  if (kind === "mirror") return "Mirror";
+  return "Official";
 }
 
 function archLabel(arch: string): string {
@@ -45,8 +30,8 @@ function archLabel(arch: string): string {
 }
 
 /**
- * 工具下载来源列表：拿到的是脱敏后的链接元数据 + vaultToken，
- * 真实下载 URL 只存在加密的 .dat 分片里，点击时再解密并打开新标签页。
+ * 工具下载区：沿用系统下载阶段的布局——大按钮显示文件名（含扩展名），
+ * 下方一行提供来源切换、来源说明和来源官网入口；真实 URL 只在点击时解密。
  */
 export function ToolDownloadCard({
   locale,
@@ -59,13 +44,18 @@ export function ToolDownloadCard({
   links: ToolPublicLink[];
   emptyText?: string;
 }) {
-  const dict = t(locale);
   const [urls, setUrls] = useState<Record<string, string> | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickRef = useRef<HTMLDivElement | null>(null);
 
   const archs = useMemo(
-    () => Array.from(new Set(links.map((link) => link.arch).filter((value): value is string => Boolean(value)))),
+    () =>
+      Array.from(
+        new Set(links.map((link) => link.arch).filter((value): value is string => Boolean(value))),
+      ),
     [links],
   );
   const [arch, setArch] = useState<string | null>(() =>
@@ -91,17 +81,29 @@ export function ToolDownloadCard({
     };
   }, [vaultToken, links.length, attempt]);
 
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const onDown = (event: MouseEvent) => {
+      if (pickRef.current && !pickRef.current.contains(event.target as Node)) {
+        setPickerOpen(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPickerOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [pickerOpen]);
+
   const visibleLinks = useMemo(
     () => (activeArch ? links.filter((link) => !link.arch || link.arch === activeArch) : links),
     [links, activeArch],
   );
-
-  const groups = useMemo(() => {
-    return GROUP_ORDER.map((kind) => ({
-      kind,
-      links: visibleLinks.filter((link) => (link.kind ?? "official") === kind),
-    })).filter((group) => group.links.length);
-  }, [visibleLinks]);
+  const activeLink = visibleLinks.find((link) => link.id === selectedId) ?? visibleLinks[0];
 
   const handleDownload = async (link: ToolPublicLink) => {
     let map = urls;
@@ -131,6 +133,8 @@ export function ToolDownloadCard({
     );
   }
 
+  const activeKind = (activeLink.kind ?? "official") as ToolLinkKind;
+
   return (
     <div className="tool-download">
       {hasArchTabs ? (
@@ -143,7 +147,11 @@ export function ToolDownloadCard({
                 role="tab"
                 aria-selected={activeArch === value}
                 data-active={activeArch === value}
-                onClick={() => setArch(value)}
+                onClick={() => {
+                  setArch(value);
+                  setSelectedId(null);
+                  setPickerOpen(false);
+                }}
                 className="segment-item"
               >
                 {archLabel(value)}
@@ -153,77 +161,87 @@ export function ToolDownloadCard({
         </div>
       ) : null}
 
-      {groups.map((group, index) => {
-        const note = groupNote(group.kind, hasArchTabs, locale);
-        return (
-          <div key={group.kind} className={index === 0 ? "" : "mt-5"}>
-            <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-              {groupLabel(group.kind, locale)} · {group.links.length}
-            </p>
-            {note ? <p className="tool-group-note">{note}</p> : null}
-            <div className="source-list tool-source-list mt-2.5">
-              {group.links.map((link) => {
-                const kind = link.kind ?? "official";
-                const directFile = kind !== "mirror";
-                const descParts = [
-                  directFile ? link.filename : null,
-                  directFile ? link.note ?? null : null,
-                ].filter(Boolean) as string[];
-                return (
-                  <div key={link.id} className="source-card">
-                    <div className="source-head">
-                      <span className="source-icon" aria-hidden="true">
-                        <Download className="size-[1.15rem]" strokeWidth={2.2} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {link.homepage ? (
-                            <a
-                              href={link.homepage}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[0.95rem] font-semibold leading-6 text-ink-900 hover:text-amethyst-600 hover:underline"
-                            >
-                              {link.name}
-                              <ExternalLink className="size-3.5 shrink-0" />
-                            </a>
-                          ) : (
-                            <span className="text-[0.95rem] font-semibold leading-6 text-ink-900">
-                              {link.name}
-                            </span>
-                          )}
-                          {!hasArchTabs && link.arch ? (
-                            <span className="rounded bg-amethyst-50 px-1.5 py-px text-[11px] font-medium text-amethyst-700">
-                              {archLabel(link.arch)}
-                            </span>
-                          ) : null}
-                          {link.size ? (
-                            <span className="text-[12px] text-ink-400">{link.size}</span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="source-download-btn"
-                      title={link.filename}
-                      aria-busy={urls === null && !failed}
-                      onClick={() => void handleDownload(link)}
-                    >
-                      <Download className="size-4 shrink-0" strokeWidth={2.2} />
-                      <span className="min-w-0">{dict.flow.download}</span>
-                    </button>
-                    {descParts.length ? <p className="source-desc">{descParts.join(" · ")}</p> : null}
-                  </div>
-                );
-              })}
-            </div>
+      {activeLink ? (
+        <div className="dl-body">
+          <div className="dl-center">
+            <button
+              type="button"
+              className="dl-btn"
+              aria-busy={urls === null && !failed}
+              title={activeLink.filename}
+              onClick={() => void handleDownload(activeLink)}
+            >
+              <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+              <span className="dl-file">{activeLink.filename}</span>
+            </button>
           </div>
-        );
-      })}
+
+          <div className="dl-src-row">
+            <div className="dl-src" ref={pickRef}>
+              <span className="dl-src-prefix">{locale === "cn" ? "来源：" : "Source："}</span>
+              <button
+                type="button"
+                className="dl-src-pick"
+                aria-haspopup="listbox"
+                aria-expanded={pickerOpen}
+                onClick={() => setPickerOpen((value) => !value)}
+              >
+                <span className="dl-src-host">{activeLink.name}</span>
+                <span className="dl-src-flag">{kindLabel(activeKind, locale)}</span>
+                <ChevronDown className={cn("dl-src-caret", pickerOpen && "is-open")} />
+              </button>
+
+              {pickerOpen ? (
+                <div className="dl-src-panel tool-src-panel" role="listbox">
+                  <p className="dl-src-panel-head">
+                    {locale === "cn" ? "选择下载来源" : "Choose a download source"} ·{" "}
+                    {visibleLinks.length}
+                  </p>
+                  {visibleLinks.map((link) => {
+                    const kind = (link.kind ?? "official") as ToolLinkKind;
+                    return (
+                      <button
+                        key={link.id}
+                        type="button"
+                        role="option"
+                        aria-selected={link.id === activeLink.id}
+                        data-active={link.id === activeLink.id}
+                        className="dl-src-opt"
+                        onClick={() => {
+                          setSelectedId(link.id);
+                          setPickerOpen(false);
+                        }}
+                      >
+                        <span className="min-w-0 flex-1 truncate text-left">{link.name}</span>
+                        {link.size ? <span className="dl-src-opt-ms">{link.size}</span> : null}
+                        <span className="dl-src-opt-tag">{kindLabel(kind, locale)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+
+            {activeLink.note ? (
+              <span className="dl-src-note">· {activeLink.note}</span>
+            ) : null}
+            {activeLink.homepage ? (
+              <a
+                href={activeLink.homepage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
+              >
+                {locale === "cn" ? "来源官网" : "Source site"}
+                <ExternalLink className="size-3" />
+              </a>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       {failed ? (
-        <p className="mt-3 text-[0.8125rem] text-rose-600">
+        <p className="mt-3 text-center text-[0.8125rem] text-rose-600">
           {locale === "cn"
             ? "下载地址解密失败，请检查网络后重试。"
             : "Could not decrypt download links. Check your connection and try again."}{" "}

@@ -82,8 +82,8 @@
       {
         "type": "fixed",
         "text": {
-          "cn": "激活工具图标改为带明显圆环孔的钥匙；首页「选择工具」新增全部 / 维护中 / 停止维护筛选；下载来源改为单列卡片、按钮独占一行、说明置于按钮下方，工具与系统下载按钮样式统一；移除 AAct 失效官网链接并精简工具页重复提示",
-          "en": "Activation tool icon now uses a key with a clear ring hole; the home tool picker gained All / Maintained / Discontinued filters; download sources became single-column cards with a full-width button and description underneath, shared by tools and systems; removed AAct's dead homepage link and trimmed repeated tool-page hints"
+          "cn": "激活工具图标更新为带明显圆环孔的钥匙；首页「选择工具」新增全部 / 维护中 / 停止维护筛选，状态与版本改为名称下方描述；工具下载区改为文件名大按钮 + 来源切换行，系统下载来源保持单列卡片、按钮独占一行、说明在按钮下方；下载区不再显示可访问状态与状态说明，移除 AAct 失效官网链接",
+          "en": "Activation tool icon updated to a key with a clear ring hole; the home tool picker gained All / Maintained / Discontinued filters with status and version shown under the name; tool downloads now use a filename button with a source-picker row, system download sources stay single-column cards with a full-width button and description underneath; link status badges and status explanation were removed from download sections, and AAct's dead homepage link was removed"
         }
       },
       {

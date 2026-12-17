@@ -1227,12 +1227,21 @@ export function FlowSteps({
                 ) : (
                   <ProductMark slug={item.slug} family={item.family} className="size-10" />
                 )}
-                <span className="min-w-0 flex-1 font-bold">{item.name}</span>
-                {family === "activation" && item.tool ? (
-                  <span className="shrink-0 text-[0.8125rem] font-medium text-ink-400">
-                    {item.tool.statusLabel}
-                  </span>
-                ) : null}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{item.name}</span>
+                  {family === "activation" && item.tool ? (
+                    <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
+                      {item.tool.status === "discontinued"
+                        ? item.tool.statusLabel
+                        : [
+                            item.tool.statusLabel,
+                            item.tool.version && item.tool.version !== "—" ? item.tool.version : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </span>
+                  ) : null}
+                </span>
               </button>
             ))}
           </>
@@ -1248,57 +1257,26 @@ export function FlowSteps({
           title={locale === "cn" ? "获取工具" : "Get the tool"}
           hint={
             locale === "cn"
-              ? "工具下载与使用步骤和系统 ISO 不同；真实地址只在点击时从加密分片还原。"
-              : "Tools use a different flow from ISOs; real URLs are decrypted from an encrypted chunk only when clicked."
+              ? "选择来源后点击文件名下载；真实地址只在点击时从加密分片还原。"
+              : "Pick a source, then click the filename to download; real URLs are decrypted only when clicked."
           }
           state={stateOf(stageKeys.indexOf("download"))}
           innerRef={setStageRef("download")}
           wide
         >
           <div className="download-card tool-detail-card">
-            <div className="tool-summary-chips">
-              {tool.version ? (
-                <span className="tool-chip">
-                  {locale === "cn" ? "最新版本" : "Latest version"}{" "}
-                  <strong>{tool.version}</strong>
-                </span>
-              ) : null}
-              <span className="tool-chip" data-status={tool.status}>
-                {tool.statusLabel}
-              </span>
-              {tool.license ? <span className="tool-chip">{tool.license}</span> : null}
-              {tool.publishedAt ? (
-                <span className="tool-chip">
-                  {locale === "cn" ? "发布时间" : "Published"} {tool.publishedAt}
-                </span>
-              ) : null}
-            </div>
-
-            <div className="tool-download-wrap">
-              <ToolDownloadCard
-                locale={locale}
-                vaultToken={tool.vaultToken}
-                links={tool.links}
-              />
-            </div>
-
-            {tool.steps.length ? (
-              <details className="status-note mt-4">
-                <summary>{locale === "cn" ? "使用步骤" : "How to use"}</summary>
-                <ol className="tool-steps mt-3">
-                  {tool.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
-              </details>
-            ) : null}
+            <ToolDownloadCard
+              locale={locale}
+              vaultToken={tool.vaultToken}
+              links={tool.links}
+            />
 
             <p className="mt-4 text-center text-[0.8125rem]">
               <Link
                 href={product?.href ?? "#"}
                 className="font-semibold text-amethyst-600 hover:underline"
               >
-                {locale === "cn" ? "查看官方链接与完整说明 →" : "Official links & full details →"}
+                {locale === "cn" ? "查看官方链接与使用步骤 →" : "Official links & how to use →"}
               </Link>
             </p>
           </div>

@@ -27,13 +27,12 @@ export function ToolProductView({
   const versionLabel = locale === "cn" ? "最新版本" : "Latest version";
   const publishedLabel = locale === "cn" ? "发布时间" : "Published";
   const downloadTitle = locale === "cn" ? "下载与使用" : "Download & usage";
-  const sourcesTitle = locale === "cn" ? "下载来源" : "Download sources";
   const stepsTitle = locale === "cn" ? "使用步骤" : "How to use";
   const aboutTitle = locale === "cn" ? "工具说明" : "About this tool";
   const hint =
     locale === "cn"
-      ? "版本与链接自动同步；真实下载地址只在点击时从加密分片还原。"
-      : "Version and links update automatically; real URLs are decrypted only when you click.";
+      ? "选择来源后点击文件名下载；真实下载地址只在点击时从加密分片还原。"
+      : "Pick a source, then click the filename to download; real URLs are decrypted only when you click.";
 
   const externalLinks = [
     data.homepage
@@ -143,14 +142,11 @@ export function ToolProductView({
               ) : null}
 
               <div className="tool-download-wrap">
-                <p className="text-[0.8125rem] font-semibold text-amethyst-600">{sourcesTitle}</p>
-                <div className="mt-2.5">
-                  <ToolDownloadCard
-                    locale={locale}
-                    vaultToken={data.vaultToken}
-                    links={data.links}
-                  />
-                </div>
+                <ToolDownloadCard
+                  locale={locale}
+                  vaultToken={data.vaultToken}
+                  links={data.links}
+                />
               </div>
             </div>
 

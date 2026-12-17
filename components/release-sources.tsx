@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
-import { t, statusNames, type Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 import type { LinkStatus, LinkType } from "@/lib/types";
 import { copyText } from "@/lib/utils";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
@@ -96,7 +96,10 @@ export function ReleaseSources({
     openVaultUrl(url);
   };
 
-  const allLinks = [...directLinks, ...signinLinks];
+  /** 不可访问的链接统一由巡检页单独列出，下载区只展示可用来源 */
+  const allLinks = [...directLinks, ...signinLinks].filter(
+    (link) => link.status !== "dead",
+  );
   const categories: { key: SourceCategory; label: string }[] = [
     { key: "official", label: locale === "cn" ? "官方直链" : "Official direct" },
     { key: "mirror", label: locale === "cn" ? "镜像站" : "Mirrors" },
@@ -159,9 +162,6 @@ export function ReleaseSources({
                       : "BT"}
                 </span>
               ) : null}
-              <span className="source-status" data-status={link.status}>
-                {statusNames[locale][link.status]}
-              </span>
               {link.requiresSignin ? (
                 <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
                   {dict.flow.signin}
@@ -170,40 +170,34 @@ export function ReleaseSources({
             </div>
           </div>
         </div>
-        {link.status === "dead" ? (
-          <span className="source-download-btn is-disabled" aria-disabled="true">
-            {dict.flow.dead}
-          </span>
-        ) : (
-          <button
-            type="button"
-            className={`source-download-btn ${isIndex ? "is-file" : ""}`}
-            aria-busy={urls === null && !failed}
-            title={isIndex && filename ? filename : undefined}
-            onClick={() => void handleAction(link)}
-          >
-            {isP2P ? (
-              copied ? (
-                <Check className="size-4 shrink-0" strokeWidth={2.4} />
-              ) : (
-                <Copy className="size-4 shrink-0" strokeWidth={2.2} />
-              )
+        <button
+          type="button"
+          className={`source-download-btn ${isIndex ? "is-file" : ""}`}
+          aria-busy={urls === null && !failed}
+          title={isIndex && filename ? filename : undefined}
+          onClick={() => void handleAction(link)}
+        >
+          {isP2P ? (
+            copied ? (
+              <Check className="size-4 shrink-0" strokeWidth={2.4} />
             ) : (
-              <Download className="size-4 shrink-0" strokeWidth={2.2} />
-            )}
-            <span className="min-w-0">
-              {isP2P
-                ? copied
-                  ? dict.release.copied
-                  : locale === "cn"
-                    ? "复制链接"
-                    : "Copy link"
-                : isIndex
-                  ? filename || dict.flow.download
-                  : dict.flow.download}
-            </span>
-          </button>
-        )}
+              <Copy className="size-4 shrink-0" strokeWidth={2.2} />
+            )
+          ) : (
+            <Download className="size-4 shrink-0" strokeWidth={2.2} />
+          )}
+          <span className="min-w-0">
+            {isP2P
+              ? copied
+                ? dict.release.copied
+                : locale === "cn"
+                  ? "复制链接"
+                  : "Copy link"
+              : isIndex
+                ? filename || dict.flow.download
+                : dict.flow.download}
+          </span>
+        </button>
         {descParts.length ? <p className="source-desc">{descParts.join(" · ")}</p> : null}
       </div>
     );
@@ -233,11 +227,6 @@ export function ReleaseSources({
             : "Could not decrypt download links. Please refresh and try again."}
         </p>
       ) : null}
-
-      <details className="status-note mt-5">
-        <summary>{dict.release.statusNoteTitle}</summary>
-        <p>{dict.release.statusNote}</p>
-      </details>
     </div>
   );
 }

@@ -965,29 +965,6 @@ button:disabled {
   color: var(--color-amethyst-500);
 }
 
-.source-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.05rem 0.45rem;
-  border-radius: 999px;
-  background: #ecfdf3;
-  color: #15803d;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.35rem;
-  white-space: nowrap;
-}
-
-.source-status[data-status="unchecked"] {
-  background: #fff7e6;
-  color: #b45309;
-}
-
-.source-status[data-status="dead"] {
-  background: #fff1f2;
-  color: #be123c;
-}
-
 .source-download-btn {
   display: flex;
   width: 100%;
@@ -1386,15 +1363,17 @@ button:disabled {
 }
 
 /* 工具类产品（激活工具 / Office Tool Plus） */
-.tool-source-list {
-  grid-template-columns: minmax(0, 1fr);
+.tool-download .dl-body {
+  padding-top: 0;
 }
 
-.tool-group-note {
-  margin: 0.35rem 0 0;
-  color: var(--color-ink-400);
-  font-size: 0.8125rem;
-  line-height: 1.55;
+.tool-download .dl-btn {
+  max-width: 100%;
+}
+
+.tool-src-panel {
+  max-height: min(22rem, 60vh);
+  overflow-y: auto;
 }
 
 .tool-summary-chips {
