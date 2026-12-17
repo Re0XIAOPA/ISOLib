@@ -148,6 +148,32 @@ def main() -> int:
 
     link_release_ids = {link.get("release_id") for link in links}
 
+    # Office 现代版本统一走自动刷新的官方 ODT 直链（data/site/office-official.json）
+    office_official_file = SITE_DIR / "office-official.json"
+    office_linked_ids: set[str] = set()
+    if office_official_file.exists():
+        office_official = read_json(office_official_file) or {}
+        odt = office_official.get("odt") or {}
+        odt_url = str(odt.get("url", ""))
+        odt_name = str(odt.get("filename", ""))
+        odt_sha = str(odt.get("sha256", ""))
+        if not odt_url.startswith("https://download.microsoft.com/"):
+            errors.append("office-official.json 的 ODT 直链必须位于 download.microsoft.com")
+        if not odt_name.startswith("officedeploymenttool_") or not odt_name.endswith(".exe"):
+            errors.append("office-official.json 的 ODT 文件名不合法")
+        if not HEX64.match(odt_sha):
+            errors.append("office-official.json 的 ODT sha256 格式不正确")
+        if not isinstance(odt.get("size_bytes"), int) or odt.get("size_bytes", 0) <= 0:
+            errors.append("office-official.json 的 ODT size_bytes 不合法")
+        office_slugs = {p.get("slug") for p in products if p.get("family") == "office"}
+        if odt_url.startswith("https://download.microsoft.com/") and HEX64.match(odt_sha):
+            office_linked_ids = {
+                r.get("id") for r in releases if r.get("product_slug") in office_slugs
+            }
+    else:
+        warnings.append("缺少 data/site/office-official.json，Office 现代版本暂无直链")
+    link_release_ids |= office_linked_ids
+
     for release in releases:
         rid = release.get("id")
         if release.get("product_slug") not in product_slugs:
@@ -167,7 +193,7 @@ def main() -> int:
             errors.append(f"版本 {rid} 的 size_bytes 必须是非负整数（0 表示尚未登记）")
         if release.get("support_status") not in {"supported", "discontinued"}:
             errors.append(f"版本 {rid} 的 support_status 非法")
-        if rid in link_release_ids and not sha and not sha512:
+        if rid in link_release_ids and rid not in office_linked_ids and not sha and not sha512:
             errors.append(f"版本 {rid} 有下载链接但缺少 SHA-256 / SHA-512 校验码")
 
     for link in links:

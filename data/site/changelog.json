@@ -5,8 +5,15 @@
       {
         "type": "added",
         "text": {
-          "cn": "新增 Office 全版本安全索引页：官方 ODT Product ID 配置生成器、Office 2007–2013 历史校验值库与纯本地 SHA-1/SHA-256 文件校验工具。",
-          "en": "Added the Office full-version page: an official ODT Product ID configuration builder, a legacy Office 2007–2013 checksum archive and a purely local SHA-1/SHA-256 file verifier."
+          "cn": "Office 分类与产品页已恢复：Office 2021 / LTSC 2024 进入首页流程；新增微软官方 ODT 直链下载，每天自动刷新两次（北京时间 08:00 / 20:00），配置生成器与历史校验工具迁移到 `/office-tools`。",
+          "en": "Restored the Office family and product pages: Office 2021 / LTSC 2024 now appear in the home flow; added a direct official Microsoft ODT download link refreshed twice daily (08:00 / 20:00 Beijing time), with the config builder and legacy verifier moved to `/office-tools`."
+        }
+      },
+      {
+        "type": "fixed",
+        "text": {
+          "cn": "Windows 10 / 11 下载改为微软官方 24 小时签名 ISO 直链，同时补齐 ISO 大小与官方 SHA-256；后台按 5 组轮换、每天每组刷新两次（每次最多申请 2 条，触发 Sentinel 自动熔断冷却），过期后自动回退到官方下载页。",
+          "en": "Windows 10 / 11 downloads now use official Microsoft 24-hour signed ISO links with file sizes and official SHA-256 hashes; a rotating 5-group job refreshes each group twice daily in small batches with automatic Sentinel cooldown, falling back to the official page once links expire."
         }
       }
     ]

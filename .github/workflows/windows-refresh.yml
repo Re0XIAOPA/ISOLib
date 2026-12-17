@@ -1,13 +1,32 @@
 name: Windows official data refresh
 
-# 每 12 小时（北京时间 08:00 / 20:00）刷新一次：
-# - Windows Server：抓官方评估中心静态直链并写入 data/site/windows-official.json
-# - Windows 10/11：只抓官方下载页的 SHA256 表并写入 data/site/windows-hashes.json
-# 不调用 Sentinel 保护的签名直链接口（该接口按 IP 风控，自动批量抓取会触发临时封禁）。
+# 自动刷新节奏（北京时间）：
+# - 每天 10 个时段运行（UTC 0/2/4/6/8/12/14/16/18/20 的第 15 分钟，北京时间 08:15/10:15/12:15/14:15/16:15/20:15/22:15/00:15/02:15/04:15）；
+#   按 UTC 小时轮换 5 组 Windows 10/11 签名直链，每组每天刷新 2 次（间隔 12 小时，覆盖 24h 有效期）。
+# - 每组每次最多申请 2 条微软官方 24h 签名直链，单次运行绝不批量抓全语言，降低 Sentinel 风控风险。
+# - 每天北京时间 08:15 / 20:15 额外刷新 Windows Server 静态直链与 Win10/11 官方 SHA256。
+# - 任何一次触发 SentinelReject 都立即熔断并写入冷却状态；旧签名链接过期后页面自动回退到官方下载页 + SHA256。
 on:
   schedule:
-    - cron: "0 0,12 * * *"
+    - cron: "15 0,2,4,6,8,12,14,16,18,20 * * *"
   workflow_dispatch:
+    inputs:
+      group:
+        description: "签名直链分组：auto（按时段轮换）/ 0-4 手动指定 / 5 跳过签名直链"
+        default: auto
+        type: choice
+        options:
+          - auto
+          - "0"
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+      full_server:
+        description: "手动运行时是否同时刷新 Windows Server 静态直链与官方 SHA256"
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -32,58 +51,146 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Refresh Server static links
-        run: python scripts/fetch_windows_official.py
+      - name: Resolve refresh slot
+        id: slot
+        env:
+          INPUT_GROUP: ${{ inputs.group }}
+          INPUT_FULL_SERVER: ${{ inputs.full_server }}
+        run: |
+          HOUR=$(date -u +%H)
+          if [ -z "$INPUT_GROUP" ] || [ "$INPUT_GROUP" = "auto" ]; then
+            GROUP=$(( (10#$HOUR / 2) % 6 ))
+          else
+            GROUP="$INPUT_GROUP"
+          fi
+          echo "group=$GROUP" >> "$GITHUB_OUTPUT"
 
-      - name: Refresh Win10/11 official SHA256
-        run: python scripts/fetch_windows_official.py --hashes-only
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$HOUR" = "00" ] || [ "$HOUR" = "12" ]; then
+              echo "server=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "server=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$INPUT_FULL_SERVER" = "true" ]; then
+            echo "server=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "server=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "UTC hour=$HOUR, signed group=$GROUP, server=${INPUT_FULL_SERVER:-auto}"
+
+      - name: Refresh Server static links and official SHA256
+        if: steps.slot.outputs.server == 'true'
+        run: |
+          python scripts/fetch_windows_official.py
+          python scripts/fetch_windows_official.py --hashes-only
+
+      - name: Refresh one Windows 10/11 signed-link group
+        if: steps.slot.outputs.group != '5'
+        env:
+          GROUP: ${{ steps.slot.outputs.group }}
+        run: |
+          case "$GROUP" in
+            0) ARGS="--only windows11 --editions 3813 --langs zh-CN,en-US --max-signed-calls 2" ;;
+            1) ARGS="--only windows11 --editions 3816 --langs zh-CN,en-US --max-signed-calls 2" ;;
+            2) ARGS="--only windows11 --editions 3814,3815 --langs zh-CN --max-signed-calls 2" ;;
+            3) ARGS="--only windows11 --editions 3810,3812 --langs zh-CN --max-signed-calls 2" ;;
+            4) ARGS="--only windows10 --editions 2618 --langs zh-CN,en-US --max-signed-calls 2" ;;
+            *) echo "Invalid group: $GROUP"; exit 2 ;;
+          esac
+          python scripts/fetch_windows_official.py \
+            $ARGS --allow-signed-links --delay-min 8 --delay-max 15 --cooldown-hours 6
 
       - name: Verify refresh result
+        if: steps.slot.outputs.group != '5' || steps.slot.outputs.server == 'true'
+        env:
+          GROUP: ${{ steps.slot.outputs.group }}
         run: |
           python - <<'PY'
           import json
+          import os
+          import time
           from pathlib import Path
 
           official = json.loads(Path("data/site/windows-official.json").read_text(encoding="utf-8"))
           fetched = official.get("counts", {}).get("fetched_this_run", 0)
-          if fetched < 1:
-              raise SystemExit("Server refresh fetched 0 items; refuse to commit")
+          group = os.environ.get("GROUP", "")
 
-          hashes = json.loads(Path("data/site/windows-hashes.json").read_text(encoding="utf-8"))
+          if group != "5":
+              signed = official.get("signed_links", {})
+              if signed.get("status") != "ok":
+                  raise SystemExit(f"Signed refresh status is {signed.get('status')!r}, refuse to commit")
+              now = int(time.time())
+              valid = [
+                  x
+                  for x in official.get("items", [])
+                  if x.get("signature") == "24h-signed" and int(x.get("expires_at") or 0) > now + 300
+              ]
+              if not valid:
+                  raise SystemExit("No unexpired signed Windows links after refresh, refuse to commit")
+              print(f"Signed group {group}: fetched={fetched}, unexpired signed items={len(valid)}")
 
-          win11_ok = all(
-              hashes.get("win11", {}).get(group, {}).get(lang)
-              for group in ("x64", "arm64")
-              for lang in ("chinese simplified", "english")
-          )
-          win10_ok = all(
-              hashes.get("win10", {}).get(group, {}).get(lang)
-              for group in ("x64", "x86")
-              for lang in ("chinese simplified", "english")
-          )
-          if not win11_ok and not win10_ok:
-              raise SystemExit("Win10/11 hashes both empty; refuse to wipe official data")
-          print(f"Server items: {fetched}; win11 hashes={win11_ok}, win10 hashes={win10_ok}")
+          if group == "5" or fetched < 1:
+              server = [x for x in official.get("items", []) if x.get("product") == "windows-server"]
+              if not server:
+                  raise SystemExit("Server/signed refresh fetched nothing; refuse to commit")
+              print(f"Server items: {len(server)}")
+
+          hashes_path = Path("data/site/windows-hashes.json")
+          if hashes_path.exists():
+              hashes = json.loads(hashes_path.read_text(encoding="utf-8"))
+              win11_ok = all(
+                  hashes.get("win11", {}).get(group_name, {}).get(lang)
+                  for group_name in ("x64", "arm64")
+                  for lang in ("chinese simplified", "english")
+              )
+              win10_ok = all(
+                  hashes.get("win10", {}).get(group_name, {}).get(lang)
+                  for group_name in ("x64", "x86")
+                  for lang in ("chinese simplified", "english")
+              )
+              if not win11_ok and not win10_ok:
+                  raise SystemExit("Win10/11 hashes both empty; refuse to wipe official data")
+              print(f"win11 hashes={win11_ok}, win10 hashes={win10_ok}")
           PY
 
       - name: Validate data
+        if: steps.slot.outputs.group != '5' || steps.slot.outputs.server == 'true'
         run: python scripts/validate_data.py
 
       - name: Commit changes
+        if: steps.slot.outputs.group != '5' || steps.slot.outputs.server == 'true'
         run: |
           git config user.name "isolib-bot"
           git config user.email "bot@isolib.toolstd.cn"
-          if git diff --quiet -- data/site/windows-official.json data/site/windows-hashes.json; then
+          if git diff --quiet -- data/site/windows-official.json data/site/windows-official.state.json data/site/windows-hashes.json; then
             echo "Windows 官方数据无变化，跳过提交"
             exit 0
           fi
-          git add data/site/windows-official.json data/site/windows-hashes.json
+          git add data/site/windows-official.json data/site/windows-official.state.json data/site/windows-hashes.json
           git commit -m "chore(windows): 自动刷新官方镜像数据 $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin main
+          git push
+
+      - name: Persist cooldown state on failure
+        if: failure()
+        run: |
+          git config user.name "isolib-bot"
+          git config user.email "bot@isolib.toolstd.cn"
+          # 抓取失败/触发 Sentinel 时，不提交未完成的官方数据，只记录冷却状态，阻止后续时段继续撞风控
+          git checkout -- data/site/windows-official.json data/site/windows-hashes.json 2>/dev/null || true
+          if git diff --quiet -- data/site/windows-official.state.json; then
+            echo "冷却状态没有变化"
+            exit 0
+          fi
+          git add data/site/windows-official.state.json
+          git commit -m "chore(windows): 记录 Windows 签名直链冷却状态"
+          git pull --rebase --autostash origin main
           git push
 
       - name: Summary
         if: always()
         run: |
           echo "### Windows 官方数据刷新" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Windows Server 静态直链 + Windows 10/11 官方 SHA256" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 签名直链分组：${{ steps.slot.outputs.group }}（5 为空档）" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Windows Server 刷新：${{ steps.slot.outputs.server }}" >> "$GITHUB_STEP_SUMMARY"
           git log -1 --pretty=format:'%h %s' >> "$GITHUB_STEP_SUMMARY" || true

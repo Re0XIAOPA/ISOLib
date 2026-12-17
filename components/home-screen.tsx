@@ -34,20 +34,12 @@ export function HomeScreen({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const stats = getStats();
 
-  const flowFamilies: FlowFamily[] = [
-    ...families.map((family) => ({
-      id: family.id,
-      name: familyText[locale][family.id].label,
-      zh: familyText[locale][family.id].zh,
-      count: products.filter((p) => p.family === family.id).length,
-    })),
-    {
-      id: "office",
-      name: familyText[locale].office.label,
-      zh: familyText[locale].office.zh,
-      count: 1,
-    },
-  ];
+  const flowFamilies: FlowFamily[] = families.map((family) => ({
+    id: family.id,
+    name: familyText[locale][family.id].label,
+    zh: familyText[locale][family.id].zh,
+    count: products.filter((p) => p.family === family.id).length,
+  }));
 
   const flowProducts: FlowProduct[] = products.map((product) => {
     const local = localizedProduct(product, locale);
@@ -181,7 +173,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
                 {
                   slug: "office",
                   family: "office" as const,
-                  label: locale === "cn" ? "Office 全版本" : "Office",
+                  label: "Office",
                   href: localeHref(locale, "office"),
                   pickable: false,
                 },

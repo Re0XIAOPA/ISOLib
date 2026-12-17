@@ -51,7 +51,7 @@ const allFamilies: FamilyMeta[] = [
     id: "office",
     name: "Office",
     zh: "办公套件",
-    desc: "Office 2021 与 Office LTSC 2024 的批量授权离线镜像。",
+    desc: "Office 2021 / LTSC 2024 的官方 ODT 部署与配置工具，自动刷新微软直链。",
     gradient: "from-rose-400 via-orange-500 to-amber-500",
   },
 ];
@@ -351,7 +351,7 @@ if (statSync(officialPath, { throwIfNoEntry: false })) {
   const payload = readJson<OfficialWindowsPayload>(officialPath);
   for (const item of payload.items ?? []) {
     if (!item.id || !item.product || !item.version || !item.url) continue;
-    if (item.expires_at && item.expires_at <= officialNow) continue;
+    if (item.expires_at && item.expires_at <= officialNow + 1800) continue;
     if (officialIds.has(item.id)) continue;
     const product = productList.find((p) => p.slug === item.product);
     if (!product) continue;
@@ -535,6 +535,89 @@ if (statSync(hashesPath, { throwIfNoEntry: false })) {
       });
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// 微软官方 Office Deployment Tool（ODT）直链元数据
+// scripts/fetch_office_official.py 每次刷新微软下载页上的 ODT 直链、版本、
+// 大小与 SHA-256；这里把它挂到所有 Office 变体上，避免保存会失效的死链。
+// ---------------------------------------------------------------------------
+type OfficeOfficialPayload = {
+  source?: string;
+  fetched_at?: string;
+  odt?: {
+    name?: string;
+    version?: string;
+    filename?: string;
+    url?: string;
+    size_bytes?: number;
+    sha256?: string;
+    date_published?: string;
+  };
+};
+
+export type OfficeOdtMeta = {
+  version: string;
+  filename: string;
+  url: string;
+  size_bytes: number;
+  sha256: string;
+};
+
+let officeOdtMeta: OfficeOdtMeta | null = null;
+
+const officeOfficialPath = path.join(SITE_ROOT, "office-official.json");
+if (statSync(officeOfficialPath, { throwIfNoEntry: false })) {
+  const payload = readJson<OfficeOfficialPayload>(officeOfficialPath);
+  const odt = payload.odt;
+  const url = odt?.url ?? "";
+  if (
+    statSync(officeOfficialPath, { throwIfNoEntry: false }) &&
+    /^https:\/\/download\.microsoft\.com\/.+\.exe$/i.test(url) &&
+    odt?.filename
+  ) {
+    const fetchedAt = payload.fetched_at ?? new Date().toISOString();
+    const sha256 = odt.sha256 && /^[a-f0-9]{64}$/i.test(odt.sha256) ? odt.sha256.toLowerCase() : null;
+    if (sha256 && typeof odt.size_bytes === "number" && odt.size_bytes > 0) {
+      officeOdtMeta = {
+        version: odt.version ?? "",
+        filename: odt.filename,
+        url,
+        size_bytes: odt.size_bytes,
+        sha256,
+      };
+    }
+    const officeSlugs = new Set(productList.filter((p) => p.family === "office").map((p) => p.slug));
+    for (const release of releaseList) {
+      if (!officeSlugs.has(release.product_slug)) continue;
+      release.filename = odt.filename;
+      release.size_bytes =
+        typeof odt.size_bytes === "number" && odt.size_bytes > 0 ? odt.size_bytes : release.size_bytes;
+      if (sha256) release.sha256 = sha256;
+      release.official_url = url;
+      release.notes =
+        "官方 ODT 部署工具直链：在 Office 工具页生成 configuration.xml，运行 setup.exe /configure 后由微软 CDN 自动下载并安装对应版本；微软不提供公开的 Office 完整 ISO 直链。";
+      if (!linkList.some((l) => l.release_id === release.id && l.provider === "official" && l.url === url)) {
+        linkList.push({
+          id: `${release.id}-odt-official`,
+          release_id: release.id,
+          provider: "official",
+          url,
+          access_code: null,
+          link_type: "direct",
+          status: "active",
+          last_checked_at: fetchedAt,
+          requires_signin: false,
+          speed: "fast",
+          note: `微软官方 ODT 直链${odt.version ? ` · v${odt.version}` : ""} · 每次刷新自动更新`,
+        });
+      }
+    }
+  }
+}
+
+export function getOfficeOdtMeta(): OfficeOdtMeta | null {
+  return officeOdtMeta;
 }
 
 // ---------------------------------------------------------------------------
@@ -814,12 +897,22 @@ export function familyPath(family: Family): string {
   return family;
 }
 
+function safeDecodeSegment(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function routeKey(route: ReleaseRoute): string {
+  // 静态导出会把中文版本类型（如「专业增强版（批量授权）」）以百分号编码传给页面参数，
+  // 统一解码后再与 releaseRoute() 生成的原始 key 比较。
   return [
     route.family,
     route.product,
     route.version,
-    route.edition,
+    safeDecodeSegment(route.edition),
     route.language,
     route.arch,
   ].join("/");

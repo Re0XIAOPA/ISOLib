@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ChevronRight, FileSpreadsheet, LockKeyhole, ShieldCheck } from "lucide-react";
 import { isLocale, localeHref, type Locale } from "@/lib/i18n";
-import type { OfficeDoc } from "@/lib/office-types";
+import type { OfficeDoc, OfficeOfficialDoc } from "@/lib/office-types";
 import { PageHero } from "@/components/page-hero";
 import { OfficeOdtBuilder } from "@/components/office-odt-builder";
 import { OfficeLegacyTools } from "@/components/office-legacy-tools";
@@ -22,6 +22,15 @@ function loadOfficeDoc(): OfficeDoc {
   ) as OfficeDoc;
 }
 
+function loadOfficeOfficial(): OfficeOfficialDoc {
+  const file = path.join(process.cwd(), "data", "site", "office-official.json");
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as OfficeOfficialDoc;
+  } catch {
+    return {};
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -29,16 +38,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
-  const path = "office";
+  const path = "office-tools";
   return {
     title:
       locale === "cn"
-        ? "Office 全版本部署与校验"
-        : "Office deployment & verification",
+        ? "Office 部署工具与校验"
+        : "Office deployment tools & verification",
     description:
       locale === "cn"
-        ? "Office 2016–2024、Microsoft 365 及 Visio/Project 的官方 ODT Product ID 与配置生成器；Office 2007/2010/2013 历史元数据、校验值与纯本地文件哈希校验工具。"
-        : "Official ODT Product IDs and configuration builder for Office 2016–2024, Microsoft 365, Visio and Project; legacy Office 2007/2010/2013 metadata and checksum archive plus a local file hash verifier.",
+        ? "实时直链下载微软官方 ODT，生成 Office 2016–2024、Microsoft 365 及 Visio/Project 配置；Office 2007/2010/2013 历史元数据、校验值与纯本地文件哈希校验工具。"
+        : "Direct official ODT download, configuration builder for Office 2016–2024, Microsoft 365, Visio and Project; legacy Office 2007/2010/2013 metadata and checksum archive plus a local file hash verifier.",
     alternates: {
       canonical: localeHref(locale, path),
       languages: { "zh-CN": `/cn/${path}`, en: `/en/${path}` },
@@ -55,23 +64,24 @@ export default async function OfficePage({
   const { locale: raw } = await params;
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const doc = loadOfficeDoc();
+  const official = loadOfficeOfficial();
   const tr = (cn: string, en: string) => (locale === "cn" ? cn : en);
 
   return (
     <>
       <PageHero
         icon={<FileSpreadsheet className="size-16 text-amethyst-500" />}
-        lines={[{ text: tr("Office 全版本安全索引", "Office full-version index") }]}
+        lines={[{ text: tr("Office 部署工具与校验", "Office deployment tools & verification") }]}
         subtitle={
           <>
             {tr(
-              "官方 ODT 部署配置 + 历史校验值库 + 本地哈希校验",
-              "Official ODT config builder + legacy checksum archive + local hash verifier",
+              "官方 ODT 直链 + 配置生成 + 历史哈希校验",
+              "Direct official ODT + config builder + legacy hash verifier",
             )}
             <br />
             {tr(
-              "只引导微软官方渠道，不收录第三方直链与网盘镜像。",
-              "Official Microsoft channels only — no third-party direct links or netdisk mirrors.",
+              "Office 安装包由微软 ODT 从官方 CDN 自动拉取，不收录第三方直链与网盘镜像。",
+              "Office payloads are fetched from Microsoft's CDN by ODT — no third-party direct links or netdisk mirrors.",
             )}
           </>
         }
@@ -86,7 +96,11 @@ export default async function OfficePage({
             {tr("首页", "Home")}
           </Link>
           <ChevronRight className="size-3" />
-          <span className="text-ink-600">Office</span>
+          <Link href={localeHref(locale, "office")} className="hover:text-amethyst-500">
+            Office
+          </Link>
+          <ChevronRight className="size-3" />
+          <span className="text-ink-600">{tr("部署工具", "Tools")}</span>
         </nav>
 
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
@@ -95,7 +109,7 @@ export default async function OfficePage({
             <div>
               <p className="text-sm font-bold text-ink-900">{tr("零第三方镜像", "No third-party mirrors")}</p>
               <p className="mt-0.5 text-xs leading-5 text-ink-600">
-                {tr("现代版本由 ODT 直连微软服务器下载。", "Modern builds download directly from Microsoft via ODT.")}
+                {tr("ODT 直链每次自动刷新，安装包由 ODT 从微软 CDN 拉取。", "ODT direct link refreshes automatically; payloads come from Microsoft's CDN via ODT.")}
               </p>
             </div>
           </div>
@@ -120,7 +134,7 @@ export default async function OfficePage({
         </div>
 
         <div className="space-y-6">
-          <OfficeOdtBuilder series={doc.modern} locale={locale} />
+          <OfficeOdtBuilder series={doc.modern} locale={locale} odt={official.odt} />
           <OfficeLegacyTools legacy={doc.legacy} locale={locale} />
         </div>
 

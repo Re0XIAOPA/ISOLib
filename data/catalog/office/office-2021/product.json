@@ -16,8 +16,8 @@
   "tags_en": [],
   "tagline": "买断制办公套件，一次购买长期使用",
   "tagline_en": "A perpetual-licence office suite you buy once",
-  "description": "Office 2021 是最后一个面向普通消费者的买断制 Office 版本，包含 Word、Excel、PowerPoint 与 Outlook，提供 Windows / macOS 版本。Volume 版镜像适合企业批量部署，安装后需要 KMS 或 MAK 激活。",
-  "description_en": "Office 2021 is the last perpetual Office release for consumers, bundling Word, Excel, PowerPoint and Outlook for Windows and macOS. The Volume image fits bulk enterprise deployment and needs KMS or MAK activation after installation.",
+  "description": "Office 2021 是最后一个面向普通消费者的买断制 Office 版本，包含 Word、Excel、PowerPoint 与 Outlook。微软不提供公开的完整 ISO 直链，正式安装包需通过官方 ODT 部署工具从 Office CDN 下载，安装后按授权类型使用 KMS 或 MAK 激活。",
+  "description_en": "Office 2021 is the last perpetual Office release for consumers, bundling Word, Excel, PowerPoint and Outlook. Microsoft publishes no public full-ISO links; official installation files are fetched from the Office CDN by the ODT, then activated with KMS or MAK according to your licence.",
   "cadence": "买断制，无功能更新",
   "cadence_en": "Perpetual licence, no feature updates",
   "order": 9

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Download, ExternalLink, FileCode2, ShieldCheck } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
-import type { OfficeSeries } from "@/lib/office-types";
+import type { OfficeOdtInfo, OfficeSeries } from "@/lib/office-types";
 import { CopyButton } from "@/components/copy-button";
 
 const CHANNELS = [
@@ -37,9 +37,11 @@ function defaultChannel(productId: string): string {
 export function OfficeOdtBuilder({
   series,
   locale,
+  odt,
 }: {
   series: OfficeSeries[];
   locale: Locale;
+  odt?: OfficeOdtInfo;
 }) {
   const tr = (cn: string, en: string) => (locale === "cn" ? cn : en);
   const [seriesId, setSeriesId] = useState(series[0]?.id ?? "");
@@ -117,13 +119,25 @@ export function OfficeOdtBuilder({
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
+          {odt ? (
+            <a
+              href={odt.url}
+              className="inline-flex items-center gap-1.5 rounded-full bg-amethyst-500 px-3.5 py-2 font-semibold text-white hover:bg-amethyst-600"
+            >
+              <Download className="size-3.5" />
+              {tr("直接下载官方 ODT", "Direct download official ODT")}
+              <span className="font-normal text-amethyst-100">
+                v{odt.version} · {(odt.size_bytes / 1048576).toFixed(1)} MB
+              </span>
+            </a>
+          ) : null}
           <a
             href={locale === "cn" ? "https://www.microsoft.com/zh-cn/download/details.aspx?id=49117" : "https://www.microsoft.com/en-us/download/details.aspx?id=49117"}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-amethyst-200 bg-amethyst-50 px-3 py-1.5 font-semibold text-amethyst-600 hover:border-amethyst-400"
           >
-            {tr("下载官方 ODT", "Download official ODT")} <ExternalLink className="size-3.5" />
+            {tr("微软 ODT 下载页", "Microsoft ODT page")} <ExternalLink className="size-3.5" />
           </a>
           <a
             href="https://config.office.com/"
@@ -135,6 +149,17 @@ export function OfficeOdtBuilder({
           </a>
         </div>
       </div>
+
+      {odt ? (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-amethyst-100 bg-amethyst-50/50 px-3.5 py-2.5 text-xs text-ink-600">
+          <span className="font-semibold text-ink-900">{odt.filename}</span>
+          <span>
+            {tr("SHA-256", "SHA-256")}：
+            <span className="break-all font-mono text-[0.72rem] text-ink-700">{odt.sha256}</span>
+          </span>
+          <CopyButton value={odt.sha256} label={tr("复制校验码", "Copy hash")} compact />
+        </div>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">
         {series.map((item) => (

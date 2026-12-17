@@ -1,1 +1,51 @@
-{"file":"2021","version":"2021","build":"16.0","channel":"LTSC","support_status":"discontinued","release_date":"2021-10-05","eol":"2026-10-13","variants":[{"id":"office2021-proplus-zh-cn-x64","edition":"专业增强版（批量授权）","language":"zh-CN","language_name":"简体中文","arch":"x64","filename":"ProPlus2021VL_Offline_x64_zh-cn.iso","size_bytes":0,"sha256":null,"official_url":"https://learn.microsoft.com/office/lifecycle","notes":"微软官方不公布 ISO 的逐文件 SHA-256，需要本地用 certutil/sha256sum 自行计算后补录。","links":[]},{"id":"office2021-proplus-en-us-x64","edition":"专业增强版（批量授权）","language":"en-US","language_name":"English (US)","arch":"x64","filename":"ProPlus2021VL_Offline_x64_en-us.iso","size_bytes":0,"sha256":null,"official_url":"https://learn.microsoft.com/office/lifecycle","links":[],"notes":"微软官方不公布 ISO 的逐文件 SHA-256，需要本地用 certutil/sha256sum 自行计算后补录。"},{"id":"office2021-proplus-zh-cn-x86","edition":"专业增强版（批量授权）","language":"zh-CN","language_name":"简体中文","arch":"x86","filename":"ProPlus2021VL_Offline_x86_zh-cn.iso","size_bytes":0,"sha256":null,"official_url":"https://learn.microsoft.com/office/lifecycle","notes":"微软官方不公布 ISO 的逐文件 SHA-256，需要本地用 certutil/sha256sum 自行计算后补录。","links":[]}]}
+{
+  "file": "2021",
+  "version": "2021",
+  "build": "16.0",
+  "channel": "LTSC",
+  "support_status": "discontinued",
+  "release_date": "2021-10-05",
+  "eol": "2026-10-13",
+  "variants": [
+    {
+      "id": "office2021-proplus-zh-cn-x64",
+      "edition": "专业增强版（批量授权）",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "x64",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/ltsc/2021/deploy",
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。",
+      "links": [],
+      "latest": true
+    },
+    {
+      "id": "office2021-proplus-en-us-x64",
+      "edition": "专业增强版（批量授权）",
+      "language": "en-US",
+      "language_name": "English (US)",
+      "arch": "x64",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/ltsc/2021/deploy",
+      "links": [],
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。"
+    },
+    {
+      "id": "office2021-proplus-zh-cn-x86",
+      "edition": "专业增强版（批量授权）",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "x86",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/ltsc/2021/deploy",
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。",
+      "links": []
+    }
+  ]
+}

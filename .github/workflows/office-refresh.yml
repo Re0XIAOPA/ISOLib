@@ -1,0 +1,78 @@
+name: Office official data refresh
+
+# 每 12 小时（北京时间 08:00 / 20:00）刷新一次微软官方 ODT 直链：
+# - 只抓微软下载详情页（id=49117）内置的 __DLCDetails__ 数据
+# - 下载约 3 MB 的 ODT 安装器计算 SHA-256，写入 data/site/office-official.json
+# - 不抓取第三方镜像、不调用签名接口、不批量请求 Office CDN
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: office-official-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Refresh official ODT direct link
+        run: python scripts/fetch_office_official.py
+
+      - name: Verify refresh result
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          data = json.loads(Path("data/site/office-official.json").read_text(encoding="utf-8"))
+          odt = data.get("odt") or {}
+          url = odt.get("url", "")
+          filename = odt.get("filename", "")
+          sha = odt.get("sha256", "")
+          size = odt.get("size_bytes", 0)
+          assert url.startswith("https://download.microsoft.com/"), url
+          assert re.match(r"^officedeploymenttool_\d+-\d+\.exe$", filename), filename
+          assert re.match(r"^[a-f0-9]{64}$", sha), sha
+          assert isinstance(size, int) and size > 1_000_000, size
+          print(f"ODT {odt.get('version')} · {filename} · {size} bytes")
+          PY
+
+      - name: Validate data
+        run: python scripts/validate_data.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "isolib-bot"
+          git config user.email "bot@isolib.toolstd.cn"
+          if git diff --quiet -- data/site/office-official.json; then
+            echo "Office 官方数据无变化，跳过提交"
+            exit 0
+          fi
+          git add data/site/office-official.json
+          git commit -m "chore(office): 自动刷新官方 ODT 直链 $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### Office 官方 ODT 刷新" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 官方 ODT 直链、版本、大小与 SHA-256" >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --pretty=format:'%h %s' >> "$GITHUB_STEP_SUMMARY" || true

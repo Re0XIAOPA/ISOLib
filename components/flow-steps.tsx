@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { ChevronDown, Download, RotateCcw, Shuffle } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
@@ -9,7 +8,7 @@ import { ProductMark } from "./product-icon";
 import flowConfigRaw from "@/data/site/flow.json";
 import mirrorsRaw from "@/data/site/mirrors.json";
 import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
-import { channelLabel, editionLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
+import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 
 export type FlowLink = {
   id: string;
@@ -953,30 +952,11 @@ export function FlowSteps({
       {/* 2 · 操作系统 */}
       <Stage
         index={2}
-        title={family === "office" ? (locale === "cn" ? "Office 工具" : "Office tools") : dict.flow.step2}
+        title={dict.flow.step2}
         state={stateOf(1)}
         innerRef={setStageRef("os")}
       >
-        {family === "office" ? (
-          <div className="mx-auto w-full md:max-w-[576px]">
-            <Link href={localeHref(locale, "office")} className="option-pill">
-              <FamilyIcon family="office" className="size-10" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">
-                  {locale === "cn" ? "Office 全版本部署与校验" : "Office deployment & verification"}
-                </span>
-                <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
-                  {locale === "cn"
-                    ? "2016–2024 / Microsoft 365 官方 ODT，2007–2013 历史哈希校验"
-                    : "Official ODT for 2016–2024 / Microsoft 365; legacy hash checks for 2007–2013"}
-                </span>
-              </span>
-              <span className="text-[0.8125rem] font-semibold text-ink-400">
-                {locale === "cn" ? "进入 →" : "Open →"}
-              </span>
-            </Link>
-          </div>
-        ) : family ? (
+        {family ? (
           <>
             {osGroups.discontinued.length && osGroups.supported.length ? (
               <div className="flex justify-center pb-2">

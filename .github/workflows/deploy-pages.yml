@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Windows official data refresh", "Link health check", "Linux auto refresh"]
+    workflows: ["Windows official data refresh", "Link health check", "Linux auto refresh", "Office official data refresh"]
     types: [completed]
   workflow_dispatch:
 
@@ -17,7 +17,9 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Windows 官方数据刷新即使失败也触发一次重建：构建时会自动过滤已过期签名直链，
+    # 并回退到官方下载页 + SHA256，避免页面长期保留过期直链。
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.name == 'Windows official data refresh'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

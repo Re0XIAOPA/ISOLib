@@ -40,8 +40,12 @@ export async function generateMetadata({
   return {
     title:
       locale === "cn"
-        ? `${local.name} 镜像下载（全部版本与校验码）`
-        : `${local.name} ISO downloads (all versions and checksums)`,
+        ? product.family === "office"
+          ? `${local.name} 官方部署与校验`
+          : `${local.name} 镜像下载（全部版本与校验码）`
+        : product.family === "office"
+          ? `${local.name} official deployment & checksums`
+          : `${local.name} ISO downloads (all versions and checksums)`,
     description: `${local.tagline} ${local.description}`.slice(0, 180),
     alternates: {
       canonical: localeHref(locale, path),
@@ -160,6 +164,19 @@ export default async function ProductPage({
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>
+
+          {product.family === "office" ? (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href={localeHref(locale, "office-tools")}
+                className="inline-flex items-center rounded-full bg-amethyst-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amethyst-600"
+              >
+                {locale === "cn"
+                  ? "ODT 配置生成与历史哈希校验 →"
+                  : "ODT config builder & legacy hash verifier →"}
+              </Link>
+            </div>
+          ) : null}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-6 text-[0.9375rem]">
             <span className="text-ink-400">

@@ -13,7 +13,7 @@
     "office": {
       "label": "Office",
       "zh": "Productivity suites",
-      "desc": "Volume-licensed offline images for Office 2021 and Office LTSC 2024, in Chinese or English, 32 or 64 bit."
+      "desc": "Official Microsoft ODT deployment entry for Office 2021 and Office LTSC 2024, with Chinese or English and 32/64-bit configurations."
     }
   },
   "providerNames": {

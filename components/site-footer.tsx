@@ -46,7 +46,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               {
                 slug: "office",
                 family: "office" as const,
-                label: locale === "cn" ? "Office 全版本" : "Office",
+                label: "Office",
                 href: localeHref(locale, "office"),
                 pickable: false,
               },

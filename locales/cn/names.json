@@ -13,7 +13,7 @@
     "office": {
       "label": "Office",
       "zh": "办公套件",
-      "desc": "Office 2021 与 Office LTSC 2024 的批量授权离线镜像，含中英文与 32/64 位。"
+      "desc": "Office 2021 与 Office LTSC 2024 的微软官方 ODT 部署入口，含中英文与 32/64 位配置。"
     }
   },
   "providerNames": {

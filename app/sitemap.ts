@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const extra: { path: string; priority: number; freq: "weekly" | "monthly" | "yearly" }[] = [
-    { path: "office", priority: 0.8, freq: "monthly" },
+    { path: "office-tools", priority: 0.7, freq: "weekly" },
     { path: "status", priority: 0.5, freq: "weekly" },
     { path: "status/all", priority: 0.4, freq: "weekly" },
     { path: "about", priority: 0.3, freq: "yearly" },

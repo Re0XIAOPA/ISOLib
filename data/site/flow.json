@@ -39,6 +39,14 @@
       "en": "Microsoft Pro Chinese Edition: Pro edition, China only and Simplified Chinese only"
     },
     "企业版": { "cn": "企业批量授权版", "en": "Enterprise volume edition" },
+    "专业增强版（批量授权）": {
+      "cn": "含 Word、Excel、PowerPoint、Outlook 等完整组件；用官方 ODT 部署，按 Volume 授权激活",
+      "en": "Full suite with Word, Excel, PowerPoint, Outlook and more; deployed via official ODT and activated with a volume licence"
+    },
+    "标准版（批量授权）": {
+      "cn": "不含 Access 与 Publisher 的精简办公套件；用官方 ODT 部署，按 Volume 授权激活",
+      "en": "Core Office suite without Access or Publisher; deployed via official ODT and activated with a volume licence"
+    },
     "Live": { "cn": "带桌面环境，可直接试用或安装", "en": "Live desktop image" },
     "Netinst": { "cn": "网络安装镜像，安装时联网下载软件包", "en": "Network installer" },
     "DVD": { "cn": "完整安装镜像，可离线安装", "en": "Full DVD installer" },

@@ -319,6 +319,34 @@ def load_official_hashes() -> dict[str, Any]:
     }
 
 
+def load_cached_hashes(path: Path) -> dict[str, Any] | None:
+    """优先复用 windows-hashes.json，避免每次签名直链刷新都重抓 4 个官方哈希页。"""
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(data, dict) or data.get("source") != "microsoft-official-pages":
+        return None
+    win11 = data.get("win11")
+    win10 = data.get("win10")
+    if not isinstance(win11, dict) or not isinstance(win10, dict):
+        return None
+    return {
+        "win11": win11,
+        "win10": win10,
+        "_sources": data.get("sources")
+        or {
+            "win11_x64": WIN11_PAGE_X64,
+            "win11_arm64": WIN11_PAGE_ARM64,
+            "win11_china_x64": "https://www.microsoft.com/zh-cn/software-download/windows11",
+            "win11_china_arm64": "https://www.microsoft.com/zh-cn/software-download/windows11arm64",
+            "win10": WIN10_PAGE_ISO,
+        },
+    }
+
+
 def write_official_hashes(hashes: dict[str, Any], output_path: Path) -> dict[str, Any]:
     """只把中文 / 英文官方 SHA256 写入站点数据；不调用任何签名直链接口。"""
     keep = ("chinese simplified", "english")
@@ -537,6 +565,23 @@ def arch_from_option(filename: str, fallback: str) -> str:
     return fallback
 
 
+def fetch_size_bytes(url: str) -> int | None:
+    """对微软 CDN 签名直链发一次轻量 HEAD 取文件大小，不下载正文。失败则返回 None。"""
+    try:
+        resp = requests.head(
+            url,
+            headers={"User-Agent": UA},
+            allow_redirects=True,
+            timeout=20,
+        )
+        size = resp.headers.get("Content-Length") or resp.headers.get("content-length")
+        if resp.status_code < 400 and size and str(size).isdigit() and int(size) > 0:
+            return int(size)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
 def build_win11_release(build: str) -> str:
     major = build.split(".")[0]
     return {
@@ -644,6 +689,7 @@ def fetch_windows_edition(
                 continue
             filename = filename_from_url(url)
             arch = arch_from_option(filename, arch_hint if arch_hint != "both" else "x64")
+            size_bytes = fetch_size_bytes(url)
 
             if product == "windows-11":
                 version = version_hint or build_win11_release(build)
@@ -657,7 +703,7 @@ def fetch_windows_edition(
                     key = "home" if kind == "china-home" else "pro"
                     digest = hashes["win11"]["china"][arch].get(key)
                     hash_source = hashes["_sources"][f"win11_china_{arch}"]
-                    edition_name = "家庭版（仅限中国）" if key == "home" else "专业中文版"
+                    edition_name = "家庭版（仅限中国）" if key == "home" else "专业中文版（仅限中国）"
                     edition_code = "Home China" if key == "home" else "Pro China"
                     item_id = f"win11-{slug_version(version)}-{arch}-{lang_code.lower()}-{key}-china"
                 else:
@@ -668,8 +714,8 @@ def fetch_windows_edition(
                 if kind == "global":
                     digest = hashes["win10"][arch].get(canon_language(lang_en))
                     hash_source = hashes["_sources"]["win10"]
-                    edition_name = "消费者版（家庭版 / 专业版 / 教育版）"
-                    edition_code = "Home/Pro/Edu"
+                    edition_name = "多版本 ISO（消费者版）"
+                    edition_code = "Multi-Edition"
                     item_id = f"win10-{slug_version(version)}-{arch}-{lang_code.lower()}"
                 elif kind == "china-home":
                     digest = None  # 官方 windows10ISO 哈希表没有中国家庭版
@@ -698,7 +744,7 @@ def fetch_windows_edition(
                     "language_name_en": lang_en,
                     "arch": arch,
                     "filename": filename,
-                    "size_bytes": None,
+                    "size_bytes": size_bytes,
                     "url": url,
                     "sha256": digest.lower() if digest else None,
                     "sha256_source": hash_source if digest else None,
@@ -708,7 +754,7 @@ def fetch_windows_edition(
                     "fallback_url": page_url,
                 }
             )
-            print(f"    -> {arch} {filename} sha256={'ok' if digest else 'MISSING'} expires={data.get('DownloadExpirationDatetime')}")
+            print(f"    -> {arch} {filename} size={size_bytes} sha256={'ok' if digest else 'MISSING'} expires={data.get('DownloadExpirationDatetime')}")
     return items, failed
 
 
@@ -945,7 +991,7 @@ def main() -> int:
     if signed_requested and signed_status != "cooldown":
         signed_status = "ok"
         try:
-            hashes = load_official_hashes()
+            hashes = load_cached_hashes(Path(args.hashes_output)) or load_official_hashes()
             if "windows11" in only:
                 specs = [
                     # edition_id, arch, kind

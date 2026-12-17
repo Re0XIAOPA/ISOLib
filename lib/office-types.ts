@@ -32,3 +32,19 @@ export type OfficeDoc = {
   modern: OfficeSeries[];
   legacy: OfficeLegacyEntry[];
 };
+
+export type OfficeOdtInfo = {
+  name: string;
+  version: string;
+  filename: string;
+  url: string;
+  size_bytes: number;
+  sha256: string;
+  date_published?: string;
+};
+
+export type OfficeOfficialDoc = {
+  source?: string;
+  fetched_at?: string;
+  odt?: OfficeOdtInfo;
+};
