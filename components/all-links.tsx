@@ -12,6 +12,8 @@ export type AllLink = {
   id: string;
   provider: string;
   providerName: string;
+  /** 工具下载链接可直接显示文件名 / 网盘与提取码 */
+  label?: string;
   homepage?: string | null;
   isP2P?: boolean;
   isIndex?: boolean;
@@ -23,6 +25,8 @@ export type AllLink = {
 
 export type AllRelease = {
   id: string;
+  /** 工具类条目没有镜像校验码，展示工具元信息 */
+  kind?: "release" | "tool";
   title: string;
   version: string;
   build: string;
@@ -37,6 +41,8 @@ export type AllRelease = {
   href: string;
   vaultToken: string;
   links: AllLink[];
+  tags?: string[];
+  details?: { label: string; value: string }[];
 };
 
 export type AllProduct = {
@@ -184,18 +190,36 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                       {release.title}
                     </span>
                     <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
-                        {dict.release.language} {release.language}
-                      </span>
-                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
-                        {dict.release.arch} {release.arch}
-                      </span>
-                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
-                        {dict.release.edition} {editionLabel(locale, release.edition)}
-                      </span>
-                      <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
-                        {release.date.slice(0, 7).replace("-", ".")}
-                      </span>
+                      {release.tags ? (
+                        release.tags.map((tag, index) => (
+                          <span
+                            key={`${tag}-${index}`}
+                            className={cn(
+                              "rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem]",
+                              index === 0
+                                ? "font-medium text-emerald-700"
+                                : "text-ink-400",
+                            )}
+                          >
+                            {tag}
+                          </span>
+                        ))
+                      ) : (
+                        <>
+                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                            {dict.release.language} {release.language}
+                          </span>
+                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
+                            {dict.release.arch} {release.arch}
+                          </span>
+                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
+                            {dict.release.edition} {editionLabel(locale, release.edition)}
+                          </span>
+                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                            {release.date.slice(0, 7).replace("-", ".")}
+                          </span>
+                        </>
+                      )}
                     </span>
                   </span>
                   <span className="flex items-center gap-2 text-[0.8125rem] text-ink-400">
@@ -216,7 +240,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                             <button
                               type="button"
                               onClick={() => void openLink(release, link)}
-                              title={link.isIndex ? release.filename : undefined}
+                              title={link.isIndex ? release.filename : link.label ?? undefined}
                               className={cn(
                                 "inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
                                 link.status === "active"
@@ -242,7 +266,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                                     : "Link copied"
                                   : link.isIndex
                                     ? release.filename || link.providerName
-                                    : link.providerName}
+                                    : link.label ?? link.providerName}
                                 {!link.isIndex && link.linkType === "ed2k"
                                   ? " · ED2K"
                                   : !link.isIndex && link.linkType === "magnet"
@@ -269,7 +293,9 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                         );
                       })}
                       {release.links.length === 0 ? (
-                        <span className="text-[0.8125rem] text-ink-400">{dict.status.noLinks}</span>
+                        <span className="text-[0.8125rem] text-ink-400">
+                          {release.kind === "tool" ? dict.status.noToolLinks : dict.status.noLinks}
+                        </span>
                       ) : null}
                       {failed[release.id] ? (
                         <span className="text-[0.8125rem] text-rose-600">
@@ -278,26 +304,37 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                       ) : null}
                     </div>
 
-                    <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.875rem] leading-6 sm:grid-cols-2">
-                      <div className="sm:col-span-2">
-                        <dt className="inline text-ink-400">{dict.status.file}：</dt>
-                        <dd className="inline break-all text-ink-900">{release.filename}</dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-ink-400">{dict.status.size}：</dt>
-                        <dd className="inline text-ink-900">{release.size}</dd>
-                      </div>
-                      <div>
-                        <dt className="inline text-ink-400">{dict.status.date}：</dt>
-                        <dd className="inline text-ink-900">{release.date}</dd>
-                      </div>
-                      <div className="sm:col-span-2">
-                        <dt className="inline text-ink-400">{release.shaLabel}：</dt>
-                        <dd className="inline break-all font-mono text-[0.8125rem] text-ink-600">
-                          {release.sha ?? dict.release.shaMissing}
-                        </dd>
-                      </div>
-                    </dl>
+                    {release.details ? (
+                      <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.875rem] leading-6 sm:grid-cols-2">
+                        {release.details.map((item) => (
+                          <div key={item.label}>
+                            <dt className="inline text-ink-400">{item.label}：</dt>
+                            <dd className="inline text-ink-900">{item.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.875rem] leading-6 sm:grid-cols-2">
+                        <div className="sm:col-span-2">
+                          <dt className="inline text-ink-400">{dict.status.file}：</dt>
+                          <dd className="inline break-all text-ink-900">{release.filename}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline text-ink-400">{dict.status.size}：</dt>
+                          <dd className="inline text-ink-900">{release.size}</dd>
+                        </div>
+                        <div>
+                          <dt className="inline text-ink-400">{dict.status.date}：</dt>
+                          <dd className="inline text-ink-900">{release.date}</dd>
+                        </div>
+                        <div className="sm:col-span-2">
+                          <dt className="inline text-ink-400">{release.shaLabel}：</dt>
+                          <dd className="inline break-all font-mono text-[0.8125rem] text-ink-600">
+                            {release.sha ?? dict.release.shaMissing}
+                          </dd>
+                        </div>
+                      </dl>
+                    )}
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <Link

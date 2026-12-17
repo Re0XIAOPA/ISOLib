@@ -36,12 +36,12 @@
     "viewAll": "View all links",
     "viewAllHint": "Browse every product and version, with filenames, checksums and all sources",
     "allTitle": "All images",
-    "allLead": "Filter by product on the left, then expand a version to inspect every source and its status.",
+    "allLead": "Filter by product or tool on the left, then expand an item to inspect every source and its status.",
     "filterByProduct": "Filter by product",
     "filterAll": "README",
     "readme": {
       "title": "README",
-      "intro": "This page indexes publicly available offline installers for operating systems. ISOLib records filenames, versions, architectures, checksums and download sources; it does not host ISO files.",
+      "intro": "This page indexes publicly available offline OS installers as well as activation and Office helper tools. ISOLib records filenames, versions, architectures, checksums and download sources; it does not host ISO or tool files.",
       "sections": [
         {
           "title": "Before you download",
@@ -73,6 +73,7 @@
     "sources": "Sources",
     "expand": "Expand",
     "collapse": "Collapse",
-    "noLinks": "No download links recorded for this version."
+    "noLinks": "No download links recorded for this version.",
+    "noToolLinks": "No download links recorded for this tool."
   }
 }

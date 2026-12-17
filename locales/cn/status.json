@@ -36,12 +36,12 @@
     "viewAll": "查看全部链接",
     "viewAllHint": "按产品与版本展开，逐条查看文件名、校验码与全部来源",
     "allTitle": "全部镜像",
-    "allLead": "左侧按产品筛选，右侧展开版本即可查看每个下载源与巡检状态。",
+    "allLead": "左侧按产品或工具筛选，右侧展开后即可查看每个下载源与巡检状态。",
     "filterByProduct": "按产品筛选",
     "filterAll": "README",
     "readme": {
       "title": "README",
-      "intro": "本页收录可公开获取的操作系统离线安装镜像。ISOLib 只整理文件名、版本、架构、校验码和下载来源，不托管 ISO 文件。",
+      "intro": "本页收录可公开获取的操作系统离线安装镜像，以及激活工具与 Office 辅助工具。ISOLib 只整理文件名、版本、架构、校验码和下载来源，不托管 ISO 或工具文件。",
       "sections": [
         {
           "title": "下载前",
@@ -73,6 +73,7 @@
     "sources": "下载源",
     "expand": "展开",
     "collapse": "收起",
-    "noLinks": "该版本尚未登记下载链接。"
+    "noLinks": "该版本尚未登记下载链接。",
+    "noToolLinks": "该工具暂未登记下载链接。"
   }
 }

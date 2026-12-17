@@ -7,13 +7,15 @@ import {
   getReleaseLinks,
   getReleaseVaultToken,
   localizedProduct,
+  productPath,
   products,
   providerLabel,
   releasePath,
 } from "@/lib/data";
-import { isLocale, languageLabel, localeHref, t, type Locale } from "@/lib/i18n";
+import { getTool, getToolRawLinks, getToolVaultToken, toolLicense } from "@/lib/tools";
+import { familyText, isLocale, languageLabel, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
-import { AllLinks, type AllProduct } from "@/components/all-links";
+import { AllLinks, type AllProduct, type AllRelease } from "@/components/all-links";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -42,8 +44,8 @@ export async function generateMetadata({
   };
 }
 
-/** 侧边栏顺序：Office 先，其次 Windows，最后 Linux（Linux 内部按名称 A-Z） */
-const FAMILY_RANK: Record<string, number> = { office: 0, windows: 1, linux: 2 };
+/** 侧边栏顺序：README → 激活工具 → Office → Windows → Linux（Linux 内部按名称 A-Z） */
+const FAMILY_RANK: Record<string, number> = { office: 0, windows: 1, linux: 2, activation: 3 };
 
 export default async function AllLinksPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -51,21 +53,95 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
   const dictLocale = t(locale);
 
   const ordered = products
-    .filter((product) => product.kind !== "tool")
     .slice()
     .sort((a, b) => {
-    const ra = FAMILY_RANK[a.family] ?? 9;
-    const rb = FAMILY_RANK[b.family] ?? 9;
-    if (ra !== rb) return ra - rb;
-    if (a.family === "linux") {
-      return a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" });
-    }
-    return 0;
-  });
+      const ra = FAMILY_RANK[a.family] ?? 9;
+      const rb = FAMILY_RANK[b.family] ?? 9;
+      if (ra !== rb) return ra - rb;
+      if (a.family === "linux") {
+        return a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" });
+      }
+      return 0;
+    });
 
-  const groups: AllProduct[] = ordered.map((product) => {
+  const makeToolRelease = (slug: string): AllRelease | null => {
+    const tool = getTool(slug);
+    if (!tool) return null;
+    const product = products.find((item) => item.slug === slug);
+    if (!product) return null;
     const localized = localizedProduct(product, locale);
+    const statusLabel = tool.status_label?.[locale] ?? tool.status_label?.cn ?? "";
+    const license = toolLicense(tool, locale);
+    const version = tool.version && tool.version !== "—" ? tool.version : "";
     return {
+      id: `tool-${tool.slug}`,
+      kind: "tool",
+      title: localized.name,
+      version: version || "—",
+      build: "",
+      edition: statusLabel,
+      arch: "",
+      language: "",
+      filename: "",
+      date: tool.published_at ?? "",
+      size: "",
+      sha: null,
+      shaLabel: "",
+      href: localeHref(locale, productPath(tool.slug)),
+      vaultToken: getToolVaultToken(tool.slug),
+      tags: [
+        statusLabel,
+        version,
+        license,
+        tool.published_at ? formatDate(tool.published_at) : "",
+      ].filter(Boolean),
+      details: [
+        { label: locale === "cn" ? "最新版本" : "Latest version", value: version || "—" },
+        { label: locale === "cn" ? "维护状态" : "Status", value: statusLabel || "—" },
+        ...(license ? [{ label: locale === "cn" ? "许可" : "Licence", value: license }] : []),
+        ...(tool.published_at
+          ? [{ label: locale === "cn" ? "发布时间" : "Published", value: tool.published_at }]
+          : []),
+      ],
+      links: getToolRawLinks(tool.slug).map((link) => ({
+        id: link.id,
+        provider: link.kind ?? "official",
+        providerName: locale === "en" ? link.name_en?.trim() || link.name : link.name,
+        label: link.filename,
+        homepage: link.homepage || tool.homepage || null,
+        isP2P: false,
+        isIndex: false,
+        status: "active" as const,
+        linkType: undefined,
+        accessCode: null,
+        signin: false,
+      })),
+    };
+  };
+
+  const groups: AllProduct[] = [];
+  const activationReleases: AllRelease[] = [];
+
+  for (const product of ordered) {
+    const localized = localizedProduct(product, locale);
+
+    if (product.kind === "tool") {
+      const release = makeToolRelease(product.slug);
+      if (!release) continue;
+      if (product.family === "activation") {
+        activationReleases.push(release);
+      } else {
+        groups.push({
+          slug: product.slug,
+          name: localized.name,
+          family: product.family,
+          releases: [release],
+        });
+      }
+      continue;
+    }
+
+    groups.push({
       slug: product.slug,
       name: localized.name,
       family: product.family,
@@ -111,8 +187,17 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
           };
         }),
       })),
-    };
-  });
+    });
+  }
+
+  if (activationReleases.length > 0) {
+    groups.unshift({
+      slug: "activation",
+      name: familyText[locale].activation.label,
+      family: "activation",
+      releases: activationReleases,
+    });
+  }
 
   return (
     <ContentPage title={dictLocale.status.allTitle} lead={dictLocale.status.allLead}>
