@@ -133,7 +133,6 @@ export default async function ProductEditionPage({
           { label: versionLabel(locale, lead.version), href: versionHref },
           { label: editionLabel(locale, lead.edition) },
         ]}
-        step={3}
         title={dict.flow.stepLanguage}
         hint={
           locale === "cn"

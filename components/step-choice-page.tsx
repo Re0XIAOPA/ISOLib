@@ -22,7 +22,6 @@ export function StepChoicePage({
   locale,
   product,
   trail,
-  step,
   title,
   hint,
   options,
@@ -32,7 +31,6 @@ export function StepChoicePage({
   locale: Locale;
   product: Product;
   trail: StepCrumb[];
-  step: number;
   title: string;
   hint?: string;
   options: StepOption[];
@@ -75,9 +73,6 @@ export function StepChoicePage({
       </nav>
 
       <section className="stage" aria-label={title}>
-        <div className="flex justify-center">
-          <span className="step-num">{step}</span>
-        </div>
         <h1 className="step-title">{title}</h1>
         {hint ? <p className="step-hint">{hint}</p> : null}
 

@@ -124,7 +124,6 @@ export default async function ProductVersionPage({
         locale={locale}
         product={product}
         trail={[{ label: versionLabel(locale, lead.version) }]}
-        step={2}
         title={editionTitle}
         hint={
           locale === "cn"

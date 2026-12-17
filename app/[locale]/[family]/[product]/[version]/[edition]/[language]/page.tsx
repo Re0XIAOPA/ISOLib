@@ -128,7 +128,6 @@ export default async function ProductLanguagePage({
           { label: editionLabel(locale, lead.edition), href: editionHref },
           { label: languageLabel(locale, lead.language, lead.language_name) },
         ]}
-        step={4}
         title={dict.flow.stepArch}
         hint={
           locale === "cn"

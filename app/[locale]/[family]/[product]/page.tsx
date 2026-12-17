@@ -185,9 +185,6 @@ export default async function ProductPage({
         </nav>
 
         <section className="stage" aria-label={dict.flow.step3}>
-          <div className="flex justify-center">
-            <span className="step-num">1</span>
-          </div>
           <h2 className="step-title">{dict.flow.step3}</h2>
           <p className="step-hint">
             {locale === "cn"
