@@ -18,7 +18,7 @@
     "activation": {
       "label": "Activation",
       "zh": "Activation scripts & tools",
-      "desc": "MAS, HEU KMS, AAct and archived activation tools. These are not ISO images; their latest GitHub releases are synced automatically and each tool lists its own download and usage steps."
+      "desc": "MAS, HEU KMS, CMWTAT, DragonKMS and archived activation tools. These are not ISO images; latest GitHub releases are synced automatically and each tool lists its own download and usage steps."
     }
   },
   "providerNames": {

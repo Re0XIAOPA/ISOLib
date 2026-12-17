@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T11:51:29Z",
+  "updated_at": "2026-12-17T14:43:09Z",
   "tools": [
     {
       "slug": "microsoft-activation-scripts",
@@ -29,7 +29,7 @@
       "version": "3.14",
       "tag": "3.14",
       "published_at": "2026-11-11",
-      "fetched_at": "2026-12-17T11:51:29Z",
+      "fetched_at": "2026-12-17T14:43:09Z",
       "auto_update": true,
       "update_kind": "mas",
       "links": [
@@ -113,7 +113,7 @@
       "version": "65.0.1",
       "tag": "65.0.1",
       "published_at": "2026-12-01",
-      "fetched_at": "2026-12-17T11:51:29Z",
+      "fetched_at": "2026-12-17T14:43:09Z",
       "auto_update": true,
       "update_kind": "heu",
       "links": [
@@ -168,69 +168,6 @@
       ]
     },
     {
-      "slug": "aact-portable",
-      "family": "activation",
-      "order": 3,
-      "name": "AAct Portable",
-      "short_name": "AAct",
-      "mark": "AAct",
-      "vendor": "Ratiborus",
-      "accent": "#0891b2",
-      "tagline": "轻量免安装 KMS 激活工具",
-      "tagline_en": "Lightweight portable KMS activator",
-      "description": "AAct Portable 是 Ratiborus 制作的轻量 KMS 激活工具，闭源、免安装，通常随 KMS Tools 合集更新与分发，没有官方 GitHub 仓库，因此本站不提供自动抓取直链。",
-      "description_en": "AAct Portable is a lightweight closed-source KMS activator by Ratiborus. It is portable and usually distributed with the KMS Tools collection. There is no official GitHub repository, so this site does not provide an auto-fetched direct link.",
-      "status": "low-frequency",
-      "status_label": {
-        "cn": "低频维护",
-        "en": "Low-frequency updates"
-      },
-      "license": "闭源免费软件",
-      "license_en": "Free closed-source software",
-      "repo": null,
-      "repo_url": null,
-      "homepage": "",
-      "release_url": null,
-      "download_page": null,
-      "version": "随 KMS Tools 合集",
-      "tag": null,
-      "published_at": null,
-      "fetched_at": null,
-      "auto_update": false,
-      "update_kind": "manual",
-      "links": [],
-      "steps": {
-        "cn": [
-          "通过作者发布渠道获取 Ratiborus KMS Tools 合集。",
-          "解压后运行 AAct Portable（或合集内的 AAct 模块）。",
-          "第三方软件站转载版本可能被修改，下载前请自行确认来源可信。"
-        ],
-        "en": [
-          "Get the Ratiborus KMS Tools collection from the author's release channel.",
-          "Extract it and run AAct Portable (or the AAct module inside the collection).",
-          "Repacks on third-party download sites may be modified; confirm the source before running anything."
-        ]
-      },
-      "notes": {
-        "cn": "低频维护；无官方 GitHub 与固定官网链接，本站不提供下载直链，请从作者发布渠道获取并确认来源可信。",
-        "en": "Low-frequency updates with no official GitHub repository or stable homepage; no direct links are provided here. Get it from the author's release channel and verify the source."
-      },
-      "tags": [
-        "激活",
-        "KMS",
-        "便携版",
-        "Windows",
-        "Office"
-      ],
-      "tags_en": [
-        "Activation",
-        "KMS",
-        "Portable",
-        "Windows",
-        "Office"
-      ]
-    },
-    {
       "slug": "cmwtat",
       "family": "activation",
       "order": 4,
@@ -240,53 +177,78 @@
       "mark": "CMW",
       "vendor": "TGSAN",
       "accent": "#64748b",
-      "tagline": "早期开源 C# 数字权利工具",
-      "tagline_en": "Early open-source C# digital-licence tool",
-      "description": "云萌数字权利激活工具（CMWTAT）是早期开源 C# 工具，仅面向早期 Windows 10/11 的数字权利激活，目前已停止维护，历史源码仍保留在 GitHub 仓库供参考。",
-      "description_en": "CMWTAT (Yunmeng Digital Licence) is an early open-source C# tool for digital-licence activation on early Windows 10/11 builds. It is no longer maintained; the historical source remains on GitHub for reference.",
-      "status": "discontinued",
+      "tagline": "开源 Windows 10/11 数字权利激活工具",
+      "tagline_en": "Open-source Windows 10/11 digital licence tool",
+      "description": "云萌数字权利激活工具（CMWTAT）是使用 C# 编写的开源 Windows 10 / 11 数字权利（数字许可证）激活工具，支持自动 / 手动模式、版本转换等功能，目前仍在持续更新；版本与下载链接自动从官方 GitHub Releases 同步。",
+      "description_en": "CMWTAT (Yunmeng Digital Licence) is an open-source C# tool for Windows 10 / 11 digital-licence activation, with automatic and manual modes plus edition conversion. It is actively maintained; versions and downloads are synced automatically from its official GitHub Releases.",
+      "status": "active",
       "status_label": {
-        "cn": "已停止维护",
-        "en": "Discontinued"
+        "cn": "持续更新",
+        "en": "Actively maintained"
       },
-      "license": "开源 · 历史归档",
-      "license_en": "Open source · archived",
+      "license": "开源 · GPL-2.0",
+      "license_en": "Open source · GPL-2.0",
       "repo": "TGSAN/CMWTAT_Digital_Edition",
       "repo_url": "https://github.com/TGSAN/CMWTAT_Digital_Edition",
-      "homepage": "https://github.com/TGSAN/CMWTAT_Digital_Edition",
-      "release_url": null,
+      "homepage": "https://cmwtat.cloudmoe.com",
+      "release_url": "https://github.com/TGSAN/CMWTAT_Digital_Edition/releases/tag/3.0.1.0",
       "download_page": null,
-      "version": "已停止维护",
-      "tag": null,
-      "published_at": null,
-      "fetched_at": null,
-      "auto_update": false,
-      "update_kind": "manual",
-      "links": [],
+      "version": "3.0.1.0",
+      "tag": "3.0.1.0",
+      "published_at": "2026-08-03",
+      "fetched_at": "2026-12-17T14:43:09Z",
+      "auto_update": true,
+      "update_kind": "cmwtat",
+      "links": [
+        {
+          "id": "cmwtat-cmwtat-digital-release-3-0-1-0-exe",
+          "name": "GitHub Releases",
+          "name_en": "GitHub Releases",
+          "filename": "CMWTAT_Digital_Release_3_0_1_0.exe",
+          "size_bytes": 6073344,
+          "kind": "github",
+          "homepage": "https://github.com/TGSAN/CMWTAT_Digital_Edition",
+          "url": "https://github.com/TGSAN/CMWTAT_Digital_Edition/releases/download/3.0.1.0/CMWTAT_Digital_Release_3_0_1_0.exe"
+        },
+        {
+          "id": "cmwtat-cmwtat-digital-release-3-0-1-0-zip",
+          "name": "GitHub Releases",
+          "name_en": "GitHub Releases",
+          "filename": "CMWTAT_Digital_Release_3_0_1_0.zip",
+          "size_bytes": 5261072,
+          "kind": "github",
+          "homepage": "https://github.com/TGSAN/CMWTAT_Digital_Edition",
+          "url": "https://github.com/TGSAN/CMWTAT_Digital_Edition/releases/download/3.0.1.0/CMWTAT_Digital_Release_3_0_1_0.zip"
+        }
+      ],
       "steps": {
         "cn": [
-          "该工具已停止维护，不再跟进新版本 Windows 11。",
-          "仅建议用于历史资料查阅，不推荐作为当前系统的主要激活方式。"
+          "从 GitHub Releases 下载最新的单文件 .exe（或仅包含一个 .exe 的 zip 压缩包）。",
+          "运行后选择自动模式或手动模式，点击“激活”按钮即可尝试获取 Windows 10 / 11 数字许可证。",
+          "按需使用版本转换等附加功能；请仅用于你拥有合法授权的系统与学习场景。"
         ],
         "en": [
-          "This tool is discontinued and no longer tracks new Windows 11 builds.",
-          "It is kept for historical reference only and is not recommended as a current activation method."
+          "Download the latest single-file .exe from GitHub Releases (or a zip containing only one .exe).",
+          "Run it, choose automatic or manual mode, and click Activate to request a Windows 10 / 11 digital licence.",
+          "Use optional features such as edition conversion as needed; use it only on systems you are licensed for and for learning purposes."
         ]
       },
       "notes": {
-        "cn": "已停止维护；历史源码仅可通过上方 GitHub 项目地址查看。",
-        "en": "Discontinued; historical source is only available through the GitHub repository link above."
+        "cn": "2026 年 8 月其官网曾遭入侵，部分下载链接被替换为含恶意 .msi 的压缩包；官网现已恢复，GitHub Releases 未确认受影响。正常发布包应为单个 .exe 或仅含一个 .exe 的 zip；如压缩包内出现 .msi 文件，请勿运行。",
+        "en": "In August 2026 the official website was compromised and some download links were replaced with zips containing a malicious .msi; the site has since been restored and GitHub Releases were not confirmed affected. Normal packages contain a single .exe or a zip with only one .exe; do not run a zip that contains an .msi."
       },
       "tags": [
         "激活",
         "数字权利",
-        "已停更",
+        "开源",
+        "Win11",
         "Windows"
       ],
       "tags_en": [
         "Activation",
         "Digital licence",
-        "Discontinued",
+        "Open source",
+        "Windows 11",
         "Windows"
       ]
     },
@@ -301,10 +263,10 @@
       "vendor": "社区归档",
       "vendor_en": "Community archive",
       "accent": "#78716c",
-      "tagline": "早期开源 C# 数字权利工具",
-      "tagline_en": "Early open-source C# digital-licence tool",
-      "description": "早期开源 C# 数字权利激活工具，功能与云萌类似，已停止维护，仅在部分 GitHub 归档库或老旧装机合集包中留存。",
-      "description_en": "An early open-source C# digital-licence tool similar to CMWTAT. It is discontinued and survives only in a few GitHub archives or old installation bundles.",
+      "tagline": "早期开源 C# 数字权利工具（已停更）",
+      "tagline_en": "Early open-source C# digital-licence tool (discontinued)",
+      "description": "W10 数字许可 C# 是 angelkyo 早期参考 HWID GEN 编写的开源 C# 数字权利激活工具，最后公开版本为 v3.7（约 2020 年），仅适配早期 Windows 10，早已停止维护。",
+      "description_en": "W10 Digital License C# is an early open-source C# digital-licence tool by angelkyo based on HWID GEN. Its last public release was v3.7 (around 2020), targeting early Windows 10 builds only; it is long discontinued.",
       "status": "discontinued",
       "status_label": {
         "cn": "已停止维护",
@@ -326,17 +288,17 @@
       "links": [],
       "steps": {
         "cn": [
-          "已停止维护，本站不提供下载与自动更新。",
-          "其用途已被更新后的开源工具取代，不建议继续使用。"
+          "已停止维护（最后版本 v3.7），本站不提供下载与自动更新。",
+          "仅面向早期 Windows 10，当前系统请改用仍在维护的 MAS 或 CMWTAT。"
         ],
         "en": [
-          "Discontinued; this site provides no download or automatic updates.",
-          "Its use case has been superseded by newer open-source tools and is not recommended."
+          "Discontinued after v3.7; this site provides no download or automatic updates.",
+          "Targets early Windows 10 builds only; use a maintained tool such as MAS or CMWTAT on current systems."
         ]
       },
       "notes": {
-        "cn": "已停止维护；无官方仓库，历史资料仅供参考。",
-        "en": "Discontinued; no official repository, kept for historical reference only."
+        "cn": "已停止维护；无官方仓库，最后公开版本 v3.7（约 2020 年），历史资料仅供参考。",
+        "en": "Discontinued with no official repository; the last public release was v3.7 (around 2020). Kept for historical reference only."
       },
       "tags": [
         "激活",
@@ -362,8 +324,8 @@
       "accent": "#6b7280",
       "tagline": "早期数字权利工具（已归档）",
       "tagline_en": "Early digital-licence tool (archived)",
-      "description": "HWID GEN MkVI 是早期 Windows 数字权利工具之一（s1ave77 作品），多年前已停止更新并归档，仅存在于历史工具归档站。",
-      "description_en": "HWID GEN MkVI is one of the earliest Windows digital-licence tools by s1ave77. It stopped receiving updates years ago and is archived on historical tool sites only.",
+      "description": "HWID GEN MkVI 是 s1ave77 早期的 Windows 10 数字权利工具；该系列后续版本为 HWIDGEN 62.01（约 2019 年），此后多年未再更新，早已停止维护，仅存于历史归档站。",
+      "description_en": "HWID GEN MkVI is an early Windows 10 digital-licence tool by s1ave77. The series later reached HWIDGEN 62.01 (around 2019) and has not been updated since; it is long discontinued and survives only on historical archive sites.",
       "status": "discontinued",
       "status_label": {
         "cn": "已停止维护",
@@ -394,8 +356,8 @@
         ]
       },
       "notes": {
-        "cn": "已归档，历史资料仅供参考，不建议在现代 Windows 11 上使用。",
-        "en": "Archived for historical reference only; not recommended on modern Windows 11."
+        "cn": "已归档：s1ave77 的 HWIDGEN 系列最后版本为 62.01（约 2019 年），此后未再更新，历史资料仅供参考，不建议在现代 Windows 11 上使用。",
+        "en": "Archived: s1ave77's HWIDGEN series last version was 62.01 (around 2019) with no updates since. Kept for historical reference only; not recommended on modern Windows 11."
       },
       "tags": [
         "激活",
@@ -414,63 +376,93 @@
       "slug": "microkms",
       "family": "activation",
       "order": 7,
-      "name": "MicroKMS 神龙版",
-      "name_en": "MicroKMS",
-      "short_name": "MicroKMS",
-      "mark": "MKMS",
-      "vendor": "第三方修改版",
-      "vendor_en": "Third-party repack",
+      "name": "DragonKMS 神龙版（原 MicroKMS）",
+      "name_en": "DragonKMS (formerly MicroKMS)",
+      "short_name": "DragonKMS",
+      "mark": "DKMS",
+      "vendor": "亦是美网络",
+      "vendor_en": "Yishimei",
       "accent": "#b91c1c",
-      "tagline": "早期 KMS 激活器（已停更，不推荐）",
-      "tagline_en": "Early KMS activator (discontinued, not recommended)",
-      "description": "早期国内个人修改的 KMS 激活器，无官方开源仓库；网上流传版本多为第三方二次打包，可能夹带广告插件或木马，已停更且不推荐使用。",
-      "description_en": "An early Chinese KMS activator repack with no official open-source repository. Copies circulating online are often third-party bundles that may include adware or malware; it is discontinued and not recommended.",
-      "status": "discontinued",
+      "tagline": "KMS 激活工具（原 MicroKMS 神龙版）",
+      "tagline_en": "KMS activator (formerly MicroKMS)",
+      "description": "DragonKMS（原 MicroKMS 神龙版）是亦是美网络开发的闭源免费 KMS 激活工具，支持 Windows 7 至 11、Server 及 Office / Visio / Project 等产品的在线激活，目前仍在持续更新；作者通过官方页面以网盘分享方式分发，本站同步登记其官方网盘链接。",
+      "description_en": "DragonKMS (formerly MicroKMS) is a free closed-source KMS activator by Yishimei, supporting Windows 7–11, Windows Server and Office / Visio / Project activation. It is still actively updated and distributed via cloud-drive shares on the author's official page; this site lists those official cloud-drive links.",
+      "status": "active",
       "status_label": {
-        "cn": "已停更 / 不推荐",
-        "en": "Discontinued / avoid"
+        "cn": "持续更新",
+        "en": "Actively maintained"
       },
-      "license": "无官方仓库",
-      "license_en": "No official repository",
+      "license": "闭源免费软件",
+      "license_en": "Free closed-source software",
       "repo": null,
       "repo_url": null,
-      "homepage": "",
+      "homepage": "https://www.yishimei.cn/network/319.html",
       "release_url": null,
-      "download_page": null,
-      "version": "已停止维护",
+      "download_page": "https://www.yishimei.cn/network/319.html",
+      "version": "v26.11.16",
       "tag": null,
-      "published_at": null,
+      "published_at": "2026-11-16",
       "fetched_at": null,
       "auto_update": false,
       "update_kind": "manual",
-      "links": [],
+      "links": [
+        {
+          "id": "dragonkms-lanzou",
+          "name": "蓝奏云盘",
+          "name_en": "Lanzou Cloud",
+          "filename": "DragonKMS v26.11.16 · 蓝奏云盘（提取码 8888）",
+          "kind": "official",
+          "homepage": "https://www.yishimei.cn/network/319.html",
+          "url": "https://wwbap.lanzout.com/b02f8rjkpi"
+        },
+        {
+          "id": "dragonkms-quark",
+          "name": "夸克网盘",
+          "name_en": "Quark Drive",
+          "filename": "DragonKMS v26.11.16 · 夸克网盘（提取码 bexx）",
+          "kind": "official",
+          "homepage": "https://www.yishimei.cn/network/319.html",
+          "url": "https://pan.quark.cn/s/0e0875c95624?pwd=bexx"
+        },
+        {
+          "id": "dragonkms-baidu",
+          "name": "百度网盘",
+          "name_en": "Baidu Netdisk",
+          "filename": "DragonKMS v26.11.16 · 百度网盘（提取码 8888）",
+          "kind": "official",
+          "homepage": "https://www.yishimei.cn/network/319.html",
+          "url": "https://pan.baidu.com/s/1K-Ur82wZbI7nlFPKFwdUwA?pwd=8888"
+        }
+      ],
       "steps": {
         "cn": [
-          "已停更，本站不提供下载来源。",
-          "请勿从不明软件站或网盘运行可执行文件，避免安全风险。"
+          "在下载区选择蓝奏云盘、夸克网盘或百度网盘，按显示的提取码保存最新版压缩包并解压。",
+          "运行 DragonKMS，根据当前系统选择 KMS / HWID 等激活方式并点击对应激活按钮。",
+          "只从作者官方页面或官方网盘获取；第三方软件站的二次打包版本不要运行。"
         ],
         "en": [
-          "Discontinued; this site provides no download source.",
-          "Do not run executables from unknown software sites or cloud drives to avoid security risks."
+          "In the download section, pick Lanzou, Quark or Baidu Netdisk, use the extraction code shown, save the latest archive and extract it.",
+          "Run DragonKMS, choose the appropriate activation mode (KMS / HWID, etc.) and click the activation button.",
+          "Download only from the author's official page or official cloud drives; do not run third-party repacks."
         ]
       },
       "notes": {
-        "cn": "不推荐使用；无官方仓库，网络流传版本极易夹带广告插件或木马。",
-        "en": "Not recommended; there is no official repository and circulating copies frequently bundle adware or malware."
+        "cn": "原 MicroKMS 神龙版已更名 DragonKMS，目前仍在持续更新（最新 v26.11.16，2026-11-16）；作者通过官方页面以网盘分享方式分发，无 GitHub 仓库与自动更新。请务必使用上方官方网盘链接，不要从第三方软件站下载二次打包版本。",
+        "en": "Formerly MicroKMS, now renamed DragonKMS and still actively updated (latest v26.11.16, 2026-11-16). The author distributes it via cloud-drive shares on the official page, with no GitHub repository or automatic updater. Use only the official cloud-drive links above, not third-party repacks."
       },
       "tags": [
         "激活",
         "KMS",
-        "已停更",
-        "不推荐",
-        "Windows"
+        "在线激活",
+        "Windows",
+        "Office"
       ],
       "tags_en": [
         "Activation",
         "KMS",
-        "Discontinued",
-        "Avoid",
-        "Windows"
+        "Online activation",
+        "Windows",
+        "Office"
       ]
     },
     {
@@ -501,7 +493,7 @@
       "version": "11.10.32.0",
       "tag": "v11.10.32.0",
       "published_at": "2026-12-09",
-      "fetched_at": "2026-12-17T11:51:29Z",
+      "fetched_at": "2026-12-17T14:43:09Z",
       "auto_update": true,
       "update_kind": "office-tool-plus",
       "links": [

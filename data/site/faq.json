@@ -17,8 +17,8 @@
       "en": "What does the site currently cover?"
     },
     "a": {
-      "cn": "操作系统包括 Windows 11 / Windows 10 / Windows Server 与主流 Linux 发行版（Ubuntu、Debian、Rocky Linux、AlmaLinux、Fedora、Arch Linux、Linux Mint、Kali Linux、Alpine Linux、openEuler、deepin、openSUSE 等），按名称 A–Z 排序，每个系统内按版本从新到旧排列。办公分类包含 Microsoft 365、Office 2016 / 2019 / 2021 / LTSC 2024 的官方 ODT 部署入口，以及 Office Tool Plus 工具。此外还有独立的「激活工具」分类，收录 MAS、HEU KMS Activator、AAct Portable 及若干已停更的历史工具。",
-      "en": "Operating systems include Windows 11, Windows 10, Windows Server and major Linux distributions (Ubuntu, Debian, Rocky Linux, AlmaLinux, Fedora, Arch Linux, Linux Mint, Kali Linux, Alpine Linux, openEuler, deepin, openSUSE and more), sorted A–Z with newer versions first inside each product. The Office family covers official ODT deployment entries for Microsoft 365, Office 2016 / 2019 / 2021 / LTSC 2024, plus Office Tool Plus. A separate Activation family lists MAS, HEU KMS Activator, AAct Portable and several discontinued historical tools."
+      "cn": "操作系统包括 Windows 11 / Windows 10 / Windows Server 与主流 Linux 发行版（Ubuntu、Debian、Rocky Linux、AlmaLinux、Fedora、Arch Linux、Linux Mint、Kali Linux、Alpine Linux、openEuler、deepin、openSUSE 等），按名称 A–Z 排序，每个系统内按版本从新到旧排列。办公分类包含 Microsoft 365、Office 2016 / 2019 / 2021 / LTSC 2024 的官方 ODT 部署入口，以及 Office Tool Plus 工具。此外还有独立的「激活工具」分类，收录 MAS、HEU KMS Activator、CMWTAT、DragonKMS（原 MicroKMS 神龙版）及若干已停更的历史工具。",
+      "en": "Operating systems include Windows 11, Windows 10, Windows Server and major Linux distributions (Ubuntu, Debian, Rocky Linux, AlmaLinux, Fedora, Arch Linux, Linux Mint, Kali Linux, Alpine Linux, openEuler, deepin, openSUSE and more), sorted A–Z with newer versions first inside each product. The Office family covers official ODT deployment entries for Microsoft 365, Office 2016 / 2019 / 2021 / LTSC 2024, plus Office Tool Plus. A separate Activation family lists MAS, HEU KMS Activator, CMWTAT, DragonKMS (formerly MicroKMS) and several discontinued historical tools."
     }
   },
   {
@@ -116,8 +116,8 @@
       "en": "What is in the Activation family, and is it safe?"
     },
     "a": {
-      "cn": "这一分类不是 ISO 镜像，而是激活脚本或可执行工具。Microsoft Activation Scripts（MAS）、HEU KMS Activator 和 Office Tool Plus 的版本与下载链接会自动从 GitHub Releases 与官方渠道同步；AAct Portable 没有官方 GitHub，只登记作者主页；CMWTAT、W10 数字许可 C#、HWID GEN MkVI、MicroKMS 神龙版等已停更或不再推荐，仅作历史资料列出。下载后仍建议核对发布页校验值，只从官方仓库或作者渠道获取，并仅用于你拥有合法授权的系统与软件；第三方修改包可能夹带广告或木马。",
-      "en": "This family contains activation scripts and utilities, not ISOs. Microsoft Activation Scripts (MAS), HEU KMS Activator and Office Tool Plus sync their version and links from GitHub Releases and official channels. AAct Portable has no official GitHub repo, so only the author's homepage is listed. CMWTAT, W10 Digital License C#, HWID GEN MkVI and MicroKMS are discontinued or not recommended and are kept as historical reference. Still verify checksums on the release page, get files only from official repositories or the author, and use them only on systems and software you are licensed for; third-party repacks may contain adware or malware."
+      "cn": "这一分类不是 ISO 镜像，而是激活脚本或可执行工具。Microsoft Activation Scripts（MAS）、HEU KMS Activator、CMWTAT 和 Office Tool Plus 的版本与下载链接会自动从 GitHub Releases 与官方渠道同步；DragonKMS（原 MicroKMS 神龙版）由作者通过官方页面的网盘分享分发，本站已登记其官方网盘链接；W10 数字许可 C# 与 HWID GEN MkVI 的最后公开版本停留在 2020 年前后，已确认停更，仅作历史资料列出。下载后仍建议核对发布页校验值，只从官方仓库或作者渠道获取，并仅用于你拥有合法授权的系统与软件；第三方修改包可能夹带广告或木马。",
+      "en": "This family contains activation scripts and utilities, not ISOs. Microsoft Activation Scripts (MAS), HEU KMS Activator, CMWTAT and Office Tool Plus sync their version and links from GitHub Releases and official channels. DragonKMS (formerly MicroKMS) is distributed via cloud-drive shares on the author's official page, and this site lists those official cloud-drive links. The last public releases of W10 Digital License C# and HWID GEN MkVI date to around 2020, and both are confirmed discontinued, kept for historical reference only. Still verify checksums on the release page, get files only from official repositories or the author, and use them only on systems and software you are licensed for; third-party repacks may contain adware or malware."
     }
   },
   {

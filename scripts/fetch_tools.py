@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """同步激活工具与 Office Tool Plus 的最新版本下载信息。
 
-只读取 GitHub Releases API（每轮 3 个公开仓库），把最新版本、发布时间、发布页
+只读取 GitHub Releases API（每轮 4 个公开仓库），把最新版本、发布时间、发布页
 与下载资产写入 data/site/tools.json。手动维护的描述、使用步骤与停更工具信息
 保持不变。
 
@@ -157,6 +157,43 @@ def update_heu(tool: dict, release: dict, repo_url: str) -> None:
     ]
 
 
+def update_cmwtat(tool: dict, release: dict, repo_url: str) -> None:
+    version = normalize_version(release["tag_name"])
+    assets = [
+        asset
+        for asset in release.get("assets") or []
+        if str(asset.get("name", "")).lower().endswith((".exe", ".zip"))
+        and asset.get("browser_download_url")
+    ]
+    if not assets:
+        raise RuntimeError(
+            f"{tool['repo']} 最新 release {release.get('tag_name')} 没有可用的 exe / zip 资产"
+        )
+    assets.sort(
+        key=lambda item: (
+            0 if item["name"].lower().endswith(".exe") else 1,
+            item["name"].lower(),
+        )
+    )
+    tool["version"] = version
+    tool["tag"] = pretty_tag(release.get("tag_name", ""), version)
+    tool["release_url"] = release.get("html_url")
+    tool["published_at"] = published_date(release.get("published_at"))
+    tool["links"] = [
+        {
+            "id": f"cmwtat-{slugify(asset['name'])}",
+            "name": "GitHub Releases",
+            "name_en": "GitHub Releases",
+            "filename": asset["name"],
+            "size_bytes": int(asset.get("size") or 0),
+            "kind": "github",
+            "homepage": repo_url,
+            "url": asset["browser_download_url"],
+        }
+        for asset in assets
+    ]
+
+
 def asset_variant(name: str) -> str:
     lower = name.lower()
     runtime = "with-runtime" if "with_runtime" in lower else "no-runtime"
@@ -247,6 +284,7 @@ def update_office_tool_plus(tool: dict, release: dict, repo_url: str) -> None:
 UPDATERS = {
     "mas": update_mas,
     "heu": update_heu,
+    "cmwtat": update_cmwtat,
     "office-tool-plus": update_office_tool_plus,
 }
 

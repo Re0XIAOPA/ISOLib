@@ -126,8 +126,8 @@ export function ToolDownloadCard({
       <p className="dl-empty">
         {emptyText ??
           (locale === "cn"
-            ? "该工具没有自动抓取的下载直链，请通过官方主页或作者渠道获取。"
-            : "No auto-fetched direct download is available for this tool; use the official homepage or the author's channel.")}
+            ? "该工具未提供站内下载直链，请前往官方主页或作者渠道获取。"
+            : "No in-site direct download is provided for this tool; get it via the official homepage or the author's channel.")}
       </p>
     );
   }

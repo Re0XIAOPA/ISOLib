@@ -60,7 +60,7 @@ const allFamilies: FamilyMeta[] = [
     id: "activation",
     name: "激活工具",
     zh: "激活脚本与工具",
-    desc: "MAS、HEU KMS、AAct 等激活工具与历史归档，GitHub 最新版本自动同步，非 ISO 镜像。",
+    desc: "MAS、HEU KMS、CMWTAT、DragonKMS 等激活工具与历史归档，GitHub 最新版本自动同步，非 ISO 镜像。",
     gradient: "from-violet-400 via-purple-500 to-fuchsia-600",
   },
 ];
