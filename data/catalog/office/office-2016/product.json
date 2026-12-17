@@ -1,0 +1,23 @@
+{
+  "slug": "office-2016",
+  "family": "office",
+  "name": "Office 2016",
+  "short_name": "Office 2016",
+  "vendor": "Microsoft",
+  "official_url": "https://learn.microsoft.com/office/2016",
+  "accent": "#b7472a",
+  "mark": "O16",
+  "featured": false,
+  "tags": [
+    "办公套件",
+    "买断制",
+    "已停止支持"
+  ],
+  "tagline": "经典 Click-to-Run 办公套件，已停止支持，需匹配对应版本通道部署",
+  "tagline_en": "Classic Click-to-Run Office suite, end of support; deploy with a matching version channel",
+  "description": "Office 2016 是经典 Click-to-Run 版本，已停止支持，微软不提供公开的完整 ISO 直链。请下载官方 ODT，并使用与该版本匹配的 Product ID 与通道（零售版使用 Current 通道）生成配置后从微软 CDN 拉取；不同时期的 ODT 可能不再支持旧版，建议优先考虑仍受支持的 Office 版本。",
+  "description_en": "Office 2016 is a classic Click-to-Run release that is no longer supported, and Microsoft publishes no public full-ISO links. Use the official ODT with a matching Product ID and channel (retail uses Current) to pull from Microsoft's CDN; newer ODT builds may no longer support it, so prefer a supported Office release where possible.",
+  "cadence": "买断制，已停止支持",
+  "cadence_en": "Perpetual licence, end of support",
+  "order": 11
+}

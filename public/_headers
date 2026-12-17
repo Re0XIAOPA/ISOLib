@@ -11,5 +11,9 @@
 /pagefind/*
   Cache-Control: public, max-age=3600
 
+/vault/*
+  Cache-Control: no-store
+  Content-Type: application/octet-stream
+
 /favicon.svg
   Cache-Control: public, max-age=604800

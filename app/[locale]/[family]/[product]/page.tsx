@@ -167,14 +167,16 @@ export default async function ProductPage({
 
           {product.family === "office" ? (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href={localeHref(locale, "office-tools")}
+              <a
+                href="https://config.office.com/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center rounded-full bg-amethyst-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amethyst-600"
               >
                 {locale === "cn"
-                  ? "ODT 配置生成与历史哈希校验 →"
-                  : "ODT config builder & legacy hash verifier →"}
-              </Link>
+                  ? "用微软官方 Config.Office 生成部署配置 →"
+                  : "Build deployment config with Microsoft Config.Office →"}
+              </a>
             </div>
           ) : null}
 

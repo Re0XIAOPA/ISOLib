@@ -205,15 +205,18 @@ def main() -> int:
             errors.append(f"{label} 的下载源未定义：{link.get('provider')}")
         if link.get("status") not in {"active", "dead", "unchecked"}:
             errors.append(f"{label} 的 status 非法：{link.get('status')}")
-        if link.get("link_type") not in {"share", "direct", "magnet", "ed2k", "torrent"}:
-            errors.append(f"{label} 的 link_type 非法：{link.get('link_type')}")
+        link_type = link.get("link_type")
+        if link_type not in {"share", "direct", "magnet", "ed2k", "torrent"}:
+            errors.append(f"{label} 的 link_type 非法：{link_type}")
         url = link.get("url", "")
         if not url.startswith(("http://", "https://", "ed2k://", "magnet:")):
             errors.append(f"{label} 的 url 不可识别：{url[:40]}")
-        if link.get("link_type") == "ed2k" and not url.startswith("ed2k://"):
+        if link_type == "ed2k" and not url.startswith("ed2k://"):
             errors.append(f"{label} 标记为 ed2k 但 url 不是 ed2k://")
-        if link.get("link_type") in {"share", "direct"} and not url.startswith("http"):
-            errors.append(f"{label} 标记为 {link.get('link_type')} 但 url 不是 http(s)")
+        if link_type == "magnet" and not url.startswith("magnet:"):
+            errors.append(f"{label} 标记为 magnet 但 url 不是 magnet:")
+        if link_type in {"share", "direct", "torrent"} and not url.startswith("http"):
+            errors.append(f"{label} 标记为 {link_type} 但 url 不是 http(s)")
 
     windows_path = SITE_DIR / "windows-catalog.json"
     if windows_path.exists():
@@ -248,6 +251,37 @@ def main() -> int:
                     link_url = link.get("url", "")
                     if not link_url.startswith(("http://", "https://", "ed2k://", "magnet:")):
                         errors.append(f"{link_label} 的 url 不可识别：{link_url[:40]}")
+
+    manual_file = SITE_DIR / "manual-links.json"
+    if manual_file.exists():
+        manual_doc = read_json(manual_file)
+        manual_links = []
+        if isinstance(manual_doc, list):
+            manual_links = manual_doc
+        elif isinstance(manual_doc, dict):
+            manual_links = manual_doc.get("links") or []
+        for index, entry in enumerate(manual_links):
+            label = f"手动链接 manual-{index + 1}"
+            if not isinstance(entry, dict):
+                errors.append(f"{label} 不是对象")
+                continue
+            for field in ("product", "version", "provider", "url"):
+                if not entry.get(field):
+                    errors.append(f"{label} 缺少字段 {field}")
+            if entry.get("provider") and entry.get("provider") not in provider_ids:
+                errors.append(f"{label} 的下载源未定义：{entry.get('provider')}")
+            link_type = entry.get("link_type", "share")
+            if link_type not in {"share", "direct", "magnet", "ed2k", "torrent"}:
+                errors.append(f"{label} 的 link_type 非法：{link_type}")
+            if entry.get("status", "active") not in {"active", "dead", "unchecked"}:
+                errors.append(f"{label} 的 status 非法")
+            url = str(entry.get("url") or "")
+            if link_type == "ed2k" and not url.startswith("ed2k://"):
+                errors.append(f"{label} 标记为 ed2k 但 url 不是 ed2k://")
+            elif link_type == "magnet" and not url.startswith("magnet:"):
+                errors.append(f"{label} 标记为 magnet 但 url 不是 magnet:")
+            elif link_type in {"share", "direct", "torrent"} and not url.startswith(("http://", "https://")):
+                errors.append(f"{label} 标记为 {link_type} 但 url 不是 http(s)")
 
     for product in products:
         own = [r for r in releases if r.get("product_slug") == product.get("slug") and r.get("id") in link_release_ids]

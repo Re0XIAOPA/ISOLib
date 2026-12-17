@@ -9,6 +9,7 @@
 /.next-build/
 /.build/
 /out/
+/public/vault/
 next-env.d.ts
 
 # production

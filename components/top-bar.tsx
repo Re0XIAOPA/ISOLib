@@ -18,7 +18,6 @@ export function TopBar({ locale }: { locale: Locale }) {
 
   const items = [
     { href: localeHref(locale), label: dict.nav.home, path: "" },
-    { href: localeHref(locale, "office"), label: "Office", path: "office" },
     { href: localeHref(locale, "changelog"), label: dict.nav.changelog, path: "changelog" },
     { href: localeHref(locale, "faq"), label: dict.nav.faq, path: "faq" },
   ];

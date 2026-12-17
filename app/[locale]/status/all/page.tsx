@@ -4,6 +4,7 @@ import {
   formatDate,
   getProductReleases,
   getReleaseLinks,
+  getReleaseVaultToken,
   localizedProduct,
   products,
   providerLabel,
@@ -84,12 +85,13 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
             ? dictLocale.release.sha512
             : dictLocale.release.sha,
         href: localeHref(locale, releasePath(release)),
+        vaultToken: getReleaseVaultToken(release.id),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,
           provider: link.provider,
           providerName: providerLabel(link.provider, locale),
+          linkType: link.link_type,
           status: link.status,
-          url: link.url,
           accessCode: link.access_code,
           signin: link.requires_signin,
         })),

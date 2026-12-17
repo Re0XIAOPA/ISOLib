@@ -5,6 +5,7 @@ import {
   getProductReleases,
   getProvider,
   getReleaseLinks,
+  getReleaseVaultToken,
   getStats,
   localizedProduct,
   products,
@@ -25,6 +26,7 @@ import { FlowSteps, type FlowFamily, type FlowProduct } from "@/components/flow-
 import { QuickPicks } from "@/components/quick-picks";
 import { StartFlowButton } from "@/components/start-flow-button";
 import { absoluteUrl } from "@/lib/utils";
+import { mirrorVaultToken } from "@/lib/vault-token";
 
 /**
  * 首页主体：中文站根路径 / 与 /cn/、英文站 /en/ 共用同一份渲染逻辑。
@@ -75,14 +77,14 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         supportStatus: release.support_status,
         eol: release.eol ? formatDate(release.eol) : null,
         releaseDate: release.release_date,
-        official: release.official_url,
         href: localeHref(locale, releasePath(release)),
+        vaultToken: getReleaseVaultToken(release.id),
         links: getReleaseLinks(release.id).map((link) => ({
           id: link.id,
           provider: link.provider,
           providerName: providerLabel(link.provider, locale),
           kind: getProvider(link.provider)?.kind ?? "official",
-          url: link.url,
+          linkType: link.link_type,
           accessCode: link.access_code,
           status: link.status,
           requiresSignin: link.requires_signin,
@@ -183,7 +185,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         }
       />
       <div id="flow" className="scroll-mt-24">
-        <FlowSteps locale={locale} families={flowFamilies} products={flowProducts} />
+        <FlowSteps locale={locale} families={flowFamilies} products={flowProducts} mirrorToken={mirrorVaultToken()} />
       </div>
     </>
   );

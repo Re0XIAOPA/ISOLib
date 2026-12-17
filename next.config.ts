@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: false,
   basePath: basePath || undefined,
+  env: {
+    // 客户端按需拉取 /vault/*.dat 时需要知道子路径前缀（GitHub Pages 项目页）
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
   images: {
     unoptimized: true,
   },

@@ -13,7 +13,7 @@
     "office": {
       "label": "Office",
       "zh": "办公套件",
-      "desc": "Office 2021 与 Office LTSC 2024 的微软官方 ODT 部署入口，含中英文与 32/64 位配置。"
+      "desc": "Microsoft 365 与 Office 2016 / 2019 / 2021 / LTSC 2024 的微软官方 ODT 部署入口，含中英文与 32/64 位配置。"
     }
   },
   "providerNames": {
@@ -68,7 +68,8 @@
     "proton": "Proton Drive",
     "sync": "Sync.com",
     "koofr": "Koofr",
-    "1fichier": "1fichier"
+    "1fichier": "1fichier",
+    "itellyou": "iTellYou 原版索引"
   },
   "statusNames": {
     "active": "可访问",
@@ -87,7 +88,10 @@
     "英语": "英语"
   },
   "editionNames": {
-    "DVD (完整)": "DVD (完整)"
+    "DVD (完整)": "DVD (完整)",
+    "Microsoft 365 Apps（ODT 部署）": "Microsoft 365 Apps（ODT 部署）",
+    "专业增强版（零售）": "专业增强版（零售）",
+    "专业增强版（批量授权）": "专业增强版（批量授权）"
   },
   "channelNames": {
     "GAC": "正式版",

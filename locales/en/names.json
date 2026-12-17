@@ -13,7 +13,7 @@
     "office": {
       "label": "Office",
       "zh": "Productivity suites",
-      "desc": "Official Microsoft ODT deployment entry for Office 2021 and Office LTSC 2024, with Chinese or English and 32/64-bit configurations."
+      "desc": "Official Microsoft ODT deployment entry for Microsoft 365 and Office 2016 / 2019 / 2021 / LTSC 2024, with Chinese or English and 32/64-bit configurations."
     }
   },
   "providerNames": {
@@ -68,7 +68,8 @@
     "proton": "Proton Drive",
     "sync": "Sync.com",
     "koofr": "Koofr",
-    "1fichier": "1fichier"
+    "1fichier": "1fichier",
+    "itellyou": "iTellYou archive"
   },
   "statusNames": {
     "active": "Reachable",
@@ -92,7 +93,10 @@
     "DVD (完整)": "DVD (full)",
     "多版本 ISO（消费者版）": "Consumer editions (multi-edition ISO)",
     "家庭版（仅限中国）": "Home (China only)",
-    "专业中文版（仅限中国）": "Pro Chinese Edition (China only)"
+    "专业中文版（仅限中国）": "Pro Chinese Edition (China only)",
+    "Microsoft 365 Apps（ODT 部署）": "Microsoft 365 Apps (ODT deployment)",
+    "专业增强版（零售）": "Professional Plus (Retail)",
+    "专业增强版（批量授权）": "Professional Plus (Volume)"
   },
   "channelNames": {
     "GAC": "GAC",

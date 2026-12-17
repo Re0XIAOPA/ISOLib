@@ -100,8 +100,8 @@ export default async function BrowsePage({
                   </p>
                   <p className="mt-0.5 text-xs leading-5 text-ink-600">
                     {locale === "cn"
-                      ? "微软不提供公开的 Office 完整 ISO 直链；用官方 ODT 从微软 CDN 自动下载安装包。直链与 SHA-256 每 12 小时自动刷新。"
-                      : "Microsoft publishes no public full-ISO links for Office; official ODT pulls the payload from Microsoft's CDN. Direct link and SHA-256 refresh every 12 hours."}
+                      ? "Office 2016–2024 与 Microsoft 365 均通过官方 ODT 从微软 CDN 下载安装包；ODT 直链与 SHA-256 每 12 小时自动刷新。"
+                      : "Office 2016–2024 and Microsoft 365 all deploy through official ODT from Microsoft's CDN; the ODT link and SHA-256 refresh every 12 hours."}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -114,12 +114,14 @@ export default async function BrowsePage({
                       {(officeOdt.size_bytes / 1048576).toFixed(1)} MB
                     </a>
                   ) : null}
-                  <Link
-                    href={localeHref(locale, "office-tools")}
+                  <a
+                    href="https://config.office.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center rounded-full border border-amethyst-200 bg-white px-3.5 py-2 text-xs font-semibold text-amethyst-700 hover:bg-amethyst-50"
                   >
-                    {locale === "cn" ? "配置生成与历史校验 →" : "Config builder & legacy hashes →"}
-                  </Link>
+                    {locale === "cn" ? "微软官方配置工具 →" : "Microsoft Config.Office →"}
+                  </a>
                 </div>
               </div>
             </div>
@@ -143,6 +145,13 @@ export default async function BrowsePage({
           })}
         </div>
 
+        {familyId === "office" ? (
+          <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
+            {locale === "cn"
+              ? "Office 2007 / 2010 / 2013 的官方下载通道已停止分发，本站不提供第三方镜像与直链；如需核验历史原版文件，请以你合法持有渠道附带的原始 SHA-1 为准。"
+              : "Microsoft no longer distributes Office 2007 / 2010 / 2013. No third-party mirrors or direct links are listed here; verify any file you lawfully hold against its original SHA-1 from the source."}
+          </p>
+        ) : null}
         <p className="mt-10 text-center text-[0.8125rem] text-ink-400">{dict.browse.otherFamilies}</p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           {families

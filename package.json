@@ -5,7 +5,9 @@
   "description": "ISOLib — 系统镜像索引站，聚合可下载镜像信息、校验码与多网盘下载链接。",
   "scripts": {
     "dev": "next dev",
+    "predev": "tsx scripts/generate-vault.ts",
     "build": "next build",
+    "prebuild": "tsx scripts/generate-vault.ts",
     "preview": "node scripts/serve-clean.js",
     "lint": "next lint",
     "check:links": "python scripts/check_links.py",
@@ -28,6 +30,7 @@
     "playwright-core": "^1.66.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^4.1.13",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.2"
   }
 }

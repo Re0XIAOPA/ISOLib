@@ -7,7 +7,9 @@
 - `data/site/linux-auto.json`
 - 各 Linux 版本里带 `"auto_generated": true` 的自动条目
 
-Windows 和 Linux 的手动数据统一写进 `data/site/manual-links.json`。它和自动抓取完全隔离，脚本不会碰；页面构建时会把两边合并，所以手动加网盘、镜像、备用直链都不会和自动数据冲突。改完提交并推送即可，GitHub Actions 部署后自动出现在页面上。
+Windows 和 Linux 的手动数据统一写进 `data/site/manual-links.json`。它和自动抓取完全隔离，脚本不会碰；页面构建时会把两边合并，所以手动加网盘、镜像、备用直链、ED2K 或 BT 磁力链接都不会和自动数据冲突。改完提交并推送即可，GitHub Actions 部署后自动出现在页面上。
+
+> `next.itellyou.cn` 等站点明确禁止脚本抓取，本站不会自动采集；请手动复制合法可用的链接后写入 `manual-links.json`，并在 `provider` 中使用 `itellyou`（ED2K/BT 均适用）。`scripts/check_links.py` 会把这些条目纳入巡检并写回 `status` 与 `last_checked_at`。
 
 ## 字段说明
 
@@ -19,9 +21,9 @@ Windows 和 Linux 的手动数据统一写进 `data/site/manual-links.json`。�
 | `language` | 否 | 语言代码，如 `zh-CN`、`en-US`；不写则挂到该版本所有语言 |
 | `arch` | 否 | 架构，如 `x64`、`arm64`；不写则挂到该版本所有架构 |
 | `provider` | 是 | 来源 ID，参考 `data/site/providers.json`，网盘如 `baidu`、`aliyunpan`、`quark`、`123`、`xunlei`、`uc`，镜像站如 `aliyun`、`tuna`、`ustc`、`official` |
-| `url` | 是 | 下载链接或分享链接，必须是 `http(s)://` 开头 |
+| `url` | 是 | 下载链接或分享链接；`share`/`direct`/`torrent` 用 `http(s)://`，`ed2k` 用 `ed2k://`，`magnet` 用 `magnet:?` |
 | `access_code` | 否 | 网盘提取码，没有就不写 |
-| `link_type` | 否 | `share`（网盘分享页，默认）或 `direct`（直链） |
+| `link_type` | 否 | `share`（网盘分享页，默认）、`direct`（直链）、`ed2k`、`magnet`（BT 磁力）或 `torrent`（.torrent 文件 URL） |
 | `status` | 否 | `active`（默认，可用）、`dead`（失效）、`unchecked`（待检查） |
 | `requires_signin` | 否 | 是否需要登录，网盘一般写 `true` |
 | `speed` | 否 | 标注速度：`fast`、`medium`、`slow`，可不写 |
@@ -105,6 +107,44 @@ Windows Server 2025 标准版/数据中心版、英文、x64 同理，把 `produ
   ]
 }
 ```
+
+### ED2K / BT 磁力链接
+
+`provider` 写 `itellyou`（或你自己新增的 P2P 来源），`link_type` 写 `ed2k` / `magnet` / `torrent`：
+
+```json
+{
+  "links": [
+    {
+      "product": "windows-11",
+      "version": "26H2",
+      "edition": "多版本 ISO（消费者版）",
+      "language": "zh-CN",
+      "arch": "x64",
+      "provider": "itellyou",
+      "url": "magnet:?xt=urn:btih:40位或32位infohash&dn=zh-cn_windows_11_consumer_editions_version_26h2_x64_dvd_xxx.iso",
+      "link_type": "magnet",
+      "status": "unchecked",
+      "requires_signin": false,
+      "note": "手动整理自 iTellYou，未自动抓取"
+    },
+    {
+      "product": "windows-11",
+      "version": "26H2",
+      "edition": "多版本 ISO（消费者版）",
+      "language": "zh-CN",
+      "arch": "x64",
+      "provider": "itellyou",
+      "url": "ed2k://|file|zh-cn_windows_11_consumer_editions_version_26h2_x64_dvd_xxx.iso|8984|32位MD4|/",
+      "link_type": "ed2k",
+      "status": "unchecked",
+      "requires_signin": false
+    }
+  ]
+}
+```
+
+巡检说明：ED2K / BT 无法像 HTTP 直链那样用 HEAD 判断做种情况。`scripts/check_links.py` 会校验协议格式、文件大小与哈希字段：格式合法记为 `active`，格式错误记为 `dead`，并更新 `last_checked_at`；不会访问第三方站点。
 
 ## 生效方式
 

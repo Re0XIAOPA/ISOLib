@@ -518,5 +518,15 @@
     "requires_signin": false,
     "homepage": "https://1fichier.com/",
     "note": "法国老牌文件托管，免登录下载，免费用户有等待与限速"
+  },
+  {
+    "id": "itellyou",
+    "name": "iTellYou 原版索引",
+    "short": "iTellYou",
+    "color": "#0ea5e9",
+    "kind": "p2p",
+    "requires_signin": true,
+    "homepage": "https://next.itellyou.cn/",
+    "note": "手动整理的 ED2K / BT 链接；网站禁止脚本抓取，本站不自动采集，仅做格式巡检"
   }
 ]

@@ -1,24 +1,58 @@
 {
   "attrs": {
-    "windows": ["build", "edition", "language", "arch"],
-    "linux": ["edition", "arch"],
-    "office": ["edition", "language", "arch"]
+    "windows": [
+      "build",
+      "edition",
+      "language",
+      "arch"
+    ],
+    "linux": [
+      "edition",
+      "arch"
+    ],
+    "office": [
+      "edition",
+      "language",
+      "arch"
+    ]
   },
   "products": {
-    "arch-linux": ["arch"]
+    "arch-linux": [
+      "arch"
+    ]
   },
-  "alwaysShow": ["build", "edition", "language", "arch"],
+  "alwaysShow": [
+    "build",
+    "edition",
+    "language",
+    "arch"
+  ],
   "labels": {
     "windows": {
-      "build": { "cn": "构建版本", "en": "Build" },
-      "edition": { "cn": "版本类型", "en": "Edition" }
+      "build": {
+        "cn": "构建版本",
+        "en": "Build"
+      },
+      "edition": {
+        "cn": "版本类型",
+        "en": "Edition"
+      }
     },
     "linux": {
-      "edition": { "cn": "镜像类型", "en": "Media" }
+      "edition": {
+        "cn": "镜像类型",
+        "en": "Media"
+      }
     },
     "office": {
-      "build": { "cn": "构建版本", "en": "Build" },
-      "edition": { "cn": "版本类型", "en": "Edition" }
+      "build": {
+        "cn": "构建版本",
+        "en": "Build"
+      },
+      "edition": {
+        "cn": "版本类型",
+        "en": "Edition"
+      }
     }
   },
   "editionNotes": {
@@ -38,40 +72,105 @@
       "cn": "即微软官方所称的“专业中文版”：专业版，仅限中国市场且仅提供简体中文",
       "en": "Microsoft Pro Chinese Edition: Pro edition, China only and Simplified Chinese only"
     },
-    "企业版": { "cn": "企业批量授权版", "en": "Enterprise volume edition" },
+    "企业版": {
+      "cn": "企业批量授权版",
+      "en": "Enterprise volume edition"
+    },
     "专业增强版（批量授权）": {
-      "cn": "含 Word、Excel、PowerPoint、Outlook 等完整组件；用官方 ODT 部署，按 Volume 授权激活",
-      "en": "Full suite with Word, Excel, PowerPoint, Outlook and more; deployed via official ODT and activated with a volume licence"
+      "cn": "批量授权 Volume 版",
+      "en": "Volume licensing edition"
     },
     "标准版（批量授权）": {
       "cn": "不含 Access 与 Publisher 的精简办公套件；用官方 ODT 部署，按 Volume 授权激活",
       "en": "Core Office suite without Access or Publisher; deployed via official ODT and activated with a volume licence"
     },
-    "Live": { "cn": "带桌面环境，可直接试用或安装", "en": "Live desktop image" },
-    "Netinst": { "cn": "网络安装镜像，安装时联网下载软件包", "en": "Network installer" },
-    "DVD": { "cn": "完整安装镜像，可离线安装", "en": "Full DVD installer" },
+    "Live": {
+      "cn": "带桌面环境，可直接试用或安装",
+      "en": "Live desktop image"
+    },
+    "Netinst": {
+      "cn": "网络安装镜像，安装时联网下载软件包",
+      "en": "Network installer"
+    },
+    "DVD": {
+      "cn": "完整安装镜像，可离线安装",
+      "en": "Full DVD installer"
+    },
     "Boot": {
       "cn": "只有网络安装引导程序，安装时联网拉包，体积最小",
       "en": "Network boot image; packages are downloaded during install"
     },
-    "Installer": { "cn": "完整离线安装镜像，工具与软件包都在里面", "en": "Full offline installer with all packages" },
-    "Standard": { "cn": "通用镜像，装完是最小可用系统", "en": "General-purpose image, minimal working system" },
-    "Virtual": { "cn": "针对虚拟机优化，内核精简、启动快", "en": "Tuned for virtual machines" },
-    "Purple": { "cn": "蓝队防守变体，攻击类工具更少", "en": "Blue-team variant with fewer offensive tools" },
-    "Offline": { "cn": "离线安装镜像，不联网也能装完", "en": "Offline installer, no network needed" },
-    "Online": { "cn": "联网安装镜像，体积小、按需装包", "en": "Network installer, fetches packages during setup" },
-    "Community": { "cn": "社区版镜像", "en": "Community edition" },
-    "Everything": { "cn": "全量软件包镜像，体积最大、组件最全", "en": "Everything image with the full package set" }
+    "Installer": {
+      "cn": "完整离线安装镜像，工具与软件包都在里面",
+      "en": "Full offline installer with all packages"
+    },
+    "Standard": {
+      "cn": "通用镜像，装完是最小可用系统",
+      "en": "General-purpose image, minimal working system"
+    },
+    "Virtual": {
+      "cn": "针对虚拟机优化，内核精简、启动快",
+      "en": "Tuned for virtual machines"
+    },
+    "Purple": {
+      "cn": "蓝队防守变体，攻击类工具更少",
+      "en": "Blue-team variant with fewer offensive tools"
+    },
+    "Offline": {
+      "cn": "离线安装镜像，不联网也能装完",
+      "en": "Offline installer, no network needed"
+    },
+    "Online": {
+      "cn": "联网安装镜像，体积小、按需装包",
+      "en": "Network installer, fetches packages during setup"
+    },
+    "Community": {
+      "cn": "社区版镜像",
+      "en": "Community edition"
+    },
+    "Everything": {
+      "cn": "全量软件包镜像，体积最大、组件最全",
+      "en": "Everything image with the full package set"
+    },
+    "Microsoft 365 Apps（ODT 部署）": {
+      "cn": "订阅制 Click-to-Run，跟随官方更新通道",
+      "en": "Subscription Click-to-Run; follows official update channels"
+    },
+    "专业增强版（零售）": {
+      "cn": "零售授权，使用当前通道",
+      "en": "Retail licence; uses the Current channel"
+    }
   },
   "valueLabels": {
     "arch": {
-      "x64": { "cn": "x86-64 (64-bit)", "en": "x86-64 (64-bit)" },
-      "amd64": { "cn": "x86-64 (64-bit)", "en": "x86-64 (64-bit)" },
-      "arm64": { "cn": "ARM64", "en": "ARM64" },
-      "aarch64": { "cn": "ARM64", "en": "ARM64" },
-      "x86": { "cn": "x86 (32-bit)", "en": "x86 (32-bit)" },
-      "i386": { "cn": "x86 (32-bit)", "en": "x86 (32-bit)" },
-      "x86_64": { "cn": "x86-64 (64-bit)", "en": "x86-64 (64-bit)" }
+      "x64": {
+        "cn": "x86-64 (64-bit)",
+        "en": "x86-64 (64-bit)"
+      },
+      "amd64": {
+        "cn": "x86-64 (64-bit)",
+        "en": "x86-64 (64-bit)"
+      },
+      "arm64": {
+        "cn": "ARM64",
+        "en": "ARM64"
+      },
+      "aarch64": {
+        "cn": "ARM64",
+        "en": "ARM64"
+      },
+      "x86": {
+        "cn": "x86 (32-bit)",
+        "en": "x86 (32-bit)"
+      },
+      "i386": {
+        "cn": "x86 (32-bit)",
+        "en": "x86 (32-bit)"
+      },
+      "x86_64": {
+        "cn": "x86-64 (64-bit)",
+        "en": "x86-64 (64-bit)"
+      }
     }
   }
 }

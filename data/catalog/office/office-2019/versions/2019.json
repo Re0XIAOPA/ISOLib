@@ -1,0 +1,64 @@
+{
+  "file": "2019",
+  "version": "2019",
+  "build": "16.0",
+  "channel": "LTSC",
+  "support_status": "discontinued",
+  "release_date": "2018-09-24",
+  "eol": "2025-10-14",
+  "variants": [
+    {
+      "id": "office2019-proplus-zh-cn-x64",
+      "edition": "专业增强版（批量授权）",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "x64",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/2019",
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。",
+      "links": [],
+      "latest": true
+    },
+    {
+      "id": "office2019-proplus-zh-cn-x86",
+      "edition": "专业增强版（批量授权）",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "arch": "x86",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/2019",
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。",
+      "links": []
+    },
+    {
+      "id": "office2019-proplus-en-us-x64",
+      "edition": "专业增强版（批量授权）",
+      "language": "en-US",
+      "language_name": "English (US)",
+      "arch": "x64",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/2019",
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。",
+      "links": []
+    },
+    {
+      "id": "office2019-proplus-en-us-x86",
+      "edition": "专业增强版（批量授权）",
+      "language": "en-US",
+      "language_name": "English (US)",
+      "arch": "x86",
+      "filename": "officedeploymenttool.exe",
+      "size_bytes": 0,
+      "sha256": null,
+      "official_url": "https://learn.microsoft.com/office/2019",
+      "notes": "通过微软官方 ODT 部署；实际直链文件名、体积与 SHA-256 由 data/site/office-official.json 自动刷新。",
+      "links": []
+    }
+  ]
+}

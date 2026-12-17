@@ -1,0 +1,58 @@
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { getReleaseLinks, getReleaseVaultToken, releases } from "../lib/data";
+import { encryptVault, mirrorVaultToken } from "../lib/vault-token";
+import type { ReleaseVault, VaultMirrorRegistry } from "../lib/vault-shared";
+
+/**
+ * 构建期生成加密的按需下载数据：
+ *   public/vault/<token>.dat  每个 release 一个分片，仅含该 release 的 linkId -> url
+ *   public/vault/<mirrors>.dat 镜像站注册表模板（避免把站点域名和前缀写进 JS）
+ *
+ * 使用 .dat 而非 .bin：部分用户装有 IDM 等下载器扩展，会拦截 .bin 请求导致 fetch 拿不到内容。
+ * 文件名 token 由密钥 + release id + URL 列表内容哈希派生，URL 更新后自动换名并使用 no-store 拉取。
+ */
+
+const ROOT = process.cwd();
+const OUT_DIR = path.join(ROOT, "public", "vault");
+const MIRRORS_FILE = path.join(ROOT, "data", "site", "mirrors.json");
+
+rmSync(OUT_DIR, { recursive: true, force: true });
+mkdirSync(OUT_DIR, { recursive: true });
+
+let fileCount = 0;
+let rawBytes = 0;
+let packedBytes = 0;
+
+for (const release of releases) {
+  const links = getReleaseLinks(release.id);
+  if (!links.length) continue;
+  const payload: ReleaseVault = {};
+  for (const link of links) payload[link.id] = link.url;
+  const json = JSON.stringify(payload);
+  const token = getReleaseVaultToken(release.id);
+  const packed = encryptVault(token, json);
+  writeFileSync(path.join(OUT_DIR, `${token}.dat`), packed);
+  fileCount += 1;
+  rawBytes += Buffer.byteLength(json, "utf8");
+  packedBytes += packed.byteLength;
+}
+
+const mirrorsRaw = JSON.parse(readFileSync(MIRRORS_FILE, "utf8")) as VaultMirrorRegistry & {
+  updated?: string;
+};
+const mirrorsPayload: VaultMirrorRegistry = {
+  regions: mirrorsRaw.regions ?? [],
+  sites: mirrorsRaw.sites ?? [],
+};
+const mirrorsJson = JSON.stringify(mirrorsPayload);
+const mirrorsPacked = encryptVault(mirrorVaultToken(), mirrorsJson);
+writeFileSync(path.join(OUT_DIR, `${mirrorVaultToken()}.dat`), mirrorsPacked);
+fileCount += 1;
+rawBytes += Buffer.byteLength(mirrorsJson, "utf8");
+packedBytes += mirrorsPacked.byteLength;
+
+console.log(
+  `vault: ${fileCount} 个加密分片（${releases.length} 个 release + 镜像注册表），` +
+    `${(rawBytes / 1024).toFixed(1)} KB → ${(packedBytes / 1024).toFixed(1)} KB`,
+);

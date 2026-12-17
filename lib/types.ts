@@ -3,8 +3,8 @@ export type Family = "windows" | "linux" | "office";
 export type SupportStatus = "supported" | "discontinued";
 export type Channel = "GAC" | "LTSC" | "LTS" | "Interim" | "Stable" | "Oldstable" | "Rolling";
 export type LinkStatus = "active" | "dead" | "unchecked";
-export type LinkType = "share" | "direct";
-export type ProviderKind = "pansite" | "mirror" | "official";
+export type LinkType = "share" | "direct" | "magnet" | "ed2k" | "torrent";
+export type ProviderKind = "pansite" | "mirror" | "official" | "p2p";
 
 export interface Product {
   slug: string;

@@ -43,7 +43,7 @@ data/
 | `id` | 全局唯一，建议 `{release_id}-{provider}` |
 | `provider` | 必须是 `data/site/providers.json` 里存在的 id |
 | `url` | 分享页或直链 |
-| `link_type` | `share` / `direct` |
+| `link_type` | `share` / `direct` / `ed2k` / `magnet`（BT 磁力） / `torrent`（.torrent 文件 URL） |
 | `speed` | `fast` / `medium` / `slow`，仅作展示参考，可填 `null` |
 | `access_code` | 提取码，没有填 `null` |
 | `status` | `active` 可用 / `unchecked` 待巡检 / `dead` 已失效 |

@@ -76,7 +76,16 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
       key: "mirrors",
       title: dict.status.mirrorTitle,
       note: dict.status.mirrorNote,
-      rows: providerRows.filter((row) => row.kind !== "pansite"),
+      rows: providerRows.filter((row) => row.kind === "mirror" || row.kind === "official"),
+    },
+    {
+      key: "p2p",
+      title: locale === "cn" ? "P2P 来源（ED2K / BT）" : "P2P sources (ED2K / BT)",
+      note:
+        locale === "cn"
+          ? "ED2K 与磁力链接无法通过 HTTP 探测真实做种情况；巡检只校验协议格式、文件大小与哈希字段是否合法。"
+          : "ED2K and magnet availability cannot be probed over HTTP; the check validates protocol syntax, size and hash fields only.",
+      rows: providerRows.filter((row) => row.kind === "p2p"),
     },
     {
       key: "cloud",

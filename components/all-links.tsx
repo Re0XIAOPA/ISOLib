@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { editionLabel, t, type Locale } from "@/lib/i18n";
+import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import { ProductMark } from "./product-icon";
 
 export type AllLink = {
@@ -12,7 +13,7 @@ export type AllLink = {
   provider: string;
   providerName: string;
   status: "active" | "unchecked" | "dead";
-  url: string;
+  linkType?: string;
   accessCode?: string | null;
   signin: boolean;
 };
@@ -31,6 +32,7 @@ export type AllRelease = {
   sha: string | null;
   shaLabel: string;
   href: string;
+  vaultToken: string;
   links: AllLink[];
 };
 
@@ -45,8 +47,28 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
   const dict = t(locale);
   const [selected, setSelected] = useState<string>("README");
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [vaults, setVaults] = useState<Record<string, Record<string, string>>>({});
+  const [failed, setFailed] = useState<Record<string, boolean>>({});
 
   const visible = selected === "README" ? [] : groups.filter((group) => group.slug === selected);
+
+  const ensureVault = async (release: AllRelease) => {
+    if (vaults[release.id]) return vaults[release.id];
+    try {
+      const map = await loadReleaseVault(release.vaultToken);
+      setVaults((prev) => ({ ...prev, [release.id]: map }));
+      return map;
+    } catch {
+      setFailed((prev) => ({ ...prev, [release.id]: true }));
+      return null;
+    }
+  };
+
+  const openLink = async (release: AllRelease, linkId: string) => {
+    const map = vaults[release.id] ?? (await ensureVault(release));
+    const url = map?.[linkId];
+    if (url) openVaultUrl(url);
+  };
 
   const toggleOpen = (id: string) => {
     setOpen((prev) => {
@@ -55,6 +77,8 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
         next.delete(id);
       } else {
         next.add(id);
+        const release = groups.flatMap((g) => g.releases).find((r) => r.id === id);
+        if (release && !vaults[id]) void ensureVault(release);
       }
       return next;
     });
@@ -170,13 +194,12 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                   <div className="border-t border-amethyst-100 px-4 pb-5 pt-4 sm:px-5">
                     <div className="flex flex-wrap gap-2">
                       {release.links.map((link) => (
-                        <a
+                        <button
                           key={link.id}
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          type="button"
+                          onClick={() => void openLink(release, link.id)}
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
+                            "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
                             link.status === "active"
                               ? "bg-amethyst-600 text-white"
                               : link.status === "unchecked"
@@ -186,11 +209,23 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                         >
                           <Download className="size-3.5" />
                           {link.providerName}
+                          {link.linkType === "ed2k"
+                            ? " · ED2K"
+                            : link.linkType === "magnet"
+                              ? " · BT 磁力"
+                              : link.linkType === "torrent"
+                                ? " · BT 种子"
+                                : ""}
                           {link.signin ? <KeyRound className="size-3 opacity-80" /> : null}
-                        </a>
+                        </button>
                       ))}
                       {release.links.length === 0 ? (
                         <span className="text-[0.8125rem] text-ink-400">{dict.status.noLinks}</span>
+                      ) : null}
+                      {failed[release.id] ? (
+                        <span className="text-[0.8125rem] text-rose-600">
+                          {locale === "cn" ? "下载地址解密失败，请刷新重试" : "Could not decrypt links. Please refresh."}
+                        </span>
                       ) : null}
                     </div>
 

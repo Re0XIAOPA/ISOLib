@@ -1,0 +1,23 @@
+{
+  "slug": "microsoft-365",
+  "family": "office",
+  "name": "Microsoft 365",
+  "short_name": "Microsoft 365",
+  "vendor": "Microsoft",
+  "official_url": "https://www.microsoft.com/microsoft-365",
+  "accent": "#d83b01",
+  "mark": "365",
+  "featured": true,
+  "tags": [
+    "订阅制",
+    "办公套件",
+    "ODT"
+  ],
+  "tagline": "订阅制 Click-to-Run 办公套件，持续跟随微软官方更新通道",
+  "tagline_en": "Subscription Click-to-Run office suite that follows Microsoft's official update channels",
+  "description": "Microsoft 365 采用订阅制 Click-to-Run 分发，包含 Word、Excel、PowerPoint、Outlook 等组件。微软不提供公开的完整 ISO 直链，请先下载官方 ODT，再用微软 Config.Office 或 Product ID 生成 configuration.xml，由 ODT 从微软 CDN 拉取并安装对应版本。",
+  "description_en": "Microsoft 365 is delivered as a subscription Click-to-Run suite with Word, Excel, PowerPoint, Outlook and more. Microsoft publishes no public full-ISO links: download the official ODT, build configuration.xml with Microsoft Config.Office or a Product ID, and let ODT pull the payload from Microsoft's CDN.",
+  "cadence": "订阅制，跟随 Current / Enterprise 通道",
+  "cadence_en": "Subscription; follows Current / Enterprise channels",
+  "order": 7
+}

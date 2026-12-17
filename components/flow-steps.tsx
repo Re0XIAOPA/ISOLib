@@ -6,22 +6,25 @@ import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
 import flowConfigRaw from "@/data/site/flow.json";
-import mirrorsRaw from "@/data/site/mirrors.json";
 import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
 import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
+import { loadMirrorRegistry, loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
+import type { VaultMirrorRegistry } from "@/lib/vault-shared";
 
 export type FlowLink = {
   id: string;
   provider: string;
   providerName: string;
-  /** 网盘 / 镜像站 / 官方直链，决定按钮下方写 “服务” 还是 “Server” */
-  kind: "pansite" | "mirror" | "official";
-  url: string;
+  /** 网盘 / 镜像站 / 官方直链 / P2P（ED2K、BT），决定按钮下方写 “服务” 还是 “Server” */
+  kind: "pansite" | "mirror" | "official" | "p2p";
+  linkType?: "share" | "direct" | "magnet" | "ed2k" | "torrent";
   accessCode: string | null;
   status: "active" | "dead" | "unchecked";
   requiresSignin: boolean;
   note: string;
 };
+
+type ReadyFlowLink = FlowLink & { url: string };
 
 export type FlowRelease = {
   id: string;
@@ -41,9 +44,9 @@ export type FlowRelease = {
   supportStatus: "supported" | "discontinued";
   eol: string | null;
   releaseDate: string;
-  official: string;
   notes?: string;
   href: string;
+  vaultToken: string;
   links: FlowLink[];
 };
 
@@ -232,40 +235,43 @@ function buildDate(locale: Locale, releaseDate: string): string {
 }
 
 /** 镜像站注册表：每个站记录自己确实提供的 ISO 目录，避免给出死链（由 scripts/probe_mirrors.py 实测生成） */
-type MirrorSite = {
-  id: string;
-  name: { cn: string; en: string };
-  host: string;
-  region: string;
-  priority: number;
-  prefixes: string[];
-};
+type MirrorSite = VaultMirrorRegistry["sites"][number];
+type MirrorRegistry = VaultMirrorRegistry;
 
-type MirrorRegistry = {
-  regions: { id: string; cn: string; en: string }[];
-  sites: MirrorSite[];
-};
-
-const mirrorRegistry = mirrorsRaw as unknown as MirrorRegistry;
-
-/** 一条可选下载源：数据里的原始直链 + 按注册表补出来的镜像入口 */
-type Source = FlowLink & {
+/** 一条可选下载源：解密后的原始直链 + 按注册表补出来的镜像入口 */
+type Source = ReadyFlowLink & {
   host: string;
   region: string;
   priority: number;
 };
 
-function buildSources(links: FlowLink[], locale: Locale): Source[] {
+function buildSources(
+  links: ReadyFlowLink[],
+  locale: Locale,
+  mirrorRegistry: VaultMirrorRegistry,
+): Source[] {
   const sites = mirrorRegistry.sites;
   const byId = new Map(sites.map((site) => [site.id, site]));
   const out: Source[] = [];
   for (const link of links) {
     const site = byId.get(link.provider);
+    const p2pLabel =
+      link.linkType === "ed2k" ? "ED2K" : link.linkType === "torrent" ? "BT 种子" : "BT 磁力";
     out.push({
       ...link,
-      host: link.kind === "pansite" ? link.providerName : urlHost(link.url),
-      region: link.kind === "pansite" ? "drive" : (site?.region ?? (link.kind === "official" ? "official" : "cn-cloud")),
-      priority: link.kind === "official" ? 0 : (site?.priority ?? 5),
+      host:
+        link.kind === "pansite"
+          ? link.providerName
+          : link.kind === "p2p"
+            ? `${link.providerName} · ${p2pLabel}`
+            : urlHost(link.url),
+      region:
+        link.kind === "pansite"
+          ? "drive"
+          : link.kind === "p2p"
+            ? "p2p"
+            : (site?.region ?? (link.kind === "official" ? "official" : "cn-cloud")),
+      priority: link.kind === "official" ? 0 : link.kind === "p2p" ? 4 : (site?.priority ?? 5),
     });
   }
   const template = links.find((link) => link.kind !== "pansite" && /^https?:/i.test(link.url));
@@ -330,6 +336,7 @@ function msText(ms: number | null | undefined, timeout: string): string {
 /** 下载服务器：写在 “Server：” 后面的一小段可点文字，点开先给常用几个，想看全部再展开抽屉 */
 function ServerPicker({
   labels,
+  registry,
   sources,
   activeId,
   bestId,
@@ -345,6 +352,7 @@ function ServerPicker({
     mirror: string;
     official: string;
     drive: string;
+    p2p: string;
     all: string;
     more: string;
     measuring: string;
@@ -352,6 +360,7 @@ function ServerPicker({
     search: string;
     foot: string;
   };
+  registry: MirrorRegistry;
   sources: Source[];
   activeId: string;
   bestId: string | null;
@@ -397,7 +406,13 @@ function ServerPicker({
   }, [sheet]);
 
   const kindText = (item: Source) =>
-    item.kind === "pansite" ? labels.drive : item.kind === "mirror" ? labels.mirror : labels.official;
+    item.kind === "pansite"
+      ? labels.drive
+      : item.kind === "p2p"
+        ? labels.p2p
+        : item.kind === "mirror"
+          ? labels.mirror
+          : labels.official;
 
   const ranked = useMemo(() => {
     return sources
@@ -422,23 +437,25 @@ function ServerPicker({
       if (!keyword) return true;
       return [item.host, item.providerName].join(" ").toLowerCase().includes(keyword);
     });
-    const order = [...mirrorRegistry.regions.map((r) => r.id), "drive", "official"];
+    const order = [...registry.regions.map((r) => r.id), "drive", "p2p", "official"];
     return order
       .map((id) => ({
         id,
         label:
           id === "drive"
             ? labels.drive
-            : id === "official"
-              ? labels.official
-              : (() => {
-                  const region = mirrorRegistry.regions.find((r) => r.id === id);
-                  return region ? region.cn : id;
-                })(),
+            : id === "p2p"
+              ? labels.p2p
+              : id === "official"
+                ? labels.official
+                : (() => {
+                    const region = registry.regions.find((r) => r.id === id);
+                    return region ? region.cn : id;
+                  })(),
         items: list.filter((item) => item.region === id),
       }))
       .filter((group) => group.items.length);
-  }, [ranked, q, labels.drive, labels.official]);
+  }, [ranked, q, labels.drive, labels.official, labels.p2p, registry.regions]);
 
   const row = (item: Source, onSelect: () => void) => (
     <button
@@ -623,7 +640,6 @@ function Dropdown({
           role="listbox"
           aria-label={label}
         >
-          <p className="dropdown-head">{placeholder}</p>
           <div className="dropdown-list">
             {options.map((item) => (
               <button
@@ -653,12 +669,15 @@ export function FlowSteps({
   locale,
   families,
   products,
+  mirrorToken,
 }: {
   locale: Locale;
   families: FlowFamily[];
   products: FlowProduct[];
+  mirrorToken: string;
 }) {
   const dict = t(locale);
+  const [mirrorRegistry, setMirrorRegistry] = useState<MirrorRegistry | null>(null);
   const [family, setFamily] = useState<string | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
   const [vkey, setVkey] = useState<string | null>(null);
@@ -670,6 +689,11 @@ export function FlowSteps({
   const [msMap, setMsMap] = useState<Record<string, number | null>>({});
   const [probing, setProbing] = useState(false);
   const [probeTick, setProbeTick] = useState(0);
+  const [vaultState, setVaultState] = useState<{
+    token: string;
+    urls: Record<string, string>;
+  } | null>(null);
+  const [vaultError, setVaultError] = useState(false);
 
   const stageRefs = useRef<Record<string, HTMLElement | null>>({});
   const lastScroll = useRef(-1);
@@ -836,8 +860,66 @@ export function FlowSteps({
     setPicks({});
   }
 
+  // 镜像站模板与下载地址都以加密分片下发，进入页面后再解密，源码/HTML 中不出现明文地址。
+  useEffect(() => {
+    let alive = true;
+    loadMirrorRegistry(mirrorToken)
+      .then((registry) => {
+        if (alive) setMirrorRegistry(registry);
+      })
+      .catch(() => {
+        // 镜像模板解密失败时仍保留数据里的原始直链，不影响下载
+        if (alive) setMirrorRegistry({ regions: [], sites: [] });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [mirrorToken]);
+
+  const activeVaultToken = release?.vaultToken ?? null;
+  const vaultUrls =
+    release && vaultState?.token === activeVaultToken ? vaultState.urls : null;
+
+  useEffect(() => {
+    if (!activeVaultToken) {
+      setVaultState(null);
+      setVaultError(false);
+      return;
+    }
+    let alive = true;
+    setVaultError(false);
+    loadReleaseVault(activeVaultToken)
+      .then((urls) => {
+        if (alive) setVaultState({ token: activeVaultToken, urls });
+      })
+      .catch(() => {
+        if (alive) {
+          setVaultState(null);
+          setVaultError(true);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [activeVaultToken]);
+
+  const releaseLinks = useMemo<ReadyFlowLink[]>(() => {
+    if (!release || !vaultUrls) return [];
+    return release.links
+      .map((link) => ({ ...link, url: vaultUrls[link.id] ?? "" }))
+      .filter((link) => Boolean(link.url));
+  }, [release, vaultUrls]);
+
   // 下载源：数据里的原始直链 + 注册表里所有提供该 ISO 目录的镜像站
-  const sources = useMemo(() => buildSources(release?.links ?? [], locale), [release, locale]);
+  const sources = useMemo(
+    () =>
+      release && mirrorRegistry
+        ? buildSources(releaseLinks, locale, mirrorRegistry)
+        : [],
+    [release, releaseLinks, locale, mirrorRegistry],
+  );
+  const sourcesLoading = Boolean(release) && !vaultError && !vaultUrls;
+  const mirrorFallback: MirrorRegistry = mirrorRegistry ?? { regions: [], sites: [] };
 
   // 进到下载步骤 / 点“重新测速”时，对每个源发一次 HEAD，按往返时间排最快的那条，结果只放内存不写死
   useEffect(() => {
@@ -1205,21 +1287,30 @@ export function FlowSteps({
             </dl>
 
             <div className="dl-body">
-              {sources.length ? (
+              {vaultError ? (
+                <p className="dl-empty">
+                  {locale === "cn"
+                    ? "下载数据解密失败，请刷新页面重试。"
+                    : "Could not decrypt download data. Please refresh and try again."}
+                </p>
+              ) : sourcesLoading ? (
+                <p className="dl-empty">
+                  {locale === "cn" ? "正在解密下载源…" : "Decrypting download sources…"}
+                </p>
+              ) : sources.length ? (
                 <>
                   <div className="dl-center">
                     {activeSource && activeSource.status !== "dead" ? (
-                      <a
-                        href={activeSource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
                         className="dl-btn"
+                        onClick={() => openVaultUrl(activeSource.url)}
                       >
                         <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
                         <span className="dl-file">
                           {release.filename || (locale === "cn" ? "前往官方下载页" : "Open official download page")}
                         </span>
-                      </a>
+                      </button>
                     ) : (
                       <span className="dl-btn" data-dead="true">
                         <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
@@ -1236,11 +1327,12 @@ export function FlowSteps({
                       <ServerPicker
                         labels={{
                           prefix: activeSource.kind === "pansite" ? dict.flow.service : dict.flow.server,
-                          title: locale === "cn" ? "切换下载服务器" : "Switch download server",
+                          title: locale === "cn" ? "切换下载来源" : "Switch download source",
                           fastest: locale === "cn" ? "最快" : "Fastest",
                           mirror: locale === "cn" ? "镜像" : "Mirror",
                           official: locale === "cn" ? "官方" : "Official",
                           drive: locale === "cn" ? "网盘" : "Drive",
+                          p2p: locale === "cn" ? "ED2K / BT" : "ED2K / BT",
                           all: locale === "cn" ? "全部镜像共 {n} 个" : "All {n} mirrors",
                           more: locale === "cn" ? "重新测速" : "Re-measure",
                           measuring: locale === "cn" ? "测速中…" : "Measuring…",
@@ -1251,6 +1343,7 @@ export function FlowSteps({
                               ? "延迟是本机对各站发 HEAD 的往返实测，每次进入下载步骤都会重测，没有写死。"
                               : "Latency is measured live from this device with HEAD requests, re-run on every download step.",
                         }}
+                        registry={mirrorFallback}
                         sources={sources}
                         activeId={activeSource.id}
                         bestId={bestId}

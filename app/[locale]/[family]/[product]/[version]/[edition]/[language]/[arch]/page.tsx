@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, Download, TriangleAlert } from "lucide-react";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import {
   findReleaseByRoute,
   formatBytes,
   formatDate,
-  getLinkGroups,
   getProduct,
   getProductReleases,
   getReleaseLinks,
+  getReleaseVaultToken,
   localizedProduct,
   providerLabel,
   releasePath,
@@ -19,7 +19,7 @@ import {
 import { editionLabel, familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { CopyButton } from "@/components/copy-button";
-import { ProviderIcon } from "@/components/provider-icon";
+import { ReleaseSources, type ReleaseSourceLink } from "@/components/release-sources";
 import { absoluteUrl } from "@/lib/utils";
 
 // 静态导出只接受已生成的镜像地址；失效或无链接地址直接 404，不在 dev 中抛 500。
@@ -102,8 +102,32 @@ export default async function ReleasePage({
   if (!product || product.family !== route.family) notFound();
 
   const local = localizedProduct(product, locale);
-  const groups = getLinkGroups(release.id);
   const allLinks = getReleaseLinks(release.id);
+  const directLinks: ReleaseSourceLink[] = allLinks
+    .filter((link) => !link.requires_signin)
+    .map((link) => ({
+      id: link.id,
+      provider: link.provider,
+      providerName: providerLabel(link.provider, locale),
+      linkType: link.link_type,
+      status: link.status,
+      requiresSignin: link.requires_signin,
+      note: link.note,
+      accessCode: link.access_code,
+    }));
+  const signinLinks: ReleaseSourceLink[] = allLinks
+    .filter((link) => link.requires_signin)
+    .map((link) => ({
+      id: link.id,
+      provider: link.provider,
+      providerName: providerLabel(link.provider, locale),
+      linkType: link.link_type,
+      status: link.status,
+      requiresSignin: link.requires_signin,
+      note: link.note,
+      accessCode: link.access_code,
+    }));
+  const vaultToken = getReleaseVaultToken(release.id);
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
   // 同一版本 / 版本类型 / 架构下的所有语言入口：语言只影响页面文字，不应影响可选下载语言
   const languageChoices = Array.from(
@@ -151,62 +175,9 @@ export default async function ReleasePage({
     operatingSystem: product.family === "office" ? "Windows" : local.name,
     softwareVersion: versionLabel(locale, release.version),
     fileSize: formatBytes(release.size_bytes),
-    downloadUrl:
-      allLinks.find((l) => l.status === "active" && !l.requires_signin)?.url ??
-      allLinks.find((l) => l.status === "active")?.url,
     offers: { "@type": "Offer", price: "0", priceCurrency: "CNY" },
     url: absoluteUrl(localeHref(locale, path)),
   };
-
-  const linkRow = (link: (typeof groups.direct)[number]) => (
-    <div
-      key={link.id}
-      className={`source-row ${link.status === "dead" ? "is-dead" : ""}`}
-    >
-      <span className="source-icon" aria-hidden="true">
-        {link.requires_signin ? (
-          <ProviderIcon provider={link.provider} className="size-[1.15rem]" />
-        ) : (
-          <Download className="size-[1.15rem]" strokeWidth={2.2} />
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[1rem] font-semibold leading-6 text-ink-900">
-            {providerLabel(link.provider, locale)}
-          </span>
-          <span className="source-status" data-status={link.status}>
-            {statusNames[locale][link.status]}
-          </span>
-          {link.requires_signin ? (
-            <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
-              {dict.flow.signin}
-            </span>
-          ) : null}
-        </span>
-        {link.access_code ? (
-          <span className="mt-0.5 block text-[12.5px] text-ink-400">
-            {dict.flow.accessCode(link.access_code)}
-          </span>
-        ) : locale === "cn" && link.note ? (
-          <span className="mt-0.5 block truncate text-[12.5px] text-ink-400">{link.note}</span>
-        ) : null}
-      </span>
-      {link.status === "dead" ? (
-        <span className="shrink-0 text-[13px] font-medium text-ink-400">{dict.flow.dead}</span>
-      ) : (
-        <a
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="source-download-btn"
-        >
-          <Download className="size-4" strokeWidth={2.2} />
-          {dict.flow.download}
-        </a>
-      )}
-    </div>
-  );
 
   return (
     <>
@@ -379,26 +350,12 @@ export default async function ReleasePage({
             ) : null}
           </dl>
 
-          <div className="border-t border-amethyst-100 pt-4">
-            <p className="text-[1rem] font-bold text-amethyst-600">
-              {dict.release.freeSources(groups.direct.length)}
-            </p>
-            <div className="source-list mt-3">{groups.direct.map(linkRow)}</div>
-
-            {groups.signin.length ? (
-              <>
-                <p className="mt-6 text-[0.8125rem] font-semibold text-amethyst-600">
-                  {dict.release.memberSources(groups.signin.length)}
-                </p>
-                <div className="source-list mt-3">{groups.signin.map(linkRow)}</div>
-              </>
-            ) : null}
-
-            <details className="status-note mt-5">
-              <summary>{dict.release.statusNoteTitle}</summary>
-              <p>{dict.release.statusNote}</p>
-            </details>
-          </div>
+          <ReleaseSources
+            locale={locale}
+            vaultToken={vaultToken}
+            directLinks={directLinks}
+            signinLinks={signinLinks}
+          />
         </div>
 
         <div className="mt-5 rounded-xl border border-amethyst-100 bg-amethyst-50/60 px-5 py-4">

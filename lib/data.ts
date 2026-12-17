@@ -16,6 +16,7 @@ import type {
   SupportStatus,
 } from "./types";
 import { editionLabel, familyText, languageLabel, localeHref, providerNames, type Locale } from "./i18n";
+import { vaultTokenForRelease } from "./vault-token";
 
 const DATA_ROOT = path.join(process.cwd(), "data");
 const CATALOG_ROOT = path.join(DATA_ROOT, "catalog");
@@ -634,7 +635,7 @@ type ManualLinkEntry = {
   provider?: string;
   url?: string;
   access_code?: string | null;
-  link_type?: "share" | "direct";
+  link_type?: "share" | "direct" | "magnet" | "ed2k" | "torrent";
   status?: "active" | "dead" | "unchecked";
   requires_signin?: boolean;
   speed?: "fast" | "medium" | "slow";
@@ -649,9 +650,14 @@ if (statSync(manualLinksPath, { throwIfNoEntry: false })) {
   const manualIds = new Set(linkList.map((l) => l.id));
   manualEntries.forEach((entry, index) => {
     if (!entry || !entry.product || !entry.version || !entry.provider || !entry.url) return;
-    if (!/^https?:\/\//i.test(entry.url)) return;
     const linkType = entry.link_type ?? "share";
-    if (linkType !== "share" && linkType !== "direct") return;
+    if (linkType === "ed2k") {
+      if (!/^ed2k:\/\//i.test(entry.url)) return;
+    } else if (linkType === "magnet") {
+      if (!/^magnet:\?/i.test(entry.url)) return;
+    } else if (!/^https?:\/\//i.test(entry.url)) {
+      return;
+    }
     const status = entry.status ?? "active";
     if (status !== "active" && status !== "dead" && status !== "unchecked") return;
     const wantedVersion = versionKey(entry.version);
@@ -750,6 +756,15 @@ export function getReleaseLinks(releaseId: string): Link[] {
   return (linksByRelease[releaseId] ?? []).slice().sort((a, b) => {
     return order.indexOf(a.provider) - order.indexOf(b.provider);
   });
+}
+
+/**
+ * 单个 release 的加密下载分片文件名（不含扩展名）。
+ * token 由 release id + 全部下载 URL 派生：数据刷新后文件名同步变化，避免浏览器拿到旧缓存。
+ */
+export function getReleaseVaultToken(releaseId: string): string {
+  const urls = (linksByRelease[releaseId] ?? []).map((link) => link.url);
+  return vaultTokenForRelease(releaseId, urls);
 }
 
 export interface LinkGroups {

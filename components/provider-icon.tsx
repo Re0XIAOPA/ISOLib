@@ -9,11 +9,13 @@ import {
   Globe,
   HardDrive,
   Link2,
+  Share2,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
 const iconMap: Record<string, ComponentType<{ className?: string; strokeWidth?: number }>> = {
   official: Globe,
+  itellyou: Share2,
   "123": Cloud,
   quark: CloudDownload,
   baidu: FolderDown,

@@ -1,0 +1,23 @@
+{
+  "slug": "office-2019",
+  "family": "office",
+  "name": "Office 2019",
+  "short_name": "Office 2019",
+  "vendor": "Microsoft",
+  "official_url": "https://learn.microsoft.com/office/2019",
+  "accent": "#c43e1c",
+  "mark": "O19",
+  "featured": false,
+  "tags": [
+    "办公套件",
+    "买断制",
+    "已停止支持"
+  ],
+  "tagline": "已停止支持的买断制办公套件，可通过官方 ODT 的 PerpetualVL2019 通道部署",
+  "tagline_en": "End-of-support perpetual Office suite deployable via the official ODT PerpetualVL2019 channel",
+  "description": "Office 2019 已停止支持，微软不再提供公开的完整 ISO 直链。批量授权版使用 PerpetualVL2019 通道，需下载官方 ODT 并配置对应 Product ID（如 ProPlus2019Volume）后从微软 CDN 拉取安装包。",
+  "description_en": "Office 2019 is end of support and Microsoft publishes no public full-ISO links. Volume editions use the PerpetualVL2019 channel: download the official ODT, configure the matching Product ID (for example ProPlus2019Volume), and pull the payload from Microsoft's CDN.",
+  "cadence": "买断制，已停止支持",
+  "cadence_en": "Perpetual licence, end of support",
+  "order": 8
+}
