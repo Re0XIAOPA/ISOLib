@@ -100,19 +100,11 @@ export function ReleaseSources({
   const allLinks = [...directLinks, ...signinLinks].filter(
     (link) => link.status !== "dead",
   );
-  const categories: { key: SourceCategory; label: string }[] = [
-    { key: "official", label: locale === "cn" ? "官方直链" : "Official direct" },
-    { key: "mirror", label: locale === "cn" ? "镜像站" : "Mirrors" },
-    { key: "cloud", label: locale === "cn" ? "云盘 / 网盘" : "Cloud drives" },
-    { key: "index", label: locale === "cn" ? "iTellYou 原版索引" : "iTellYou index" },
-    { key: "p2p", label: locale === "cn" ? "P2P 来源（ED2K / BT）" : "P2P sources (ED2K / BT)" },
-  ];
-  const groups = categories
-    .map((category) => ({
-      ...category,
-      links: allLinks.filter((link) => categoryOf(link) === category.key),
-    }))
-    .filter((group) => group.links.length);
+  // 详情页直接把所有可用来源平铺展示，不再按类别分组收起；失效链接留在巡检页单独列出
+  const categoryOrder: SourceCategory[] = ["official", "mirror", "cloud", "index", "p2p"];
+  const visibleLinks = categoryOrder.flatMap((key) =>
+    allLinks.filter((link) => categoryOf(link) === key),
+  );
 
   const linkRow = (link: ReleaseSourceLink) => {
     const category = categoryOf(link);
@@ -205,15 +197,8 @@ export function ReleaseSources({
 
   return (
     <div className="border-t border-amethyst-100 pt-4">
-      {groups.length ? (
-        groups.map((group, index) => (
-          <div key={group.key} className={index === 0 ? "" : "mt-5"}>
-            <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-              {group.label} · {group.links.length}
-            </p>
-            <div className="source-list mt-2.5">{group.links.map(linkRow)}</div>
-          </div>
-        ))
+      {visibleLinks.length ? (
+        <div className="source-list">{visibleLinks.map(linkRow)}</div>
       ) : (
         <p className="text-[0.9375rem] text-ink-400">
           {locale === "cn" ? "暂未登记下载来源。" : "No download sources recorded yet."}

@@ -67,7 +67,7 @@ export function ToolDetailFlow({
           <p className="step-hint">
             {locale === "cn" ? "选择需要下载的工具架构。" : "Choose the architecture you need."}
           </p>
-          <div className="stage-body mx-auto w-full max-w-[720px] space-y-2.5">
+          <div className="stage-body mx-auto w-full max-w-full space-y-2.5">
             {archs.map((value) => (
               <button
                 key={value}
@@ -93,7 +93,7 @@ export function ToolDetailFlow({
           </div>
           <h2 className="step-title">{variantTitle}</h2>
           <p className="step-hint">{variantHint}</p>
-          <div className="stage-body mx-auto w-full max-w-[720px] space-y-2.5">
+          <div className="stage-body mx-auto w-full max-w-full space-y-2.5">
             {variants.map((item) => (
               <button
                 key={item.key}
@@ -124,7 +124,7 @@ export function ToolDetailFlow({
         <h2 className="step-title">{downloadTitle}</h2>
         <p className="step-hint">{hint}</p>
 
-        <div className="stage-body mx-auto w-full max-w-[720px] space-y-4">
+        <div className="stage-body mx-auto w-full max-w-full space-y-4">
           <div className="download-card tool-detail-card">
             {info}
             <div className="tool-download-wrap">

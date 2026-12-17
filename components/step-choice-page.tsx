@@ -3,7 +3,6 @@ import { ChevronRight } from "lucide-react";
 import { localizedProduct } from "@/lib/data";
 import { familyText, localeHref, t, type Locale } from "@/lib/i18n";
 import type { Family, Product } from "@/lib/types";
-import { ProductMark } from "./product-icon";
 
 export type StepCrumb = { label: string; href?: string };
 
@@ -78,9 +77,6 @@ export function StepChoicePage({
       <section className="stage" aria-label={title}>
         <div className="flex justify-center">
           <span className="step-num">{step}</span>
-        </div>
-        <div className="mb-2 flex justify-center">
-          <ProductMark slug={product.slug} family={product.family} className="size-11" />
         </div>
         <h1 className="step-title">{title}</h1>
         {hint ? <p className="step-hint">{hint}</p> : null}

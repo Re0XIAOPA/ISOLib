@@ -397,9 +397,7 @@ export default async function ReleasePage({
             ).map(([label, value]) => (
               <div key={label} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
                 <span className="w-16 shrink-0 text-[12.5px] text-ink-400">{label}</span>
-                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-[12px] text-ink-900">
-                  {value}
-                </code>
+                <code className="verify-cmd">{value}</code>
                 <CopyButton value={value} compact copiedLabel={dict.release.copied} label={`${label} ${dict.release.verifyTitle}`} />
               </div>
             ))}

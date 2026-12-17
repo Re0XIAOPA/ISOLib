@@ -38,6 +38,7 @@ export function ToolProductView({
   const downloadTitle = locale === "cn" ? "下载与使用" : "Download & usage";
   const stepsTitle = locale === "cn" ? "使用步骤" : "How to use";
   const aboutTitle = locale === "cn" ? "工具说明" : "About this tool";
+  const notesTitle = locale === "cn" ? "注意事项" : "Notes";
   const hint =
     locale === "cn"
       ? "选择来源后点击文件名下载；真实下载地址只在点击时从加密分片还原。"
@@ -122,7 +123,7 @@ export function ToolProductView({
   );
 
   const after = (
-    <>
+    <div className="tool-extra-card">
       {data.steps.length ? (
         <details className="fold-panel" key="steps">
           <summary className="fold-summary">
@@ -139,15 +140,6 @@ export function ToolProductView({
         </details>
       ) : null}
 
-      {data.notes ? (
-        <p
-          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.875rem] leading-6 text-amber-800"
-          key="notes"
-        >
-          {data.notes}
-        </p>
-      ) : null}
-
       {local.description ? (
         <details className="fold-panel" key="about">
           <summary className="fold-summary">
@@ -159,7 +151,19 @@ export function ToolProductView({
           </div>
         </details>
       ) : null}
-    </>
+
+      {data.notes ? (
+        <details className="fold-panel fold-panel-note" key="notes">
+          <summary className="fold-summary">
+            <span className="fold-title">{notesTitle}</span>
+            <ChevronDown className="fold-caret" />
+          </summary>
+          <div className="fold-body">
+            <p className="fold-note">{data.notes}</p>
+          </div>
+        </details>
+      ) : null}
+    </div>
   );
 
   return (
@@ -184,9 +188,9 @@ export function ToolProductView({
         }
       />
 
-      <div className="container-flow pb-16 pt-10">
+      <div className="container-detail pb-16 pt-10">
         <nav
-          className="mx-auto mb-6 flex w-full max-w-[720px] flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
+          className="mx-auto mb-6 flex w-full max-w-full flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
         >
           <Link href={localeHref(locale)} className="hover:text-amethyst-500">
