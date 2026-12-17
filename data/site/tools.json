@@ -1,0 +1,887 @@
+{
+  "updated_at": "2026-12-17T10:22:04Z",
+  "tools": [
+    {
+      "slug": "microsoft-activation-scripts",
+      "family": "activation",
+      "order": 1,
+      "name": "Microsoft Activation Scripts (MAS)",
+      "short_name": "MAS",
+      "mark": "MAS",
+      "vendor": "Massgrave",
+      "accent": "#0f766e",
+      "tagline": "开源 Windows / Office 激活脚本",
+      "tagline_en": "Open-source Windows and Office activation scripts",
+      "description": "MAS 是目前社区主流的开源激活脚本合集，支持 HWID、Ohook、TSForge、KMS38 与在线 KMS 等方式，以批处理 / PowerShell 脚本运行，不提供 ISO 镜像形态。版本与下载链接自动从官方 GitHub Releases 同步。",
+      "description_en": "MAS is the most widely used open-source activation script collection, covering HWID, Ohook, TSForge, KMS38 and online KMS. It runs as batch / PowerShell scripts rather than an ISO. Its version and download links are synced automatically from the official GitHub Releases.",
+      "status": "active",
+      "status_label": {
+        "cn": "持续更新",
+        "en": "Actively maintained"
+      },
+      "license": "开源 · GPL-3.0",
+      "license_en": "Open source · GPL-3.0",
+      "repo": "massgravel/Microsoft-Activation-Scripts",
+      "repo_url": "https://github.com/massgravel/Microsoft-Activation-Scripts",
+      "homepage": "https://massgrave.dev/",
+      "release_url": "https://github.com/massgravel/Microsoft-Activation-Scripts/releases/tag/3.14",
+      "download_page": null,
+      "version": "3.14",
+      "tag": "3.14",
+      "published_at": "2026-11-11",
+      "fetched_at": "2026-12-17T10:22:04Z",
+      "auto_update": true,
+      "update_kind": "mas",
+      "links": [
+        {
+          "id": "mas-master-zip",
+          "name": "GitHub 仓库压缩包",
+          "name_en": "GitHub repository archive",
+          "filename": "Microsoft-Activation-Scripts-master.zip",
+          "kind": "github",
+          "homepage": "https://github.com/massgravel/Microsoft-Activation-Scripts",
+          "url": "https://github.com/massgravel/Microsoft-Activation-Scripts/archive/refs/heads/master.zip",
+          "note": "官方仓库 master 分支，始终为最新版",
+          "note_en": "Official master branch archive, always the latest"
+        },
+        {
+          "id": "mas-aio-cmd",
+          "name": "MAS 官方脚本",
+          "name_en": "MAS official script",
+          "filename": "MAS_AIO.cmd",
+          "kind": "official",
+          "homepage": "https://massgrave.dev/",
+          "url": "https://dev.azure.com/massgrave/Microsoft-Activation-Scripts/_apis/git/repositories/Microsoft-Activation-Scripts/items?path=/MAS/All-In-One-Version-KL/MAS_AIO.cmd&download=true",
+          "note": "官方 README 给出的单文件直链，始终为最新脚本",
+          "note_en": "Direct script link from the official README, always latest"
+        }
+      ],
+      "steps": {
+        "cn": [
+          "下载 GitHub 仓库源码包（master.zip）并解压，运行其中的 MAS_AIO.cmd。",
+          "也可以在 PowerShell 中执行官方命令：irm https://get.activated.win | iex。",
+          "按菜单提示选择绿色选项；请仅用于你拥有合法授权的系统与学习场景。"
+        ],
+        "en": [
+          "Download the GitHub repository archive (master.zip), extract it and run MAS_AIO.cmd.",
+          "Alternatively run the official PowerShell command: irm https://get.activated.win | iex.",
+          "Pick a green option from the menu; use it only on systems you are licensed to activate and for learning purposes."
+        ]
+      },
+      "notes": {
+        "cn": "MAS 为开源脚本，无官方 ISO 镜像；第三方修改版可能被植入恶意代码，请只从官方 GitHub 或 massgrave.dev 获取。",
+        "en": "MAS is an open-source script and has no official ISO. Modified third-party copies may contain malware; download only from the official GitHub repository or massgrave.dev."
+      },
+      "tags": [
+        "激活",
+        "开源",
+        "Windows",
+        "Office"
+      ],
+      "tags_en": [
+        "Activation",
+        "Open source",
+        "Windows",
+        "Office"
+      ]
+    },
+    {
+      "slug": "heu-kms-activator",
+      "family": "activation",
+      "order": 2,
+      "name": "HEU KMS Activator",
+      "short_name": "HEU KMS",
+      "mark": "HEU",
+      "vendor": "zbezj",
+      "accent": "#4f46e5",
+      "tagline": "闭源单文件 GUI 激活工具",
+      "tagline_en": "Closed-source single-file GUI activator",
+      "description": "HEU KMS Activator 是闭源单文件 GUI 激活工具，集成数字权利、KMS38、OEM、KMS 与 Ohook 等模式；GitHub Releases 发布 .iso / .rar 压缩包，发布说明中附有可执行文件的校验哈希，版本与下载链接自动同步。",
+      "description_en": "HEU KMS Activator is a closed-source single-file GUI tool bundling digital licence, KMS38, OEM, KMS and Ohook modes. GitHub Releases ships .iso / .rar archives and the release notes include checksums for the executable; version and links are synced automatically.",
+      "status": "active",
+      "status_label": {
+        "cn": "持续更新",
+        "en": "Actively maintained"
+      },
+      "license": "闭源免费软件",
+      "license_en": "Free closed-source software",
+      "repo": "zbezj/HEU_KMS_Activator",
+      "repo_url": "https://github.com/zbezj/HEU_KMS_Activator",
+      "homepage": "https://github.com/zbezj/HEU_KMS_Activator",
+      "release_url": "https://github.com/zbezj/HEU_KMS_Activator/releases/tag/65.0.1",
+      "download_page": null,
+      "version": "65.0.1",
+      "tag": "65.0.1",
+      "published_at": "2026-12-01",
+      "fetched_at": "2026-12-17T10:22:04Z",
+      "auto_update": true,
+      "update_kind": "heu",
+      "links": [
+        {
+          "id": "heu-heu-kms-activator-v65-0-1-iso",
+          "name": "GitHub Releases",
+          "name_en": "GitHub Releases",
+          "filename": "HEU_KMS_Activator_v65.0.1.iso",
+          "size_bytes": 6074368,
+          "kind": "github",
+          "homepage": "https://github.com/zbezj/HEU_KMS_Activator",
+          "url": "https://github.com/zbezj/HEU_KMS_Activator/releases/download/65.0.1/HEU_KMS_Activator_v65.0.1.iso",
+          "note": "GitHub 官方发布资产",
+          "note_en": "Official GitHub release asset"
+        },
+        {
+          "id": "heu-heu-kms-activator-v65-0-1-rar",
+          "name": "GitHub Releases",
+          "name_en": "GitHub Releases",
+          "filename": "HEU_KMS_Activator_v65.0.1.rar",
+          "size_bytes": 5139713,
+          "kind": "github",
+          "homepage": "https://github.com/zbezj/HEU_KMS_Activator",
+          "url": "https://github.com/zbezj/HEU_KMS_Activator/releases/download/65.0.1/HEU_KMS_Activator_v65.0.1.rar",
+          "note": "GitHub 官方发布资产",
+          "note_en": "Official GitHub release asset"
+        }
+      ],
+      "steps": {
+        "cn": [
+          "打开 GitHub Releases，按需下载最新版 .iso 或 .rar 压缩包。",
+          "对照发布说明中的 SHA-256 校验下载文件，然后解压并运行其中的可执行程序。",
+          "按界面提示选择激活方式；请仅用于合法授权场景。"
+        ],
+        "en": [
+          "Open GitHub Releases and download the latest .iso or .rar archive.",
+          "Verify the download against the SHA-256 in the release notes, then extract and run the executable inside.",
+          "Choose an activation mode in the GUI; use it only for legitimately licensed systems."
+        ]
+      },
+      "notes": {
+        "cn": "Release 中的 .iso / .rar 是工具压缩包，不是 Windows / Office 安装镜像；解压后才是单个 exe。",
+        "en": "The .iso / .rar assets are tool archives, not Windows or Office installation images; the executable is inside after extraction."
+      },
+      "tags": [
+        "激活",
+        "KMS",
+        "Windows",
+        "Office"
+      ],
+      "tags_en": [
+        "Activation",
+        "KMS",
+        "Windows",
+        "Office"
+      ]
+    },
+    {
+      "slug": "aact-portable",
+      "family": "activation",
+      "order": 3,
+      "name": "AAct Portable",
+      "short_name": "AAct",
+      "mark": "AAct",
+      "vendor": "Ratiborus",
+      "accent": "#0891b2",
+      "tagline": "轻量免安装 KMS 激活工具",
+      "tagline_en": "Lightweight portable KMS activator",
+      "description": "AAct Portable 是 Ratiborus 制作的轻量 KMS 激活工具，闭源、免安装，通常随 KMS Tools 合集更新与分发，没有官方 GitHub 仓库，因此本站不提供自动抓取直链。",
+      "description_en": "AAct Portable is a lightweight closed-source KMS activator by Ratiborus. It is portable and usually distributed with the KMS Tools collection. There is no official GitHub repository, so this site does not provide an auto-fetched direct link.",
+      "status": "low-frequency",
+      "status_label": {
+        "cn": "低频维护",
+        "en": "Low-frequency updates"
+      },
+      "license": "闭源免费软件",
+      "license_en": "Free closed-source software",
+      "repo": null,
+      "repo_url": null,
+      "homepage": "https://ratiborus.com/",
+      "release_url": null,
+      "download_page": null,
+      "version": "随 KMS Tools 合集",
+      "tag": null,
+      "published_at": null,
+      "fetched_at": null,
+      "auto_update": false,
+      "update_kind": "manual",
+      "links": [],
+      "steps": {
+        "cn": [
+          "前往作者发布渠道获取 Ratiborus KMS Tools 合集。",
+          "解压后运行 AAct Portable（或合集内的 AAct 模块）。",
+          "第三方软件站转载版本可能被修改，下载前请自行确认来源可信。"
+        ],
+        "en": [
+          "Get the Ratiborus KMS Tools collection from the author's release channel.",
+          "Extract it and run AAct Portable (or the AAct module inside the collection).",
+          "Repacks on third-party download sites may be modified; confirm the source before running anything."
+        ]
+      },
+      "notes": {
+        "cn": "低频维护；无官方 GitHub，本站仅登记作者主页，不提供自动更新直链。",
+        "en": "Low-frequency updates and no official GitHub; only the author's homepage is listed, with no auto-updated direct link."
+      },
+      "tags": [
+        "激活",
+        "KMS",
+        "便携版",
+        "Windows",
+        "Office"
+      ],
+      "tags_en": [
+        "Activation",
+        "KMS",
+        "Portable",
+        "Windows",
+        "Office"
+      ]
+    },
+    {
+      "slug": "cmwtat",
+      "family": "activation",
+      "order": 4,
+      "name": "云萌数字权利激活工具（CMWTAT）",
+      "name_en": "CMWTAT (Yunmeng Digital Licence)",
+      "short_name": "CMWTAT",
+      "mark": "CMW",
+      "vendor": "TGSAN",
+      "accent": "#64748b",
+      "tagline": "早期开源 C# 数字权利工具",
+      "tagline_en": "Early open-source C# digital-licence tool",
+      "description": "云萌数字权利激活工具（CMWTAT）是早期开源 C# 工具，仅面向早期 Windows 10/11 的数字权利激活，目前已停止维护，历史源码仍保留在 GitHub 仓库供参考。",
+      "description_en": "CMWTAT (Yunmeng Digital Licence) is an early open-source C# tool for digital-licence activation on early Windows 10/11 builds. It is no longer maintained; the historical source remains on GitHub for reference.",
+      "status": "discontinued",
+      "status_label": {
+        "cn": "已停止维护",
+        "en": "Discontinued"
+      },
+      "license": "开源 · 历史归档",
+      "license_en": "Open source · archived",
+      "repo": "TGSAN/CMWTAT_Digital_Edition",
+      "repo_url": "https://github.com/TGSAN/CMWTAT_Digital_Edition",
+      "homepage": "https://github.com/TGSAN/CMWTAT_Digital_Edition",
+      "release_url": null,
+      "download_page": null,
+      "version": "已停止维护",
+      "tag": null,
+      "published_at": null,
+      "fetched_at": null,
+      "auto_update": false,
+      "update_kind": "manual",
+      "links": [],
+      "steps": {
+        "cn": [
+          "该工具已停止维护，不再跟进新版本 Windows 11。",
+          "仅建议用于历史资料查阅，不推荐作为当前系统的主要激活方式。"
+        ],
+        "en": [
+          "This tool is discontinued and no longer tracks new Windows 11 builds.",
+          "It is kept for historical reference only and is not recommended as a current activation method."
+        ]
+      },
+      "notes": {
+        "cn": "已停止维护；历史源码仅可通过上方 GitHub 项目地址查看。",
+        "en": "Discontinued; historical source is only available through the GitHub repository link above."
+      },
+      "tags": [
+        "激活",
+        "数字权利",
+        "已停更",
+        "Windows"
+      ],
+      "tags_en": [
+        "Activation",
+        "Digital licence",
+        "Discontinued",
+        "Windows"
+      ]
+    },
+    {
+      "slug": "w10-digital-license-csharp",
+      "family": "activation",
+      "order": 5,
+      "name": "W10 数字许可 C#",
+      "name_en": "W10 Digital License C#",
+      "short_name": "W10 数字许可",
+      "mark": "W10",
+      "vendor": "社区归档",
+      "vendor_en": "Community archive",
+      "accent": "#78716c",
+      "tagline": "早期开源 C# 数字权利工具",
+      "tagline_en": "Early open-source C# digital-licence tool",
+      "description": "早期开源 C# 数字权利激活工具，功能与云萌类似，已停止维护，仅在部分 GitHub 归档库或老旧装机合集包中留存。",
+      "description_en": "An early open-source C# digital-licence tool similar to CMWTAT. It is discontinued and survives only in a few GitHub archives or old installation bundles.",
+      "status": "discontinued",
+      "status_label": {
+        "cn": "已停止维护",
+        "en": "Discontinued"
+      },
+      "license": "开源 · 历史归档",
+      "license_en": "Open source · archived",
+      "repo": null,
+      "repo_url": null,
+      "homepage": "",
+      "release_url": null,
+      "download_page": null,
+      "version": "已停止维护",
+      "tag": null,
+      "published_at": null,
+      "fetched_at": null,
+      "auto_update": false,
+      "update_kind": "manual",
+      "links": [],
+      "steps": {
+        "cn": [
+          "已停止维护，本站不提供下载与自动更新。",
+          "其用途已被更新后的开源工具取代，不建议继续使用。"
+        ],
+        "en": [
+          "Discontinued; this site provides no download or automatic updates.",
+          "Its use case has been superseded by newer open-source tools and is not recommended."
+        ]
+      },
+      "notes": {
+        "cn": "已停止维护；无官方仓库，历史资料仅供参考。",
+        "en": "Discontinued; no official repository, kept for historical reference only."
+      },
+      "tags": [
+        "激活",
+        "数字权利",
+        "已停更",
+        "Windows"
+      ],
+      "tags_en": [
+        "Activation",
+        "Digital licence",
+        "Discontinued",
+        "Windows"
+      ]
+    },
+    {
+      "slug": "hwid-gen-mkvi",
+      "family": "activation",
+      "order": 6,
+      "name": "HWID GEN MkVI",
+      "short_name": "HWID GEN",
+      "mark": "HWID",
+      "vendor": "s1ave77",
+      "accent": "#6b7280",
+      "tagline": "早期数字权利工具（已归档）",
+      "tagline_en": "Early digital-licence tool (archived)",
+      "description": "HWID GEN MkVI 是早期 Windows 数字权利工具之一（s1ave77 作品），多年前已停止更新并归档，仅存在于历史工具归档站。",
+      "description_en": "HWID GEN MkVI is one of the earliest Windows digital-licence tools by s1ave77. It stopped receiving updates years ago and is archived on historical tool sites only.",
+      "status": "discontinued",
+      "status_label": {
+        "cn": "已停止维护",
+        "en": "Discontinued"
+      },
+      "license": "历史归档",
+      "license_en": "Historical archive",
+      "repo": null,
+      "repo_url": null,
+      "homepage": "",
+      "release_url": null,
+      "download_page": null,
+      "version": "已停止维护",
+      "tag": null,
+      "published_at": null,
+      "fetched_at": null,
+      "auto_update": false,
+      "update_kind": "manual",
+      "links": [],
+      "steps": {
+        "cn": [
+          "已停止更新，本站不提供下载与自动更新。",
+          "不建议在新版 Windows 11 上使用。"
+        ],
+        "en": [
+          "No longer updated; this site provides no download or automatic updates.",
+          "Not recommended on current Windows 11 builds."
+        ]
+      },
+      "notes": {
+        "cn": "已归档，历史资料仅供参考，不建议在现代 Windows 11 上使用。",
+        "en": "Archived for historical reference only; not recommended on modern Windows 11."
+      },
+      "tags": [
+        "激活",
+        "HWID",
+        "已停更",
+        "Windows"
+      ],
+      "tags_en": [
+        "Activation",
+        "HWID",
+        "Discontinued",
+        "Windows"
+      ]
+    },
+    {
+      "slug": "microkms",
+      "family": "activation",
+      "order": 7,
+      "name": "MicroKMS 神龙版",
+      "name_en": "MicroKMS",
+      "short_name": "MicroKMS",
+      "mark": "MKMS",
+      "vendor": "第三方修改版",
+      "vendor_en": "Third-party repack",
+      "accent": "#b91c1c",
+      "tagline": "早期 KMS 激活器（已停更，不推荐）",
+      "tagline_en": "Early KMS activator (discontinued, not recommended)",
+      "description": "早期国内个人修改的 KMS 激活器，无官方开源仓库；网上流传版本多为第三方二次打包，可能夹带广告插件或木马，已停更且不推荐使用。",
+      "description_en": "An early Chinese KMS activator repack with no official open-source repository. Copies circulating online are often third-party bundles that may include adware or malware; it is discontinued and not recommended.",
+      "status": "discontinued",
+      "status_label": {
+        "cn": "已停更 / 不推荐",
+        "en": "Discontinued / avoid"
+      },
+      "license": "无官方仓库",
+      "license_en": "No official repository",
+      "repo": null,
+      "repo_url": null,
+      "homepage": "",
+      "release_url": null,
+      "download_page": null,
+      "version": "已停止维护",
+      "tag": null,
+      "published_at": null,
+      "fetched_at": null,
+      "auto_update": false,
+      "update_kind": "manual",
+      "links": [],
+      "steps": {
+        "cn": [
+          "已停更，本站不提供下载来源。",
+          "请勿从不明软件站或网盘运行可执行文件，避免安全风险。"
+        ],
+        "en": [
+          "Discontinued; this site provides no download source.",
+          "Do not run executables from unknown software sites or cloud drives to avoid security risks."
+        ]
+      },
+      "notes": {
+        "cn": "不推荐使用；无官方仓库，网络流传版本极易夹带广告插件或木马。",
+        "en": "Not recommended; there is no official repository and circulating copies frequently bundle adware or malware."
+      },
+      "tags": [
+        "激活",
+        "KMS",
+        "已停更",
+        "不推荐",
+        "Windows"
+      ],
+      "tags_en": [
+        "Activation",
+        "KMS",
+        "Discontinued",
+        "Avoid",
+        "Windows"
+      ]
+    },
+    {
+      "slug": "office-tool-plus",
+      "family": "office",
+      "order": 12,
+      "name": "Office Tool Plus",
+      "short_name": "Office Tool Plus",
+      "mark": "OTP",
+      "vendor": "YerongAI",
+      "accent": "#ea580c",
+      "tagline": "Office 部署与下载辅助工具",
+      "tagline_en": "Office deployment and download helper",
+      "description": "Office Tool Plus 是基于 Office 部署技术的免费桌面工具，可配置、下载并安装 Microsoft 365 与 Office 2016 / 2019 / 2021 / LTSC 2024。它本身不是 Office ISO，下载与安装步骤和 ODT 部署不同。版本信息自动从 GitHub Releases 同步，并提供官方多站点下载入口。",
+      "description_en": "Office Tool Plus is a free desktop tool built on Office deployment technology for configuring, downloading and installing Microsoft 365 and Office 2016 / 2019 / 2021 / LTSC 2024. It is not an Office ISO, and its download and installation steps differ from ODT. Version details are synced from GitHub Releases and multi-site mirrors are listed.",
+      "status": "active",
+      "status_label": {
+        "cn": "持续更新",
+        "en": "Actively maintained"
+      },
+      "license": "免费软件",
+      "license_en": "Freeware",
+      "repo": "YerongAI/Office-Tool",
+      "repo_url": "https://github.com/YerongAI/Office-Tool",
+      "homepage": "https://otp.landian.vip/zh-cn/",
+      "release_url": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+      "download_page": "https://www.officetool.plus/",
+      "version": "11.10.32.0",
+      "tag": "v11.10.32.0",
+      "published_at": "2026-12-09",
+      "fetched_at": "2026-12-17T10:22:04Z",
+      "auto_update": true,
+      "update_kind": "office-tool-plus",
+      "links": [
+        {
+          "id": "otp-gh-x64-no-runtime-zip",
+          "name": "GitHub Releases · 免 Runtime",
+          "name_en": "GitHub Releases · without Runtime",
+          "filename": "Office_Tool_v11.10.32.0_x64.zip",
+          "size_bytes": 10831149,
+          "arch": "x64",
+          "kind": "github",
+          "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+          "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_v11.10.32.0_x64.zip",
+          "note": "当前最新版本 v11.10.32.0",
+          "note_en": "Current latest release v11.10.32.0"
+        },
+        {
+          "id": "otp-gh-x64-with-runtime-zip",
+          "name": "GitHub Releases · 含 Runtime",
+          "name_en": "GitHub Releases · with Runtime",
+          "filename": "Office_Tool_with_runtime_v11.10.32.0_x64.zip",
+          "size_bytes": 81568857,
+          "arch": "x64",
+          "kind": "github",
+          "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+          "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_x64.zip",
+          "note": "当前最新版本 v11.10.32.0",
+          "note_en": "Current latest release v11.10.32.0"
+        },
+        {
+          "id": "otp-gh-x64-with-runtime-7z",
+          "name": "GitHub Releases · 含 Runtime",
+          "name_en": "GitHub Releases · with Runtime",
+          "filename": "Office_Tool_with_runtime_v11.10.32.0_x64.7z",
+          "size_bytes": 57161080,
+          "arch": "x64",
+          "kind": "github",
+          "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+          "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_x64.7z",
+          "note": "当前最新版本 v11.10.32.0",
+          "note_en": "Current latest release v11.10.32.0"
+        },
+        {
+          "id": "otp-gh-arm64-no-runtime-zip",
+          "name": "GitHub Releases · 免 Runtime",
+          "name_en": "GitHub Releases · without Runtime",
+          "filename": "Office_Tool_v11.10.32.0_arm64.zip",
+          "size_bytes": 10810443,
+          "arch": "arm64",
+          "kind": "github",
+          "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+          "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_v11.10.32.0_arm64.zip",
+          "note": "当前最新版本 v11.10.32.0",
+          "note_en": "Current latest release v11.10.32.0"
+        },
+        {
+          "id": "otp-gh-arm64-with-runtime-zip",
+          "name": "GitHub Releases · 含 Runtime",
+          "name_en": "GitHub Releases · with Runtime",
+          "filename": "Office_Tool_with_runtime_v11.10.32.0_arm64.zip",
+          "size_bytes": 76451352,
+          "arch": "arm64",
+          "kind": "github",
+          "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+          "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_arm64.zip",
+          "note": "当前最新版本 v11.10.32.0",
+          "note_en": "Current latest release v11.10.32.0"
+        },
+        {
+          "id": "otp-gh-arm64-with-runtime-7z",
+          "name": "GitHub Releases · 含 Runtime",
+          "name_en": "GitHub Releases · with Runtime",
+          "filename": "Office_Tool_with_runtime_v11.10.32.0_arm64.7z",
+          "size_bytes": 50819932,
+          "arch": "arm64",
+          "kind": "github",
+          "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
+          "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_arm64.7z",
+          "note": "当前最新版本 v11.10.32.0",
+          "note_en": "Current latest release v11.10.32.0"
+        },
+        {
+          "id": "otp-x64-github",
+          "name": "GitHub Releases",
+          "name_en": "GitHub Releases",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=github&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-cloudflare",
+          "name": "Cloudflare",
+          "name_en": "Cloudflare",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=cloudflare&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-yuntu",
+          "name": "云图小镇",
+          "name_en": "Yuntu Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=yuntu&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-sourceforge",
+          "name": "SourceForge",
+          "name_en": "SourceForge",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=sourceforge&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-sdu",
+          "name": "山东大学镜像站",
+          "name_en": "SDU Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=sdu&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-sjtu",
+          "name": "上海交通大学镜像站",
+          "name_en": "SJTU Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=sjtu&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-nju",
+          "name": "南京大学镜像站",
+          "name_en": "NJU Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=nju&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-lzu",
+          "name": "兰州大学镜像站",
+          "name_en": "LZU Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=lzu&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-nyist",
+          "name": "南阳理工学院镜像站",
+          "name_en": "NYIST Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=nyist&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-jcut",
+          "name": "荆楚理工学院镜像站",
+          "name_en": "JCUT Mirror",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=jcut&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-x64-ha",
+          "name": "河南省教育科研网",
+          "name_en": "HERNET",
+          "filename": "Office_Tool_with_runtime_x64.zip",
+          "arch": "x64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=ha&type=runtime&arch=x64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-github",
+          "name": "GitHub Releases",
+          "name_en": "GitHub Releases",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=github&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-cloudflare",
+          "name": "Cloudflare",
+          "name_en": "Cloudflare",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=cloudflare&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-yuntu",
+          "name": "云图小镇",
+          "name_en": "Yuntu Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=yuntu&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-sourceforge",
+          "name": "SourceForge",
+          "name_en": "SourceForge",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=sourceforge&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-sdu",
+          "name": "山东大学镜像站",
+          "name_en": "SDU Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=sdu&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-sjtu",
+          "name": "上海交通大学镜像站",
+          "name_en": "SJTU Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=sjtu&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-nju",
+          "name": "南京大学镜像站",
+          "name_en": "NJU Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=nju&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-lzu",
+          "name": "兰州大学镜像站",
+          "name_en": "LZU Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=lzu&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-nyist",
+          "name": "南阳理工学院镜像站",
+          "name_en": "NYIST Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=nyist&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-jcut",
+          "name": "荆楚理工学院镜像站",
+          "name_en": "JCUT Mirror",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=jcut&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        },
+        {
+          "id": "otp-arm64-ha",
+          "name": "河南省教育科研网",
+          "name_en": "HERNET",
+          "filename": "Office_Tool_with_runtime_arm64.zip",
+          "arch": "arm64",
+          "kind": "mirror",
+          "homepage": "https://www.officetool.plus/",
+          "url": "https://www.officetool.plus/redirect/download.php?site=ha&type=runtime&arch=arm64",
+          "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
+          "note_en": "Official download-page redirect · always latest Runtime build"
+        }
+      ],
+      "steps": {
+        "cn": [
+          "先选择 x64 或 ARM64 架构，再从 GitHub Releases 或官方下载页镜像下载压缩包。",
+          "解压后运行 Office Tool Plus.exe；若系统缺少对应运行时，选择文件名带 with_runtime 的版本。",
+          "在工具内选择要部署的 Office 产品与体系结构，按向导下载并安装 Office。",
+          "安装完成后按你的授权类型激活；Office Tool Plus 不包含 Office 安装源文件。"
+        ],
+        "en": [
+          "Pick x64 or ARM64, then download an archive from GitHub Releases or one of the official download-page mirrors.",
+          "Extract it and run Office Tool Plus.exe; if the required runtime is missing, choose a package with with_runtime in its name.",
+          "Choose the Office product and architecture inside the tool, then follow the wizard to download and install Office.",
+          "Activate Office according to your licence afterwards; Office Tool Plus does not bundle Office source files."
+        ]
+      },
+      "notes": {
+        "cn": "官方下载页的重定向链接始终指向最新 Runtime 版本；GitHub Releases 直链对应当前抓取到的具体版本。",
+        "en": "Redirect links on the official download page always point to the latest Runtime build; GitHub Releases links point to the exact fetched version."
+      },
+      "tags": [
+        "Office",
+        "部署工具",
+        "下载工具",
+        "Windows"
+      ],
+      "tags_en": [
+        "Office",
+        "Deployment",
+        "Downloader",
+        "Windows"
+      ]
+    }
+  ]
+}

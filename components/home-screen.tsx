@@ -13,8 +13,8 @@ import {
   providerLabel,
   releasePath,
 } from "@/lib/data";
-import {
-  familyText,
+import { getTool, getToolPublicData } from "@/lib/tools";
+import { familyText,
   languageLabel,
   localeHref,
   t,
@@ -45,12 +45,42 @@ export function HomeScreen({ locale }: { locale: Locale }) {
 
   const flowProducts: FlowProduct[] = products.map((product) => {
     const local = localizedProduct(product, locale);
-    return {
+    const base = {
       slug: product.slug,
       name: local.name,
       family: product.family,
       tagline: local.tagline,
       href: localeHref(locale, productPath(product.slug)),
+    };
+
+    if (product.kind === "tool") {
+      const toolRaw = getTool(product.slug);
+      const tool = toolRaw ? getToolPublicData(toolRaw, locale) : null;
+      return {
+        ...base,
+        releases: [],
+        tool: tool
+          ? {
+              version: tool.version,
+              statusLabel: tool.statusLabel,
+              license: tool.license ?? null,
+              homepage: tool.homepage,
+              repoUrl: tool.repoUrl ?? null,
+              releaseUrl: tool.releaseUrl ?? null,
+              downloadPage: tool.downloadPage ?? null,
+              vaultToken: tool.vaultToken,
+              links: tool.links,
+              steps: tool.steps,
+              notes: tool.notes ?? null,
+              hasLinks: tool.hasLinks,
+              publishedAt: tool.publishedAt ?? null,
+            }
+          : undefined,
+      };
+    }
+
+    return {
+      ...base,
       releases: getProductReleases(product.slug).map((release) => ({
         id: release.id,
         version: release.version,

@@ -1,7 +1,7 @@
 {
   "changelog": {
     "title": "Changelog",
-    "lead": "Site structure, image catalogue and link maintenance.",
+    "lead": "Dated notes on newly added systems, versions, architectures and important fixes.",
     "added": "added",
     "updated": "updated",
     "fixed": "fixed",
@@ -9,6 +9,6 @@
   },
   "faq": {
     "title": "FAQ",
-    "lead": "Common questions about ISOLib, ISO files and installing a system."
+    "lead": "Common questions about site features, source types, verification, the status page, Office and activation tools."
   }
 }

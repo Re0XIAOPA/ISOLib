@@ -1,0 +1,85 @@
+name: Tools release refresh
+
+# 每天北京时间 10:30 同步一次激活工具与 Office Tool Plus 的最新 GitHub Releases：
+# - MAS / HEU KMS Activator / Office Tool Plus 只调用 GitHub 公开 Releases API（3 次请求）
+# - 不抓取第三方站点、不碰 iTellYou；手动维护的停更工具条目保持不变
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tools-release-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh GitHub release metadata
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/fetch_tools.py
+
+      - name: Verify refresh result
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("data/site/tools.json").read_text(encoding="utf-8"))
+          tools = {item["slug"]: item for item in data.get("tools", [])}
+
+          for slug in ("microsoft-activation-scripts", "heu-kms-activator", "office-tool-plus"):
+              tool = tools.get(slug)
+              assert tool, f"missing tool {slug}"
+              assert tool.get("version"), f"{slug} version empty"
+              assert tool.get("release_url", "").startswith("https://github.com/"), slug
+              assert len(tool.get("links") or []) >= 2, f"{slug} links missing"
+
+          heu_files = [link["filename"].lower() for link in tools["heu-kms-activator"]["links"]]
+          assert any(name.endswith((".iso", ".rar")) for name in heu_files), heu_files
+
+          otp_links = tools["office-tool-plus"]["links"]
+          assert len(otp_links) >= 24, len(otp_links)
+          archs = {link.get("arch") for link in otp_links}
+          assert {"x64", "arm64"} <= archs, archs
+          assert any(link["kind"] == "github" for link in otp_links)
+          assert sum(1 for link in otp_links if link["kind"] == "mirror") >= 20
+          print(f"MAS {tools['microsoft-activation-scripts']['version']}, HEU {tools['heu-kms-activator']['version']}, OTP {tools['office-tool-plus']['version']} ({len(otp_links)} links)")
+          PY
+
+      - name: Validate data
+        run: python scripts/validate_data.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "isolib-bot"
+          git config user.email "bot@isolib.toolstd.cn"
+          if git diff --quiet -- data/site/tools.json; then
+            echo "工具数据无变化，跳过提交"
+            exit 0
+          fi
+          git add data/site/tools.json
+          git commit -m "chore(tools): 自动刷新工具版本与下载链接 $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin main
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### 激活工具与 Office Tool Plus 刷新" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 同步 MAS / HEU KMS Activator / Office Tool Plus 最新 GitHub Releases" >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --pretty=format:'%h %s' >> "$GITHUB_STEP_SUMMARY" || true

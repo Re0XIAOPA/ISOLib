@@ -1,4 +1,4 @@
-export type Family = "windows" | "linux" | "office";
+export type Family = "windows" | "linux" | "office" | "activation";
 
 export type SupportStatus = "supported" | "discontinued";
 export type Channel = "GAC" | "LTSC" | "LTS" | "Interim" | "Stable" | "Oldstable" | "Rolling";
@@ -23,6 +23,92 @@ export interface Product {
   featured?: boolean;
   /** 卡片上的单字母标记 */
   mark: string;
+  /** 普通系统镜像不填；工具类入口（激活工具、Office Tool Plus）标记为 tool */
+  kind?: "image" | "tool";
+}
+
+export type ToolStatus = "active" | "low-frequency" | "discontinued";
+
+export interface ToolLink {
+  id: string;
+  name: string;
+  name_en?: string;
+  filename: string;
+  size_bytes?: number;
+  arch?: string | null;
+  kind?: "github" | "official" | "mirror" | "archive";
+  homepage?: string | null;
+  url: string;
+  note?: string | null;
+  note_en?: string | null;
+}
+
+export interface ToolRecord {
+  slug: string;
+  family: "activation" | "office";
+  order?: number;
+  name: string;
+  name_en?: string;
+  short_name?: string;
+  mark: string;
+  vendor: string;
+  vendor_en?: string;
+  accent: string;
+  tagline: string;
+  tagline_en?: string;
+  description: string;
+  description_en?: string;
+  status: ToolStatus;
+  status_label: { cn: string; en: string };
+  license?: string;
+  license_en?: string;
+  repo?: string | null;
+  repo_url?: string | null;
+  homepage: string;
+  release_url?: string | null;
+  download_page?: string | null;
+  version: string;
+  tag?: string | null;
+  published_at?: string | null;
+  fetched_at?: string | null;
+  auto_update?: boolean;
+  update_kind?: string;
+  links: ToolLink[];
+  steps: { cn: string[]; en: string[] };
+  notes?: { cn: string; en: string } | null;
+  tags?: string[];
+  tags_en?: string[];
+}
+
+/** 可安全传给客户端组件的工具下载链接：只含展示信息与官网地址，不含真实下载 URL */
+export interface ToolPublicLink {
+  id: string;
+  name: string;
+  filename: string;
+  size?: string;
+  arch?: string | null;
+  kind?: "github" | "official" | "mirror" | "archive";
+  homepage?: string | null;
+  note?: string | null;
+}
+
+export interface ToolPublicData {
+  slug: string;
+  status: ToolStatus;
+  statusLabel: string;
+  version: string;
+  tag?: string | null;
+  publishedAt?: string | null;
+  license?: string;
+  homepage: string;
+  repoUrl?: string | null;
+  releaseUrl?: string | null;
+  downloadPage?: string | null;
+  vaultToken: string;
+  links: ToolPublicLink[];
+  steps: string[];
+  notes?: string | null;
+  hasLinks: boolean;
 }
 
 export interface Release {
@@ -109,6 +195,7 @@ export interface DatasetMeta {
 }
 
 export interface ProductEn {
+  name?: string;
   tagline: string;
   description: string;
   cadence: string;

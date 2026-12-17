@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Check, ChevronDown, Copy, Download, ExternalLink, RotateCcw, Shuffle } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
+import { ToolDownloadCard } from "./tool-download-card";
 import flowConfigRaw from "@/data/site/flow.json";
 import { cn, copyText, smoothScrollTo, urlHost } from "@/lib/utils";
 import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { loadMirrorRegistry, loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import type { VaultMirrorRegistry } from "@/lib/vault-shared";
+import type { ToolPublicLink } from "@/lib/types";
 
 export type FlowLink = {
   id: string;
@@ -51,6 +54,22 @@ export type FlowRelease = {
   links: FlowLink[];
 };
 
+export type FlowTool = {
+  version: string;
+  statusLabel: string;
+  license?: string | null;
+  homepage?: string | null;
+  repoUrl?: string | null;
+  releaseUrl?: string | null;
+  downloadPage?: string | null;
+  vaultToken: string;
+  links: ToolPublicLink[];
+  steps: string[];
+  notes?: string | null;
+  hasLinks: boolean;
+  publishedAt?: string | null;
+};
+
 export type FlowProduct = {
   slug: string;
   name: string;
@@ -58,6 +77,8 @@ export type FlowProduct = {
   tagline: string;
   href: string;
   releases: FlowRelease[];
+  /** 工具类产品（激活工具 / Office Tool Plus）走独立的工具下载阶段，不套用 ISO 选项流程 */
+  tool?: FlowTool;
 };
 
 export type FlowFamily = { id: string; name: string; zh: string; count: number };
@@ -740,17 +761,16 @@ export function FlowSteps({
   const familyProducts = (family ? products.filter((p) => p.family === family) : []).slice().sort(
     (a, b) => (family === "linux" ? a.name.localeCompare(b.name, "en") : 0),
   );
+  const supportsProduct = (item: FlowProduct) =>
+    item.tool ? true : item.releases.some((r) => r.supportStatus === "supported");
   const osGroups = {
     all: familyProducts,
-    supported: familyProducts.filter((p) =>
-      p.releases.some((r) => r.supportStatus === "supported"),
-    ),
-    discontinued: familyProducts.filter(
-      (p) => !p.releases.some((r) => r.supportStatus === "supported"),
-    ),
+    supported: familyProducts.filter(supportsProduct),
+    discontinued: familyProducts.filter((p) => !supportsProduct(p)),
   };
   const osVisible = family === "linux" ? sortByName(osGroups[osTab], locale) : osGroups[osTab];
   const product = slug ? products.find((p) => p.slug === slug) : undefined;
+  const tool = product?.tool;
   const allGroups = useMemo(() => (product ? groupVersions(product.releases) : []), [product]);
   const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
 
@@ -827,15 +847,22 @@ export function FlowSteps({
     return note ? note[locale] : "";
   };
 
-  // 1 类别 → 2 系统 → 3 版本 → 4..N 各类属性 → 下载
-  const stageKeys = ["family", "os", "version", ...stepAttrs, "download"];
-  const doneMap: Record<string, boolean> = {
-    family: Boolean(family),
-    os: Boolean(slug),
-    version: Boolean(vkey),
-    download: Boolean(release),
-  };
-  for (const attr of stepAttrs) doneMap[attr] = Boolean(picks[attr]);
+  // 1 类别 → 2 系统/工具 → 3 版本 → 4..N 各类属性 → 下载；工具类产品直接进入下载阶段
+  const isTool = Boolean(tool);
+  const stageKeys = isTool
+    ? ["family", "os", "download"]
+    : ["family", "os", "version", ...stepAttrs, "download"];
+  const doneMap: Record<string, boolean> = isTool
+    ? { family: Boolean(family), os: Boolean(slug && tool), download: Boolean(tool) }
+    : {
+        family: Boolean(family),
+        os: Boolean(slug),
+        version: Boolean(vkey),
+        download: Boolean(release),
+      };
+  if (!isTool) {
+    for (const attr of stepAttrs) doneMap[attr] = Boolean(picks[attr]);
+  }
   const currentIdx = stageKeys.findIndex((key) => !doneMap[key]);
   const activeIdx = currentIdx === -1 ? stageKeys.length - 1 : currentIdx;
   const stateOf = (idx: number): StageState =>
@@ -844,7 +871,7 @@ export function FlowSteps({
   const downloadIndex = 4 + stepAttrs.length;
 
   // 选了类别或系统、但还没选版本时，下一步先露出“版本类型”的占位，不要直接露出下载
-  const previewAttr: AttrKey | null = family && slug && !vkey ? stepAttrs[0] ?? null : null;
+  const previewAttr: AttrKey | null = !isTool && family && slug && !vkey ? stepAttrs[0] ?? null : null;
 
   // 选完最后一步也要滚到下载：currentIdx 为 -1（全都选完）时目标就是最后一段
   useEffect(() => {
@@ -1116,7 +1143,20 @@ export function FlowSteps({
       {/* 2 · 操作系统 */}
       <Stage
         index={2}
-        title={dict.flow.step2}
+        title={
+          family === "activation"
+            ? locale === "cn"
+              ? "选择工具"
+              : "Pick a tool"
+            : dict.flow.step2
+        }
+        hint={
+          family === "activation"
+            ? locale === "cn"
+              ? "选择一个激活工具，最新版本会自动同步。"
+              : "Choose an activation tool; latest versions sync automatically."
+            : undefined
+        }
         state={stateOf(1)}
         innerRef={setStageRef("os")}
       >
@@ -1177,7 +1217,84 @@ export function FlowSteps({
         )}
       </Stage>
 
+      {/* 工具类产品：跳过版本类型 / 语言 / 架构选择，直接展示工具版本与下载来源 */}
+      {tool ? (
+        <Stage
+          index={3}
+          title={locale === "cn" ? "获取工具" : "Get the tool"}
+          hint={
+            locale === "cn"
+              ? "工具下载与使用步骤和系统 ISO 不同；真实地址只在点击时从加密分片还原。"
+              : "Tools use a different flow from ISOs; real URLs are decrypted from an encrypted chunk only when clicked."
+          }
+          state={stateOf(stageKeys.indexOf("download"))}
+          innerRef={setStageRef("download")}
+          wide
+        >
+          <div className="download-card tool-detail-card">
+            <dl>
+              <div className="meta-row">
+                <dt>{locale === "cn" ? "最新版本" : "Latest version"}</dt>
+                <dd className="font-semibold">{tool.version || "—"}</dd>
+              </div>
+              <div className="meta-row">
+                <dt>{locale === "cn" ? "维护状态" : "Status"}</dt>
+                <dd>{tool.statusLabel}</dd>
+              </div>
+              {tool.license ? (
+                <div className="meta-row">
+                  <dt>{locale === "cn" ? "许可" : "Licence"}</dt>
+                  <dd>{tool.license}</dd>
+                </div>
+              ) : null}
+              {tool.publishedAt ? (
+                <div className="meta-row">
+                  <dt>{locale === "cn" ? "发布时间" : "Published"}</dt>
+                  <dd>{tool.publishedAt}</dd>
+                </div>
+              ) : null}
+            </dl>
+
+            {tool.steps.length ? (
+              <div className="tool-download-wrap">
+                <p className="text-[0.8125rem] font-semibold text-amethyst-600">
+                  {locale === "cn" ? "使用步骤" : "How to use"}
+                </p>
+                <ol className="tool-steps mt-2.5">
+                  {tool.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+
+            <div className="tool-download-wrap">
+              <p className="text-[0.8125rem] font-semibold text-amethyst-600">
+                {locale === "cn" ? "下载来源" : "Download sources"}
+              </p>
+              <div className="mt-2.5">
+                <ToolDownloadCard
+                  locale={locale}
+                  vaultToken={tool.vaultToken}
+                  links={tool.links}
+                />
+              </div>
+            </div>
+
+            <p className="mt-4 text-center text-[0.8125rem]">
+              <Link
+                href={product?.href ?? "#"}
+                className="font-semibold text-amethyst-600 hover:underline"
+              >
+                {locale === "cn" ? "查看官方链接与完整说明 →" : "Official links & full details →"}
+              </Link>
+            </p>
+          </div>
+        </Stage>
+      ) : null}
+
       {/* 3 · 版本 */}
+      {!isTool ? (
       <Stage
         index={3}
         title={dict.flow.step3}
@@ -1277,6 +1394,7 @@ export function FlowSteps({
           <PlaceholderRows count={3} />
         )}
       </Stage>
+      ) : null}
 
       {/* 4..N · 构建 / 版本类型(镜像类型) / 语言 / 架构，步骤顺序由 data/site/flow.json 决定 */}
       {vkey
@@ -1495,6 +1613,21 @@ export function FlowSteps({
       </Stage>
 
       <div className="mt-20 flex flex-wrap justify-center gap-3">
+        {tool ? (
+          <button
+            type="button"
+            onClick={() => {
+              setSlug(null);
+              setVkey(null);
+              setPicks({});
+              requestScroll();
+            }}
+            className="btn-outline"
+          >
+            <Shuffle className="size-4" />
+            {locale === "cn" ? "更换工具" : "Change tool"}
+          </button>
+        ) : null}
         {vkey ? (
           <button
             type="button"

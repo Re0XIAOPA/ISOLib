@@ -21,6 +21,16 @@ export type StatusTableSection = {
   rows: StatusTableRow[];
 };
 
+function toggleLabel(expanded: boolean, hidden: number, total: number, locale: Locale): string {
+  return expanded
+    ? locale === "cn"
+      ? "收起"
+      : "Collapse"
+    : locale === "cn"
+      ? `展开全部（还有 ${hidden} 条，共 ${total} 条）`
+      : `Show all (${hidden} more of ${total})`;
+}
+
 function ToggleButton({
   expanded,
   hidden,
@@ -34,13 +44,7 @@ function ToggleButton({
   locale: Locale;
   onClick: () => void;
 }) {
-  const label = expanded
-    ? locale === "cn"
-      ? "收起"
-      : "Collapse"
-    : locale === "cn"
-      ? `展开全部（还有 ${hidden} 条，共 ${total} 条）`
-      : `Show all (${hidden} more of ${total})`;
+  const label = toggleLabel(expanded, hidden, total, locale);
   return (
     <div className="mt-3 text-center">
       <button type="button" className="status-toggle-btn" onClick={onClick} aria-expanded={expanded}>
@@ -111,18 +115,26 @@ function StatusTableSectionView({
                     </td>
                   </tr>
                 ))}
+                {hidden > 0 ? (
+                  <tr className="border-t border-amethyst-100 bg-amethyst-50/30">
+                    <td colSpan={tableHeads.length} className="p-0">
+                      <button
+                        type="button"
+                        className="status-toggle-row"
+                        onClick={() => setExpanded((value) => !value)}
+                        aria-expanded={expanded}
+                      >
+                        {toggleLabel(expanded, hidden, section.rows.length, locale)}
+                        <ChevronDown
+                          className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                    </td>
+                  </tr>
+                ) : null}
               </tbody>
             </table>
           </div>
-          {hidden > 0 ? (
-            <ToggleButton
-              expanded={expanded}
-              hidden={hidden}
-              total={section.rows.length}
-              locale={locale}
-              onClick={() => setExpanded((value) => !value)}
-            />
-          ) : null}
         </>
       ) : (
         <p className="rounded-xl bg-amethyst-50 px-4 py-5 text-center text-[0.875rem] text-ink-400">

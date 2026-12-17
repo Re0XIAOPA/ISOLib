@@ -14,7 +14,8 @@
       "edition",
       "language",
       "arch"
-    ]
+    ],
+    "activation": []
   },
   "products": {
     "arch-linux": [

@@ -21,8 +21,8 @@ export async function generateMetadata({
     title: "FAQ",
     description:
       locale === "cn"
-        ? "ISOLib 是什么、收录哪些系统、镜像是否可靠、ISO 怎么装系统、为什么要校验，常见问题一次说清。"
-        : "What ISOLib is, which systems are listed, whether the images are reliable and how to install from an ISO.",
+        ? "ISOLib 收录哪些系统与工具？官方直链、镜像站、网盘、iTellYou 与 P2P 有何区别？如何校验、查看巡检状态或获取 Office 与激活工具？本站功能与常见疑问一次说清。"
+        : "What systems and tools ISOLib lists, how official links, mirrors, cloud drives, iTellYou and P2P differ, how to verify files, read the status page and get Office or activation tools.",
     alternates: {
       canonical: `/${locale}/faq`,
       languages: { "zh-CN": "/cn/faq", en: "/en/faq" },

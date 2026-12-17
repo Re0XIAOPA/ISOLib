@@ -1032,6 +1032,30 @@ button:disabled {
   background: #f7f4ff;
 }
 
+/* 状态表格最后一行的展开按钮：撑满整行并居中，融进表格而不是浮在表外 */
+.status-toggle-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-amethyst-600);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.status-toggle-row:hover {
+  background: #f7f4ff;
+  color: var(--color-amethyst-800);
+}
+
 @media (max-width: 640px) {
   .source-row {
     flex-wrap: wrap;
@@ -1354,6 +1378,84 @@ button:disabled {
   text-align: center;
 }
 
+/* 工具类产品（激活工具 / Office Tool Plus） */
+.tool-source-list .source-row {
+  align-items: center;
+}
+
+.tool-detail-card .meta-row {
+  grid-template-columns: 7.25rem minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0;
+  font-size: 1rem;
+  line-height: 1.6rem;
+}
+
+.tool-detail-card .meta-row dt {
+  font-size: 0.9375rem;
+  line-height: 1.6rem;
+}
+
+.tool-detail-card .meta-row dd {
+  font-size: 1rem;
+  line-height: 1.6rem;
+}
+
+.tool-external-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-amethyst-100);
+}
+
+.tool-download-wrap {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-amethyst-100);
+}
+
+.tool-steps {
+  counter-reset: tool-step;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.tool-steps > li {
+  counter-increment: tool-step;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: var(--color-ink-600);
+  font-size: 0.9375rem;
+  line-height: 1.7rem;
+}
+
+.tool-steps > li::before {
+  content: counter(tool-step);
+  display: inline-grid;
+  flex: none;
+  width: 1.55rem;
+  height: 1.55rem;
+  margin-top: 0.1rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-amethyst-50);
+  color: var(--color-amethyst-600);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .tool-detail-card .meta-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
+
 /* 内页：与参考站一致的白底、36px 标题和底部分隔线 */
 .content-ambient {
   background: #fff;
@@ -1434,7 +1536,7 @@ button:disabled {
 .timeline-item {
   position: relative;
   margin-left: 1rem;
-  padding-bottom: 4rem;
+  padding-bottom: 2.75rem;
 }
 
 .timeline-item::before {

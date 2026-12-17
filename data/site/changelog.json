@@ -5,29 +5,85 @@
       {
         "type": "added",
         "text": {
-          "cn": "Office 分类与详情页恢复：Microsoft 365（x86 / x64，中英文）、Office 2016 / 2019（专业增强版，x86 / x64，中英文）、Office 2021（专业增强版，简体中文 x86 / x64、英文 x64）、Office LTSC 2024（专业增强版中英文 x64、标准版中文 x64）接入首页流程，并提供微软官方 ODT 部署工具下载与 SHA-256 校验码。",
-          "en": "Restored the Office family and detail pages: Microsoft 365 (x86 / x64, Chinese and English), Office 2016 / 2019 (Professional Plus, x86 / x64, Chinese and English), Office 2021 (Professional Plus, Simplified Chinese x86 / x64, English x64) and Office LTSC 2024 (Professional Plus x64 in Chinese and English, Standard x64 in Chinese) now appear in the home flow, with the official Microsoft ODT download and SHA-256 checksum."
+          "cn": "Windows 11 26H2（x64 / arm64，简体中文 / 英文，多版本 ISO）",
+          "en": "Windows 11 26H2 (x64 / arm64; Simplified Chinese / English; multi-edition ISO)"
         }
       },
       {
-        "type": "fixed",
+        "type": "added",
         "text": {
-          "cn": "Windows 11 26H2（x64 / arm64，简体中文 / 英文，含多版本 ISO、仅限中国家庭版与专业中文版）和 Windows 10 22H2（x64 / x86，简体中文 / 英文，多版本 ISO）改用微软官方签名 ISO 直链，补齐 ISO 大小与官方 SHA-256；直链过期后自动回退到微软官方下载页。",
-          "en": "Windows 11 26H2 (x64 / arm64; Simplified Chinese / English, including multi-edition ISO, China-only Home and Pro Chinese editions) and Windows 10 22H2 (x64 / x86; Simplified Chinese / English, multi-edition ISO) now use official Microsoft signed ISO links with ISO sizes and official SHA-256 hashes; expired links fall back to Microsoft's official download page."
+          "cn": "Windows 10 22H2（x64 / x86，简体中文 / 英文，多版本 ISO）",
+          "en": "Windows 10 22H2 (x64 / x86; Simplified Chinese / English; multi-edition ISO)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "Windows Server 2025 / 2022 / 2019 / 2016（x64，简体中文 / 英文，评估版 ISO）",
+          "en": "Windows Server 2025 / 2022 / 2019 / 2016 (x64; Simplified Chinese / English; evaluation ISOs)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "Office Microsoft 365（x64 / x86，简体中文 / 英文）",
+          "en": "Office Microsoft 365 (x64 / x86; Simplified Chinese / English)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "Office 2019 / 2016（x64 / x86，简体中文 / 英文）",
+          "en": "Office 2019 / 2016 (x64 / x86; Simplified Chinese / English)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "Office 2021（x64 / x86，简体中文 / 英文）",
+          "en": "Office 2021 (x64 / x86; Simplified Chinese / English)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "Office LTSC 2024（x64；专业增强版简体中文 / 英文，标准版简体中文）",
+          "en": "Office LTSC 2024 (x64; Pro Plus in Simplified Chinese / English, Standard in Simplified Chinese)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "Office Tool Plus（x64 / ARM64，自动同步 GitHub Releases 最新版本）",
+          "en": "Office Tool Plus (x64 / ARM64; latest GitHub Releases version synced automatically)"
+        }
+      },
+      {
+        "type": "added",
+        "text": {
+          "cn": "激活工具分类：Microsoft Activation Scripts 3.14、HEU KMS Activator 65.0.1、AAct Portable、云萌 CMWTAT、W10 数字许可 C#、HWID GEN MkVI、MicroKMS 神龙版",
+          "en": "Activation tools family: Microsoft Activation Scripts 3.14, HEU KMS Activator 65.0.1, AAct Portable, CMWTAT, W10 Digital License C#, HWID GEN MkVI and MicroKMS"
         }
       },
       {
         "type": "updated",
         "text": {
-          "cn": "全站支持 ED2K / BT 磁力 / BT 种子链接展示并纳入手动链接巡检；Office 分类按最新版本排序，Linux 系统按名称 A-Z 排序，各系统内版本按最新优先展示；首页快捷入口改为在流程内直接预选，统一顺序为 Windows 11、Windows 10、Office、Ubuntu、Debian。",
-          "en": "ED2K / BT magnet / BT torrent links are now shown site-wide and included in manual link checks; Office products are ordered newest-first, Linux systems A-Z, and versions newest-first within each system; home quick picks now preselect inside the flow in the order Windows 11, Windows 10, Office, Ubuntu, Debian."
+          "cn": "Windows 10 / 11 改用微软官方 24 小时签名 ISO 直链，补齐体积与官方 SHA-256；Windows Server 补齐 8 条 SHA-256，全站 539 个镜像校验码齐全",
+          "en": "Windows 10 / 11 now use official 24-hour signed ISO links with sizes and official SHA-256 hashes; Windows Server gained the remaining 8 SHA-256 hashes, so all 539 images have checksums"
+        }
+      },
+      {
+        "type": "updated",
+        "text": {
+          "cn": "全站下载链接改为加密分片按需解密，静态产物不包含明文直链；巡检页按产品拆分来源，逐条列出缺失校验码与不可访问链接",
+          "en": "Download links now ship as encrypted on-demand chunks with no plaintext URLs in static output; the status page splits sources by product and lists missing checksums and dead links row by row"
         }
       },
       {
         "type": "fixed",
         "text": {
-          "cn": "修复「全部下载链接」页进入 Office 详情页时因中文版本类型路由导致的 500 错误；修复首页逐级选择中手动返回上一步重选后不自动滚动到下一步的问题。",
-          "en": "Fixed a 500 error when opening Office detail pages from the All Downloads page caused by Chinese edition route segments; fixed the home flow not scrolling to the next step after manually going back and changing an earlier choice."
+          "cn": "Office 中文版本类型路由在静态导出时的异常；首页逐级选择回退重选后不自动滚动到下一步",
+          "en": "Static export routes with Chinese Office edition names, and the home flow not scrolling to the next step after going back and changing a choice"
         }
       }
     ]
@@ -38,8 +94,8 @@
       {
         "type": "added",
         "text": {
-          "cn": "项目立项：完成 Next.js 静态导出骨架、双语路由与镜像目录的数据结构。",
-          "en": "Project started: static-export skeleton, bilingual routes and the image catalogue data model."
+          "cn": "项目立项：Next.js 静态导出骨架、中英文路由与镜像目录数据结构",
+          "en": "Project started: Next.js static-export skeleton, bilingual routes and image catalogue data model"
         }
       }
     ]

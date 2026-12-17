@@ -13,7 +13,12 @@
     "office": {
       "label": "Office",
       "zh": "Productivity suites",
-      "desc": "Official Microsoft ODT deployment entry for Microsoft 365 and Office 2016 / 2019 / 2021 / LTSC 2024, with Chinese or English and 32/64-bit configurations."
+      "desc": "Official Microsoft ODT deployment entry for Microsoft 365 and Office 2016 / 2019 / 2021 / LTSC 2024, with Chinese or English and 32/64-bit configurations, plus the Office Tool Plus helper."
+    },
+    "activation": {
+      "label": "Activation",
+      "zh": "Activation scripts & tools",
+      "desc": "MAS, HEU KMS, AAct and archived activation tools. These are not ISO images; their latest GitHub releases are synced automatically and each tool lists its own download and usage steps."
     }
   },
   "providerNames": {

@@ -16,6 +16,7 @@ import type {
   SupportStatus,
 } from "./types";
 import { editionLabel, familyText, languageLabel, localeHref, providerNames, type Locale } from "./i18n";
+import { toolRecords } from "./tools";
 import { vaultTokenForRelease } from "./vault-token";
 
 const DATA_ROOT = path.join(process.cwd(), "data");
@@ -54,6 +55,13 @@ const allFamilies: FamilyMeta[] = [
     zh: "办公套件",
     desc: "Microsoft 365 与 Office 2016 / 2019 / 2021 / LTSC 2024 的官方 ODT 部署入口与校验信息。",
     gradient: "from-rose-400 via-orange-500 to-amber-500",
+  },
+  {
+    id: "activation",
+    name: "激活工具",
+    zh: "激活脚本与工具",
+    desc: "MAS、HEU KMS、AAct 等激活工具与历史归档，GitHub 最新版本自动同步，非 ISO 镜像。",
+    gradient: "from-violet-400 via-purple-500 to-fuchsia-600",
   },
 ];
 
@@ -289,6 +297,36 @@ if (statSync(specPath, { throwIfNoEntry: false })) {
       });
     }
   }
+}
+
+// 工具类条目（激活工具 / Office Tool Plus）：与系统镜像共享产品列表、分类与搜索，
+// 但不进入 releases / 巡检 / 校验码统计；它们的下载 URL 由独立的 tool 分片加密。
+for (const tool of toolRecords) {
+  const product: Product = {
+    slug: tool.slug,
+    name: tool.name,
+    short_name: tool.short_name ?? tool.name,
+    family: tool.family,
+    vendor: tool.vendor,
+    tagline: tool.tagline,
+    description: tool.description,
+    official_url: tool.homepage || "",
+    accent: tool.accent,
+    cadence: tool.status_label?.cn ?? "",
+    tags: tool.tags ?? [],
+    featured: false,
+    mark: tool.mark,
+    kind: "tool",
+  };
+  productList.push(product);
+  orderBySlug[product.slug] = tool.order ?? 50;
+  productsEn[product.slug] = {
+    name: tool.name_en,
+    tagline: tool.tagline_en ?? tool.tagline,
+    description: tool.description_en ?? tool.description,
+    cadence: tool.status_label?.en ?? "",
+    vendor: tool.vendor_en,
+  };
 }
 
 productList.sort((a, b) => (orderBySlug[a.slug] ?? 0) - (orderBySlug[b.slug] ?? 0));
@@ -717,8 +755,8 @@ export const releases = releaseList.filter((release) => releaseLinkIds.has(relea
   if (!b.release_date) return -1;
   return a.release_date < b.release_date ? 1 : -1;
 });
-export const products = productList.filter((product) =>
-  releases.some((release) => release.product_slug === product.slug),
+export const products = productList.filter(
+  (product) => product.kind === "tool" || releases.some((release) => release.product_slug === product.slug),
 );
 export const families = allFamilies.filter((family) =>
   products.some((product) => product.family === family.id),
@@ -1088,9 +1126,13 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
         ...product.tags,
       ].join(" "),
       meta:
-        locale === "cn"
-          ? `${getProductReleases(product.slug).length} 个版本`
-          : `${getProductReleases(product.slug).length} versions`,
+        product.kind === "tool"
+          ? locale === "cn"
+            ? "工具"
+            : "Tool"
+          : locale === "cn"
+            ? `${getProductReleases(product.slug).length} 个版本`
+            : `${getProductReleases(product.slug).length} versions`,
     });
   }
 
@@ -1110,6 +1152,7 @@ export function localizedProduct(product: Product, locale: Locale) {
   const overlay = productsEn[product.slug];
   return {
     ...product,
+    name: overlay?.name ?? product.name,
     vendor: overlay?.vendor ?? product.vendor,
     tagline: overlay?.tagline ?? product.tagline,
     description: overlay?.description ?? product.description,

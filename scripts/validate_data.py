@@ -283,6 +283,95 @@ def main() -> int:
             elif link_type in {"share", "direct", "torrent"} and not url.startswith(("http://", "https://")):
                 errors.append(f"{label} 标记为 {link_type} 但 url 不是 http(s)")
 
+    tools_file = SITE_DIR / "tools.json"
+    tool_count = 0
+    if not tools_file.exists():
+        errors.append("缺少 data/site/tools.json")
+    else:
+        tools_doc = read_json(tools_file)
+        if isinstance(tools_doc, dict):
+            tools = tools_doc.get("tools") or []
+            tool_count = len(tools)
+            seen_tools: set[str] = set()
+            catalog_slugs = {
+                (p.get("slug") or "")
+                for p in (read_json(SITE_DIR / "windows-catalog.json") or {}).get("products", [])
+                if isinstance(p, dict)
+            } | {p.get("slug") for p in products}
+            for tool in tools:
+                if not isinstance(tool, dict):
+                    errors.append("tools.json 中存在非对象条目")
+                    continue
+                slug = str(tool.get("slug") or "")
+                label = f"工具 {slug or '?'}"
+                if not slug:
+                    errors.append("tools.json 存在缺少 slug 的工具")
+                elif slug in seen_tools:
+                    errors.append(f"工具 slug 重复：{slug}")
+                seen_tools.add(slug)
+                if slug in catalog_slugs:
+                    errors.append(f"{label} 与系统镜像产品 slug 冲突")
+                if tool.get("family") not in {"activation", "office"}:
+                    errors.append(f"{label} 的 family 非法：{tool.get('family')}")
+                for field in ("name", "mark", "vendor", "tagline", "description", "version", "status"):
+                    if not tool.get(field):
+                        errors.append(f"{label} 缺少字段 {field}")
+                if tool.get("status") not in {"active", "low-frequency", "discontinued"}:
+                    errors.append(f"{label} 的 status 非法：{tool.get('status')}")
+                accent = str(tool.get("accent") or "")
+                if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
+                    errors.append(f"{label} 的 accent 需为 #RRGGBB：{accent}")
+                status_label = tool.get("status_label") or {}
+                if not status_label.get("cn") or not status_label.get("en"):
+                    errors.append(f"{label} 缺少中英文 status_label")
+                steps = tool.get("steps") or {}
+                if not isinstance(steps.get("cn"), list) or not steps.get("cn"):
+                    errors.append(f"{label} 缺少中文使用步骤")
+                if not isinstance(steps.get("en"), list) or not steps.get("en"):
+                    errors.append(f"{label} 缺少英文使用步骤")
+                for field in ("homepage", "repo_url", "release_url", "download_page"):
+                    value = tool.get(field)
+                    if value and not str(value).startswith("https://"):
+                        errors.append(f"{label} 的 {field} 需为 https 地址：{value}")
+                tool_links = tool.get("links") or []
+                if tool.get("auto_update") and not tool_links:
+                    errors.append(f"{label} 标记为自动更新但没有任何下载链接")
+                if tool.get("auto_update"):
+                    if not tool.get("release_url") or not str(tool.get("release_url")).startswith("https://github.com/"):
+                        errors.append(f"{label} 自动更新条目缺少 GitHub release_url")
+                    if not tool.get("released_at") and not tool.get("published_at"):
+                        errors.append(f"{label} 自动更新条目缺少发布时间")
+                    if tool.get("update_kind") == "office-tool-plus":
+                        archs = {link.get("arch") for link in tool_links}
+                        if not {"x64", "arm64"} <= archs:
+                            errors.append(f"{label} 的 Office Tool Plus 链接缺少 x64 / arm64")
+                seen_tool_links: set[str] = set()
+                for link in tool_links:
+                    if not isinstance(link, dict):
+                        errors.append(f"{label} 存在非对象下载链接")
+                        continue
+                    link_id = str(link.get("id") or "")
+                    link_label = f"{label} 的链接 {link_id or '?'}"
+                    if not link_id:
+                        errors.append(f"{label} 存在缺少 id 的下载链接")
+                    elif link_id in seen_tool_links:
+                        errors.append(f"{link_label} id 重复")
+                    seen_tool_links.add(link_id)
+                    if not str(link.get("filename") or "").strip():
+                        errors.append(f"{link_label} 缺少 filename")
+                    if not str(link.get("url") or "").startswith("https://"):
+                        errors.append(f"{link_label} 的 url 不是 https 地址")
+                    if not str(link.get("name") or "").strip():
+                        errors.append(f"{link_label} 缺少来源名称 name")
+                    size = link.get("size_bytes")
+                    if size is not None and (not isinstance(size, int) or size < 0):
+                        errors.append(f"{link_label} 的 size_bytes 必须是非负整数")
+                    homepage = link.get("homepage")
+                    if homepage and not str(homepage).startswith("https://"):
+                        errors.append(f"{link_label} 的 homepage 需为 https 地址")
+        elif tools_doc is not None:
+            errors.append("tools.json 顶层必须是对象")
+
     for product in products:
         own = [r for r in releases if r.get("product_slug") == product.get("slug") and r.get("id") in link_release_ids]
         if not own:
@@ -290,7 +379,10 @@ def main() -> int:
         elif not any(r.get("latest") for r in own):
             warnings.append(f"产品 {product.get('slug')} 没有标记 latest 的可下载版本")
 
-    print(f"产品 {len(products)} · 版本 {len(releases)} · 链接 {len(links)} · 下载源 {len(providers)}")
+    print(
+        f"产品 {len(products)} · 版本 {len(releases)} · 链接 {len(links)} · "
+        f"下载源 {len(providers)} · 工具 {tool_count}"
+    )
     for warning in warnings[:20]:
         print(f"WARN  {warning}")
     if len(warnings) > 20:

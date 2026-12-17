@@ -8,8 +8,8 @@
       {
         "title": "What this is",
         "paragraphs": [
-          "ISOLib is an index, not a mirror. It does not host files or accelerate downloads. It only answers: which version can be downloaded, what the file is called, what its checksum is, and where it is shared.",
-          "The images always live on vendor servers or third-party cloud drives. This site records the official file facts plus publicly shared links."
+          "ISOLib is an index of system images and utilities, not a mirror. It does not host files or accelerate downloads. It only answers: which version can be downloaded, what the file is called, what its checksum is, and where it is shared.",
+          "The images always live on vendor servers, public mirrors or third-party cloud drives. This site records official file facts and publicly shared links; non-ISO entries such as Office Tool Plus and activation tools describe their own download and usage steps instead of the image flow."
         ]
       },
       {
@@ -36,8 +36,8 @@
       {
         "title": "Copyright and disclaimer",
         "paragraphs": [
-          "Copyright for each system or product belongs to its vendor, community or foundation. ISOLib claims no copyright over any image and provides no activation, cracking or licence-bypass method.",
-          "Every link points to a third-party public share page or a public mirror. File integrity, availability and legality cannot be guaranteed. Verify with the checksum on the release page and judge whether the source fits your licence."
+          "Copyright for each system or product belongs to its vendor, community or foundation. ISOLib claims no copyright over any image and provides no cracks or licence-bypass methods; the Activation family only indexes publicly available official release channels and notes for third-party projects. Use them only on devices and software you are licensed for.",
+          "Every link points to a vendor page, third-party public share page or public mirror. File integrity, availability and legality cannot be guaranteed. Verify with the checksum on the release page and judge whether the source fits your licence."
         ]
       }
     ],

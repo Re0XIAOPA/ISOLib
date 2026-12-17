@@ -50,7 +50,10 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
   const locale: Locale = isLocale(raw) ? raw : "cn";
   const dictLocale = t(locale);
 
-  const ordered = products.slice().sort((a, b) => {
+  const ordered = products
+    .filter((product) => product.kind !== "tool")
+    .slice()
+    .sort((a, b) => {
     const ra = FAMILY_RANK[a.family] ?? 9;
     const rb = FAMILY_RANK[b.family] ?? 9;
     if (ra !== rb) return ra - rb;

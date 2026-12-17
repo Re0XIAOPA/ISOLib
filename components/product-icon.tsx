@@ -1,3 +1,4 @@
+import { KeyRound, PackageOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { brandMarks } from "./brand-marks";
 import { IsoDisc, WindowsMark } from "./logo";
@@ -36,6 +37,12 @@ export function ProductMark({
 }) {
   if (family === "windows") {
     return <WindowsMark className={cn("shrink-0", className)} />;
+  }
+  if (family === "activation") {
+    return <KeyRound className={cn("shrink-0", className)} strokeWidth={2} />;
+  }
+  if (slug === "office-tool-plus") {
+    return <PackageOpen className={cn("shrink-0", className)} strokeWidth={2} />;
   }
 
   const brandKey = slug ? slugToBrand[slug] : undefined;

@@ -16,6 +16,7 @@ import {
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
+import { ToolProductView } from "@/components/tool-product-view";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family, SupportStatus } from "@/lib/types";
 
@@ -42,12 +43,16 @@ export async function generateMetadata({
   return {
     title:
       locale === "cn"
-        ? product.family === "office"
-          ? `${local.name} 官方部署与校验`
-          : `${local.name} 镜像下载（全部版本与校验码）`
-        : product.family === "office"
-          ? `${local.name} official deployment & checksums`
-          : `${local.name} ISO downloads (all versions and checksums)`,
+        ? product.kind === "tool"
+          ? `${local.name} 下载与使用步骤`
+          : product.family === "office"
+            ? `${local.name} 官方部署与校验`
+            : `${local.name} 镜像下载（全部版本与校验码）`
+        : product.kind === "tool"
+          ? `${local.name} download & usage`
+          : product.family === "office"
+            ? `${local.name} official deployment & checksums`
+            : `${local.name} ISO downloads (all versions and checksums)`,
     description: `${local.tagline} ${local.description}`.slice(0, 180),
     alternates: {
       canonical: localeHref(locale, path),
@@ -80,6 +85,11 @@ export default async function ProductPage({
   const dict = t(locale);
   const product = getProduct(slug);
   if (!product || product.family !== family) notFound();
+
+  // 激活工具 / Office Tool Plus：下载步骤与 ISO 不同，走独立的工具详情视图
+  if (product.kind === "tool") {
+    return <ToolProductView locale={locale} product={product} />;
+  }
 
   const local = localizedProduct(product, locale);
   const familyMeta = familyText[locale][product.family as Family];

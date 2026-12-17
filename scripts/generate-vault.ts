@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getReleaseLinks, getReleaseVaultToken, releases } from "../lib/data";
+import { getToolRawLinks, getToolVaultToken, toolRecords } from "../lib/tools";
 import { encryptVault, mirrorVaultToken } from "../lib/vault-token";
 import type { ReleaseVault, VaultMirrorRegistry } from "../lib/vault-shared";
 
@@ -44,6 +45,22 @@ for (const release of releases) {
   packedBytes += packed.byteLength;
 }
 
+let toolShardCount = 0;
+for (const tool of toolRecords) {
+  const links = getToolRawLinks(tool.slug).filter((link) => Boolean(link.url));
+  if (!links.length) continue;
+  const payload: ReleaseVault = {};
+  for (const link of links) payload[link.id] = link.url;
+  const json = JSON.stringify(payload);
+  const token = getToolVaultToken(tool.slug);
+  const packed = encryptVault(token, json);
+  writeFileSync(path.join(OUT_DIR, `${token}.dat`), packed);
+  fileCount += 1;
+  toolShardCount += 1;
+  rawBytes += Buffer.byteLength(json, "utf8");
+  packedBytes += packed.byteLength;
+}
+
 const mirrorsRaw = JSON.parse(readFileSync(MIRRORS_FILE, "utf8")) as VaultMirrorRegistry & {
   updated?: string;
 };
@@ -59,6 +76,6 @@ rawBytes += Buffer.byteLength(mirrorsJson, "utf8");
 packedBytes += mirrorsPacked.byteLength;
 
 console.log(
-  `vault: ${fileCount} 个加密分片（${releases.length} 个 release + 镜像注册表），` +
+  `vault: ${fileCount} 个加密分片（${releases.length} 个 release + ${toolShardCount} 个工具 + 镜像注册表），` +
     `${(rawBytes / 1024).toFixed(1)} KB → ${(packedBytes / 1024).toFixed(1)} KB`,
 );
