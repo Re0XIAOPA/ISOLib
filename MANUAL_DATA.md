@@ -15,7 +15,7 @@ Windows 和 Linux 的手动数据统一写进 `data/site/manual-links.json`。�
 | --- | --- | --- |
 | `product` | 是 | 产品短名，如 `windows-11`、`windows-server`、`ubuntu`、`debian`、`centos` |
 | `version` | 是 | 版本号，**必须和页面上显示的版本一致**，如 `25H2`、`26H2`、`2025`、`26.10` |
-| `edition` | 否 | 版本类型，如 Windows 的 `消费者版`、`商业版`、`标准版 / 数据中心版`；不写则挂到该版本所有类型 |
+| `edition` | 否 | 版本类型，如 Windows 11 的 `多版本 ISO（消费者版）`、`家庭版（仅限中国）`、`专业中文版（仅限中国）`，Windows Server 的 `标准版 / 数据中心版`；不写则挂到该版本所有类型 |
 | `language` | 否 | 语言代码，如 `zh-CN`、`en-US`；不写则挂到该版本所有语言 |
 | `arch` | 否 | 架构，如 `x64`、`arm64`；不写则挂到该版本所有架构 |
 | `provider` | 是 | 来源 ID，参考 `data/site/providers.json`，网盘如 `baidu`、`aliyunpan`、`quark`、`123`、`xunlei`、`uc`，镜像站如 `aliyun`、`tuna`、`ustc`、`official` |
@@ -34,15 +34,15 @@ Windows 和 Linux 的手动数据统一写进 `data/site/manual-links.json`。�
 
 ### Windows 加一条百度网盘分享
 
-挂到 Windows 11 25H2 消费者版、简体中文、x64：
+挂到 Windows 11 26H2 的消费者版多版本 ISO、简体中文、x64：
 
 ```json
 {
   "links": [
     {
       "product": "windows-11",
-      "version": "25H2",
-      "edition": "消费者版",
+      "version": "26H2",
+      "edition": "多版本 ISO（消费者版）",
       "language": "zh-CN",
       "arch": "x64",
       "provider": "baidu",

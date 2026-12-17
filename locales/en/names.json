@@ -84,7 +84,10 @@
     "英语（美国）": "English (US)"
   },
   "editionNames": {
-    "DVD (完整)": "DVD (full)"
+    "DVD (完整)": "DVD (full)",
+    "多版本 ISO（消费者版）": "Consumer editions (multi-edition ISO)",
+    "家庭版（仅限中国）": "Home (China only)",
+    "专业中文版（仅限中国）": "Pro Chinese Edition (China only)"
   },
   "channelNames": {
     "GAC": "GAC",

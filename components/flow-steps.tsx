@@ -676,7 +676,7 @@ export function FlowSteps({
   const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<"all" | "supported" | "discontinued">("all");
   const [chan, setChan] = useState<string | null>(null);
-  const [osTab, setOsTab] = useState<"supported" | "discontinued">("supported");
+  const [osTab, setOsTab] = useState<"all" | "supported" | "discontinued">("all");
   const [linkId, setLinkId] = useState<string | null>(null);
   const [msMap, setMsMap] = useState<Record<string, number | null>>({});
   const [probing, setProbing] = useState(false);
@@ -696,6 +696,7 @@ export function FlowSteps({
     (a, b) => (family === "linux" ? a.name.localeCompare(b.name, "en") : 0),
   );
   const osGroups = {
+    all: familyProducts,
     supported: familyProducts.filter((p) =>
       p.releases.some((r) => r.supportStatus === "supported"),
     ),
@@ -843,7 +844,7 @@ export function FlowSteps({
     setVkey(null);
     setPicks({});
     setTab("all");
-    setOsTab("supported");
+    setOsTab("all");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -951,6 +952,8 @@ export function FlowSteps({
               setSlug(null);
               setVkey(null);
               setPicks({});
+              setOsTab("all");
+              setTab("all");
             }}
             className="option-pill"
           >
@@ -975,6 +978,7 @@ export function FlowSteps({
                 <div className="segment" role="tablist" aria-label={dict.flow.step2}>
                   {(
                     [
+                      ["all", locale === "cn" ? "全部" : "All", familyProducts.length],
                       ["supported", dict.flow.supported, osGroups.supported.length],
                       ["discontinued", dict.flow.discontinued, osGroups.discontinued.length],
                     ] as const

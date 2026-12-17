@@ -26,6 +26,18 @@
       "cn": "含家庭版、家庭中文版、家庭单语言版、教育版、专业版、专业教育版、专业工作站版等 11 个版本",
       "en": "Home, Home N, Home Single Language, Education, Pro, Pro Education, Pro for Workstations (11 SKUs)"
     },
+    "多版本 ISO（消费者版）": {
+      "cn": "微软消费者版多合一 ISO，包含家庭版、专业版、教育版等，安装时按授权选择具体版本",
+      "en": "Microsoft consumer multi-edition ISO: Home, Pro, Education and more; choose the edition during setup"
+    },
+    "家庭版（仅限中国）": {
+      "cn": "面向中国市场的家庭中文版，仅提供简体中文",
+      "en": "China-only Home edition, Simplified Chinese only"
+    },
+    "专业中文版（仅限中国）": {
+      "cn": "即微软官方所称的“专业中文版”：专业版，仅限中国市场且仅提供简体中文",
+      "en": "Microsoft Pro Chinese Edition: Pro edition, China only and Simplified Chinese only"
+    },
     "企业版": { "cn": "企业批量授权版", "en": "Enterprise volume edition" },
     "Live": { "cn": "带桌面环境，可直接试用或安装", "en": "Live desktop image" },
     "Netinst": { "cn": "网络安装镜像，安装时联网下载软件包", "en": "Network installer" },
