@@ -1,0 +1,10 @@
+{
+  "blocked_until": 1797478188,
+  "blocked_until_cn": "2026-12-17 11:29:48（北京时间）",
+  "last_sentinel_at": 1797456588,
+  "last_sentinel_at_cn": "2026-12-17 05:29:48（北京时间）",
+  "last_sentinel_message": "本机出口 IP 已触发 ErrorSettings.SentinelReject（Sentinel marked this request as rejected.），手动记录 6 小时冷却期，期间禁止调用 Windows 10/11 直链接口。",
+  "cooldown_hours": 6,
+  "note": "微软 Sentinel IP 临时限制；冷却期内不要再次调用 Windows 10/11 直链接口，连续触发会自动延长冷却。",
+  "consecutive_sentinel_failures": 1
+}

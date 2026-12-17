@@ -3,6 +3,9 @@ name: Deploy static site to gh-pages
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ["Windows official data refresh", "Link health check", "Linux auto refresh"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -14,10 +17,13 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v4

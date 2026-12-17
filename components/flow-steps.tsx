@@ -1227,12 +1227,16 @@ export function FlowSteps({
                         className="dl-btn"
                       >
                         <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
-                        <span className="dl-file">{release.filename}</span>
+                        <span className="dl-file">
+                          {release.filename || (locale === "cn" ? "前往官方下载页" : "Open official download page")}
+                        </span>
                       </a>
                     ) : (
                       <span className="dl-btn" data-dead="true">
                         <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
-                        <span className="dl-file">{release.filename}</span>
+                        <span className="dl-file">
+                          {release.filename || (locale === "cn" ? "前往官方下载页" : "Open official download page")}
+                        </span>
                         <span className="shrink-0 text-[0.8125rem]">{dict.flow.dead}</span>
                       </span>
                     )}

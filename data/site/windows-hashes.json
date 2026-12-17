@@ -1,0 +1,41 @@
+{
+  "source": "microsoft-official-pages",
+  "fetched_at": 1797477937,
+  "sources": {
+    "win11_x64": "https://www.microsoft.com/en-us/software-download/windows11",
+    "win11_arm64": "https://www.microsoft.com/en-us/software-download/windows11arm64",
+    "win11_china_x64": "https://www.microsoft.com/zh-cn/software-download/windows11",
+    "win11_china_arm64": "https://www.microsoft.com/zh-cn/software-download/windows11arm64",
+    "win10": "https://www.microsoft.com/en-us/software-download/windows10ISO"
+  },
+  "win11": {
+    "x64": {
+      "chinese simplified": "B795B52D598BF8FDEA5975844731F4A50C5713876CEFC513884354272B023AF0",
+      "english": "BD4307DF32BC8AF33B39CCECB1174AEB345386630F89A2B86C7A4E36B55EA650"
+    },
+    "arm64": {
+      "chinese simplified": "CD573DF724862300895D0F5D0836E663756D22CC4E964C752EFDC05B4FC09E8B",
+      "english": "8992F2D2CFD2FA647E579E9EB31FC21F34DA8333C29B6170FDE17D2ED6623E9C"
+    },
+    "china": {
+      "x64": {
+        "home": "2CAE58B58BBA4FBFABAE98407DDE812FE2059B90FCE51EBA2D43B92E82F1D822",
+        "pro": "95FE575E6E8069BD6A151F0AAC784589C0D752794D20F51C4138F5796428934E"
+      },
+      "arm64": {
+        "home": "3A17A31021FE2E23EFAF85BBB044FA5561B96A2586BADC79BEEAE95A4B2C916F",
+        "pro": "A804037C4525611D9B398A3E0FC43F80659FEA1ED5B9559D51875E987B25B94E"
+      }
+    }
+  },
+  "win10": {
+    "x64": {
+      "chinese simplified": "D485D370406CBCB68959718817BD12ED87E537A14C885F84962E07136FC4A049",
+      "english": "A6F470CA6D331EB353B815C043E327A347F594F37FF525F17764738FE812852E"
+    },
+    "x86": {
+      "chinese simplified": "C828ACCB08886622F5E1A127BB83070BAE0E9235EF0E31573ABC6A8A5CB55286",
+      "english": "AC0B7045B6C3A72A4D46DAAB0944E109A55D9EDE3A11B775FDB57C2DD3FCA2EF"
+    }
+  }
+}

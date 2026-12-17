@@ -292,6 +292,251 @@ if (statSync(specPath, { throwIfNoEntry: false })) {
 
 productList.sort((a, b) => (orderBySlug[a.slug] ?? 0) - (orderBySlug[b.slug] ?? 0));
 
+// ---------------------------------------------------------------------------
+// 微软官方 Windows 数据（scripts/fetch_windows_official.py 抓取的安全模式结果）
+// 1) windows-official.json：Windows Server 静态直链，或显式申请的 24h 签名直链
+// 2) windows-hashes.json：Win10/11 官方下载页的 SHA256 表（不调用签名接口）
+// ---------------------------------------------------------------------------
+type OfficialWindowsItem = {
+  id: string;
+  product: string;
+  version: string;
+  build?: string | null;
+  channel?: string | null;
+  edition: string;
+  edition_code?: string | null;
+  language: string;
+  language_name: string;
+  language_name_en?: string | null;
+  arch: string;
+  filename?: string | null;
+  size_bytes?: number | null;
+  url: string;
+  sha256?: string | null;
+  signature?: string | null;
+  expires_at?: number | null;
+  fetched_at?: number | null;
+  fallback_url?: string | null;
+};
+
+type OfficialWindowsPayload = { items?: OfficialWindowsItem[] };
+
+type WindowsHashesPayload = {
+  fetched_at?: number;
+  win11?: {
+    x64?: Record<string, string>;
+    arm64?: Record<string, string>;
+    china?: {
+      x64?: { home?: string; pro?: string };
+      arm64?: { home?: string; pro?: string };
+    };
+  };
+  win10?: { x64?: Record<string, string>; x86?: Record<string, string> };
+};
+
+function versionKey(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function officialBaseRelease(productSlug: string, version: string) {
+  const key = versionKey(version);
+  return releaseList.find((r) => r.product_slug === productSlug && versionKey(r.version) === key);
+}
+
+const officialNow = Math.floor(Date.now() / 1000);
+const officialIds = new Set(releaseList.map((r) => r.id));
+
+const officialPath = path.join(SITE_ROOT, "windows-official.json");
+if (statSync(officialPath, { throwIfNoEntry: false })) {
+  const payload = readJson<OfficialWindowsPayload>(officialPath);
+  for (const item of payload.items ?? []) {
+    if (!item.id || !item.product || !item.version || !item.url) continue;
+    if (item.expires_at && item.expires_at <= officialNow) continue;
+    if (officialIds.has(item.id)) continue;
+    const product = productList.find((p) => p.slug === item.product);
+    if (!product) continue;
+    const base = officialBaseRelease(item.product, item.version);
+    const fetchedAt = item.fetched_at
+      ? new Date(item.fetched_at * 1000).toISOString()
+      : new Date().toISOString();
+    releaseList.push({
+      id: item.id,
+      product_slug: item.product,
+      version: base?.version ?? item.version,
+      build: item.build ?? base?.build ?? "",
+      channel: (item.channel ?? base?.channel ?? "GAC") as Channel,
+      codename: base?.codename ?? null,
+      edition: item.edition,
+      language: item.language,
+      language_name: item.language_name,
+      arch: item.arch,
+      filename: item.filename ?? "",
+      size_bytes: typeof item.size_bytes === "number" ? item.size_bytes : 0,
+      sha256: item.sha256 ? item.sha256.toLowerCase() : null,
+      sha512: null,
+      sha1: null,
+      release_date: base?.release_date ?? "",
+      eol: base?.eol ?? null,
+      support_status: base?.support_status ?? "supported",
+      latest: Boolean(base?.latest),
+      official_url: item.fallback_url ?? product.official_url,
+      notes:
+        item.signature === "static"
+          ? "微软官方评估版 ISO 静态直链；微软未公布该镜像的 SHA256"
+          : "微软官方 24h 签名直链；过期后请前往官方下载页重新获取",
+      links: [],
+    });
+    linkList.push({
+      id: `${item.id}-official`,
+      release_id: item.id,
+      provider: "official",
+      url: item.url,
+      access_code: null,
+      link_type: "direct",
+      status: "active",
+      last_checked_at: fetchedAt,
+      requires_signin: false,
+      speed: "fast",
+      note: item.signature === "static" ? "微软官方静态直链" : "微软官方签名直链（约 24 小时有效）",
+    });
+    officialIds.add(item.id);
+  }
+}
+
+const hashesPath = path.join(SITE_ROOT, "windows-hashes.json");
+if (statSync(hashesPath, { throwIfNoEntry: false })) {
+  const payload = readJson<WindowsHashesPayload>(hashesPath);
+  const fetchedAt = payload.fetched_at
+    ? new Date(payload.fetched_at * 1000).toISOString()
+    : new Date().toISOString();
+  const langName: Record<string, string> = { "zh-CN": "简体中文", "en-US": "英语（美国）" };
+
+  const addHashRelease = (item: {
+    id: string;
+    product: "windows-11" | "windows-10";
+    version: string;
+    build: string;
+    edition: string;
+    language: "zh-CN" | "en-US";
+    arch: "x64" | "x86" | "arm64";
+    sha256: string | undefined;
+    pageUrl: string;
+  }) => {
+    if (!item.sha256 || officialIds.has(item.id)) return;
+    const product = productList.find((p) => p.slug === item.product);
+    if (!product) return;
+    const base = officialBaseRelease(item.product, item.version);
+    releaseList.push({
+      id: item.id,
+      product_slug: item.product,
+      version: base?.version ?? item.version,
+      build: base?.build || item.build,
+      channel: (base?.channel ?? "GAC") as Channel,
+      codename: base?.codename ?? null,
+      edition: item.edition,
+      language: item.language,
+      language_name: langName[item.language],
+      arch: item.arch,
+      filename: "",
+      size_bytes: 0,
+      sha256: item.sha256.toLowerCase(),
+      sha512: null,
+      sha1: null,
+      release_date: base?.release_date ?? "",
+      eol: base?.eol ?? null,
+      support_status: base?.support_status ?? "supported",
+      latest: Boolean(base?.latest),
+      official_url: item.pageUrl,
+      notes: "官方 SHA256 已收录；ISO 直链需前往微软官方下载页获取",
+      links: [],
+    });
+    linkList.push({
+      id: `${item.id}-page`,
+      release_id: item.id,
+      provider: "official",
+      url: item.pageUrl,
+      access_code: null,
+      link_type: "share",
+      status: "active",
+      last_checked_at: fetchedAt,
+      requires_signin: false,
+      speed: "fast",
+      note: "微软官方下载页（ISO 直链需在页面选择后获取）",
+    });
+    officialIds.add(item.id);
+  };
+
+  const win11Pages = {
+    x64: { "zh-CN": "https://www.microsoft.com/zh-cn/software-download/windows11", "en-US": "https://www.microsoft.com/en-us/software-download/windows11" },
+    arm64: { "zh-CN": "https://www.microsoft.com/zh-cn/software-download/windows11arm64", "en-US": "https://www.microsoft.com/en-us/software-download/windows11arm64" },
+  };
+  const win10Pages = {
+    "zh-CN": "https://www.microsoft.com/zh-cn/software-download/windows10ISO",
+    "en-US": "https://www.microsoft.com/en-us/software-download/windows10ISO",
+  };
+
+  for (const arch of ["x64", "arm64"] as const) {
+    for (const lang of ["zh-CN", "en-US"] as const) {
+      const key = lang === "zh-CN" ? "chinese simplified" : "english";
+      addHashRelease({
+        id: `win11-26h2-${arch}-${lang.toLowerCase()}`,
+        product: "windows-11",
+        version: "26H2",
+        build: "26300.9457",
+        edition: "多版本 ISO（消费者版）",
+        language: lang,
+        arch,
+        sha256: payload.win11?.[arch]?.[key],
+        pageUrl: win11Pages[arch][lang],
+      });
+    }
+    const china = payload.win11?.china?.[arch];
+    if (china?.home) {
+      addHashRelease({
+        id: `win11-26h2-${arch}-zh-cn-home-china`,
+        product: "windows-11",
+        version: "26H2",
+        build: "26300.9457",
+        edition: "家庭版（仅限中国）",
+        language: "zh-CN",
+        arch,
+        sha256: china.home,
+        pageUrl: win11Pages[arch]["zh-CN"],
+      });
+    }
+    if (china?.pro) {
+      addHashRelease({
+        id: `win11-26h2-${arch}-zh-cn-pro-china`,
+        product: "windows-11",
+        version: "26H2",
+        build: "26300.9457",
+        edition: "专业中文版",
+        language: "zh-CN",
+        arch,
+        sha256: china.pro,
+        pageUrl: win11Pages[arch]["zh-CN"],
+      });
+    }
+  }
+
+  for (const arch of ["x64", "x86"] as const) {
+    for (const lang of ["zh-CN", "en-US"] as const) {
+      const key = lang === "zh-CN" ? "chinese simplified" : "english";
+      addHashRelease({
+        id: `win10-22h2-${arch}-${lang.toLowerCase()}`,
+        product: "windows-10",
+        version: "22H2",
+        build: "19045",
+        edition: "消费者版（家庭版 / 专业版 / 教育版）",
+        language: lang,
+        arch,
+        sha256: payload.win10?.[arch]?.[key],
+        pageUrl: win10Pages[lang],
+      });
+    }
+  }
+}
+
 const rawLinksByRelease = linkList.reduce<Record<string, Link[]>>((acc, link) => {
   (acc[link.release_id] ||= []).push(link);
   return acc;

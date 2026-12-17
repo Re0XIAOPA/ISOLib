@@ -1,0 +1,89 @@
+name: Windows official data refresh
+
+# 每 12 小时（北京时间 08:00 / 20:00）刷新一次：
+# - Windows Server：抓官方评估中心静态直链并写入 data/site/windows-official.json
+# - Windows 10/11：只抓官方下载页的 SHA256 表并写入 data/site/windows-hashes.json
+# 不调用 Sentinel 保护的签名直链接口（该接口按 IP 风控，自动批量抓取会触发临时封禁）。
+on:
+  schedule:
+    - cron: "0 0,12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-official-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Refresh Server static links
+        run: python scripts/fetch_windows_official.py
+
+      - name: Refresh Win10/11 official SHA256
+        run: python scripts/fetch_windows_official.py --hashes-only
+
+      - name: Verify refresh result
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          official = json.loads(Path("data/site/windows-official.json").read_text(encoding="utf-8"))
+          fetched = official.get("counts", {}).get("fetched_this_run", 0)
+          if fetched < 1:
+              raise SystemExit("Server refresh fetched 0 items; refuse to commit")
+
+          hashes = json.loads(Path("data/site/windows-hashes.json").read_text(encoding="utf-8"))
+
+          win11_ok = all(
+              hashes.get("win11", {}).get(group, {}).get(lang)
+              for group in ("x64", "arm64")
+              for lang in ("chinese simplified", "english")
+          )
+          win10_ok = all(
+              hashes.get("win10", {}).get(group, {}).get(lang)
+              for group in ("x64", "x86")
+              for lang in ("chinese simplified", "english")
+          )
+          if not win11_ok and not win10_ok:
+              raise SystemExit("Win10/11 hashes both empty; refuse to wipe official data")
+          print(f"Server items: {fetched}; win11 hashes={win11_ok}, win10 hashes={win10_ok}")
+          PY
+
+      - name: Validate data
+        run: python scripts/validate_data.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "isolib-bot"
+          git config user.email "bot@isolib.toolstd.cn"
+          if git diff --quiet -- data/site/windows-official.json data/site/windows-hashes.json; then
+            echo "Windows 官方数据无变化，跳过提交"
+            exit 0
+          fi
+          git add data/site/windows-official.json data/site/windows-hashes.json
+          git commit -m "chore(windows): 自动刷新官方镜像数据 $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### Windows 官方数据刷新" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Windows Server 静态直链 + Windows 10/11 官方 SHA256" >> "$GITHUB_STEP_SUMMARY"
+          git log -1 --pretty=format:'%h %s' >> "$GITHUB_STEP_SUMMARY" || true

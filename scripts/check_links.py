@@ -41,7 +41,7 @@ UA = (
 )
 
 TIMEOUT = 18
-MAX_WORKERS = 8
+MAX_WORKERS = 4
 
 # 网盘分享页失效时常见的提示语，命中即判定为 dead
 DEAD_PATTERNS = [
@@ -86,41 +86,78 @@ def age_days(value: str | None) -> float | None:
     return (datetime.now(timezone.utc) - dt).total_seconds() / 86400
 
 
-def check_url(url: str, kind: str) -> tuple[str, str]:
-    """返回 (status, message)。status 为 active / dead / unchecked。"""
+def check_url(url: str, kind: str, link_type: str = "direct") -> tuple[str, str]:
+    """返回 (status, message)。status 为 active / dead / unchecked。
+
+    安全检查：
+    - direct（ISO / 镜像直链）只发 HEAD，必要时用 Range GET 读取前 1KB，
+      绝不做全量 GET，避免把几 GB 镜像下载下来、也避免被镜像站当成盗刷。
+    - share（网盘分享页）用 stream 读取前 64KB 文本，命中失效提示才判 dead。
+    """
+    headers = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"}
+    # 轻微节流：避免并发请求过于密集被镜像站判定为盗刷
+    time.sleep(0.25)
+
+    def classify(code: int, text: str = "") -> tuple[str, str]:
+        if code in (404, 410):
+            return "dead", f"HTTP {code}"
+        if code in (401, 403, 405, 408, 425, 429) or code >= 500:
+            return "unchecked", f"HTTP {code}（服务端拒绝或限流，跳过）"
+        if code >= 400:
+            return "unchecked", f"HTTP {code}"
+        for pattern in DEAD_PATTERNS:
+            if pattern in text:
+                return "dead", f"命中失效提示「{pattern}」"
+        if kind == "pansite":
+            soft = next((p for p in SOFT_PATTERNS if p in text), None)
+            if soft and len(text) < 8000:
+                return "unchecked", f"疑似需要验证（{soft}）"
+        return "active", f"HTTP {code}"
+
+    if link_type != "share":
+        try:
+            with requests.head(url, headers=headers, timeout=TIMEOUT, allow_redirects=True) as resp:
+                code = resp.status_code
+            if code not in (403, 405):
+                return classify(code)
+        except requests.RequestException:
+            pass
+        # HEAD 被部分镜像站拒绝时，仅用 Range GET 取前 1KB 再确认，不下载完整文件
+        try:
+            with requests.get(
+                url,
+                headers={**headers, "Range": "bytes=0-1023"},
+                timeout=TIMEOUT,
+                allow_redirects=True,
+                stream=True,
+            ) as resp:
+                return classify(resp.status_code)
+        except requests.RequestException as exc:
+            return "unchecked", f"请求失败：{type(exc).__name__}"
+
     try:
-        resp = requests.get(
+        with requests.get(
             url,
-            headers={"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"},
+            headers=headers,
             timeout=TIMEOUT,
             allow_redirects=True,
-        )
+            stream=True,
+        ) as resp:
+            code = resp.status_code
+            if code in (404, 410) or code in (401, 403, 429) or code >= 500:
+                return classify(code)
+            chunks = []
+            total = 0
+            for chunk in resp.iter_content(chunk_size=8192):
+                chunks.append(chunk)
+                total += len(chunk)
+                if total >= 65536:
+                    break
+            encoding = resp.encoding or "utf-8"
+            text = b"".join(chunks).decode(encoding, errors="ignore")[:40000]
+            return classify(code, text)
     except requests.RequestException as exc:
         return "unchecked", f"请求失败：{type(exc).__name__}"
-
-    code = resp.status_code
-
-    if code in (404, 410):
-        return "dead", f"HTTP {code}"
-
-    if code >= 500 or code == 429:
-        return "unchecked", f"HTTP {code}（服务端异常，跳过）"
-
-    if code >= 400:
-        return "unchecked", f"HTTP {code}"
-
-    text = resp.text[:40000] if resp.text else ""
-
-    for pattern in DEAD_PATTERNS:
-        if pattern in text:
-            return "dead", f"命中失效提示「{pattern}」"
-
-    if kind == "pansite":
-        soft = next((p for p in SOFT_PATTERNS if p in text), None)
-        if soft and len(text) < 8000:
-            return "unchecked", f"疑似需要验证（{soft}）"
-
-    return "active", f"HTTP {code}"
 
 
 def iter_version_files() -> list[Path]:
@@ -179,7 +216,7 @@ def main() -> int:
         for link in tasks:
             provider = providers.get(link["provider"], {})
             kind = provider.get("kind", "pansite")
-            futures[pool.submit(check_url, link["url"], kind)] = link
+            futures[pool.submit(check_url, link["url"], kind, link.get("link_type", "direct"))] = link
 
         for future in as_completed(futures):
             link = futures[future]

@@ -1,0 +1,71 @@
+name: Linux auto refresh
+
+# 每周一 04:00（北京时间）巡检一次 Linux 官方发布索引：
+# - 只读取官方索引与官方校验和（小文件）
+# - 只有官方 SHA256 + 官方源 + 至少一个镜像源都可用时才新增版本
+# - 自动生成的条目登记在 data/site/linux-auto.json；官方下架后连续两轮检测到才移除
+# - 手动维护的版本 JSON 永远不覆盖、不删除
+on:
+  schedule:
+    # UTC 周日 20:00 = 北京时间周一 04:00
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+    inputs:
+      product:
+        description: "只检查某个产品 slug（留空为全部已适配的 Linux 发行版）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-auto-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Discover and verify Linux releases
+        env:
+          PRODUCT: ${{ github.event.inputs.product }}
+        run: |
+          if [ -n "$PRODUCT" ]; then
+            python scripts/update_linux_auto.py --product "$PRODUCT"
+          else
+            python scripts/update_linux_auto.py
+          fi
+
+      - name: Validate data
+        run: python scripts/validate_data.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "isolib-bot"
+          git config user.email "bot@isolib.toolstd.cn"
+          if git diff --quiet -- data/catalog/linux data/site/linux-auto.json; then
+            echo "Linux 自动数据无变化，跳过提交"
+            exit 0
+          fi
+          git add data/catalog/linux data/site/linux-auto.json
+          git commit -m "chore(linux): 自动发现与校验 $(date -u +%Y-%m-%d)"
+          git push
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### Linux 自动巡检" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 只新增官方校验和 + 镜像探测均通过的版本；手动数据不覆盖" >> "$GITHUB_STEP_SUMMARY"

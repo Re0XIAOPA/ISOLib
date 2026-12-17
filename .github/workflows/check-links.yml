@@ -7,14 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "只检查指定网盘，逗号分隔（留空为全部），例如 123,quark"
+        description: "只检查指定下载源，逗号分隔（留空为全部），例如 official,tuna"
         required: false
         default: ""
       force:
-        description: "忽略 7 天间隔，全部重查"
+        description: "忽略 7 天间隔，全部重查（更慢、请求更多，非必要不要勾）"
         required: false
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -45,23 +45,27 @@ jobs:
       - name: Probe links
         env:
           ONLY: ${{ github.event.inputs.only }}
+          FORCE: ${{ github.event.inputs.force }}
         run: |
+          args=()
           if [ -n "$ONLY" ]; then
             echo "只检查：$ONLY"
-            python scripts/check_links.py --only "$ONLY" --force
-          else
-            python scripts/check_links.py --force
+            args+=(--only "$ONLY")
           fi
+          if [ "$FORCE" = "true" ]; then
+            args+=(--force)
+          fi
+          python scripts/check_links.py "${args[@]}"
 
       - name: Commit changes
         run: |
           git config user.name "isolib-bot"
           git config user.email "bot@isolib.toolstd.cn"
-          if git diff --quiet -- data/links.json; then
+          if git diff --quiet -- data/catalog; then
             echo "链接状态无变化，跳过提交"
             exit 0
           fi
-          git add data/links.json
+          git add data/catalog
           git commit -m "chore(links): 巡检结果 $(date -u +%Y-%m-%d)"
           git push
 

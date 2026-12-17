@@ -50,6 +50,9 @@ export async function generateMetadata({
   if (!product) return {};
   const local = localizedProduct(product, locale);
   const path = releasePath(release);
+  const displayFilename =
+    release.filename ||
+    (locale === "cn" ? "官方下载页（ISO 文件名以下载页为准）" : "Official download page (filename shown on page)");
 
   const title =
     locale === "cn"
@@ -60,10 +63,10 @@ export async function generateMetadata({
     title,
     description:
       locale === "cn"
-        ? `文件 ${release.filename}，约 ${formatBytes(release.size_bytes)}，${
+        ? `文件 ${displayFilename}，约 ${formatBytes(release.size_bytes)}，${
             release.sha256 || release.sha512 ? "官方校验码已收录，" : ""
           }可按语言、架构查看网盘来源。官方直链仅保留厂商当前提供的版本。`
-        : `${release.filename}, about ${formatBytes(release.size_bytes)}. ${
+        : `${displayFilename}, about ${formatBytes(release.size_bytes)}. ${
             release.sha256 || release.sha512 ? "Official checksum recorded. " : ""
           }Cloud-drive sources are listed by language and architecture; official links remain only for the vendor's current release.`,
     alternates: {
@@ -108,11 +111,15 @@ export default async function ReleasePage({
   const checksumLabel = release.sha256 ? dict.release.sha : release.sha512 ? dict.release.sha512 : dict.release.sha;
   const checksum = release.sha256 ?? release.sha512 ?? null;
   const digestBits = release.sha512 && !release.sha256 ? "512" : "256";
+  const displayFilename =
+    release.filename ||
+    (locale === "cn" ? "官方下载页（ISO 文件名以下载页为准）" : "Official download page (filename shown on page)");
+  const verifyFilename = release.filename || "windows.iso";
 
   const cmd = {
-    windows: `certutil -hashfile "${release.filename}" SHA${digestBits}`,
-    macos: `shasum -a ${digestBits} "${release.filename}"`,
-    linux: `sha${digestBits}sum "${release.filename}"`,
+    windows: `certutil -hashfile "${verifyFilename}" SHA${digestBits}`,
+    macos: `shasum -a ${digestBits} "${verifyFilename}"`,
+    linux: `sha${digestBits}sum "${verifyFilename}"`,
   };
 
   const jsonLd = {
@@ -243,9 +250,9 @@ export default async function ReleasePage({
             <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <p className="min-w-0 break-all font-mono text-[1.25rem] leading-7 text-ink-900">
-                {release.filename}
+                {displayFilename}
               </p>
-              <CopyButton value={release.filename} compact copiedLabel={dict.release.copied} label={dict.release.copyName} />
+              <CopyButton value={displayFilename} compact copiedLabel={dict.release.copied} label={dict.release.copyName} />
             </div>
           </div>
 
