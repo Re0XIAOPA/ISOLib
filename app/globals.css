@@ -1154,6 +1154,13 @@ button:disabled {
   color: var(--color-amethyst-700);
 }
 
+.dl-src-pick.dl-src-static,
+.dl-src-pick.dl-src-static:hover {
+  background: transparent;
+  color: var(--color-ink-600);
+  cursor: default;
+}
+
 .dl-src-host {
   overflow: hidden;
   text-overflow: ellipsis;

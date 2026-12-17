@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import type { Locale } from "./i18n";
 import type { ToolLink, ToolPublicData, ToolPublicLink, ToolRecord } from "./types";
@@ -24,14 +24,31 @@ export const toolRecords: ToolRecord[] = (payload.tools ?? [])
   .slice()
   .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-const toolMap = new Map(toolRecords.map((tool) => [tool.slug, tool]));
+let toolsCache: { mtimeMs: number; tools: ToolRecord[] } | null = null;
+
+/** dev 模式下 data/site/tools.json 不在 webpack 依赖图里，按 mtime 重新读取，避免旧数据一直缓存 */
+function loadToolRecords(): ToolRecord[] {
+  try {
+    const mtimeMs = statSync(TOOLS_FILE).mtimeMs;
+    if (!toolsCache || toolsCache.mtimeMs !== mtimeMs) {
+      const data = JSON.parse(readFileSync(TOOLS_FILE, "utf8")) as ToolsFile;
+      toolsCache = { mtimeMs, tools: data.tools ?? [] };
+    }
+    return toolsCache.tools;
+  } catch {
+    return payload.tools ?? [];
+  }
+}
 
 export function getTool(slug: string): ToolRecord | undefined {
-  return toolMap.get(slug);
+  return loadToolRecords().find((tool) => tool.slug === slug);
 }
 
 export function getToolsByFamily(family: string): ToolRecord[] {
-  return toolRecords.filter((tool) => tool.family === family);
+  return loadToolRecords()
+    .filter((tool) => tool.family === family)
+    .slice()
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 }
 
 export function getToolRawLinks(slug: string): ToolLink[] {
@@ -67,6 +84,8 @@ export function getToolPublicLinks(tool: ToolRecord, locale: Locale): ToolPublic
     filename: link.filename,
     size: formatToolSize(link.size_bytes),
     arch: link.arch ?? null,
+    runtime: link.runtime ?? null,
+    format: link.format ?? null,
     kind: link.kind ?? "official",
     homepage: link.homepage ?? null,
     note: locale === "en" ? link.note_en?.trim() || link.note || null : link.note ?? null,

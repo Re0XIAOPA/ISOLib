@@ -8,6 +8,11 @@ import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
 import { ToolDownloadCard } from "./tool-download-card";
 import { sortToolArchs, toolArchLabel } from "@/lib/tool-arch";
+import {
+  collectToolVariants,
+  toolVariantLabel,
+  toolVariantNote,
+} from "@/lib/tool-variant";
 import flowConfigRaw from "@/data/site/flow.json";
 import { cn, copyText, smoothScrollTo, urlHost } from "@/lib/utils";
 import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
@@ -729,6 +734,7 @@ export function FlowSteps({
   const [family, setFamily] = useState<string | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
   const [toolArch, setToolArch] = useState<string | null>(null);
+  const [toolVariant, setToolVariant] = useState<string | null>(null);
   const [vkey, setVkey] = useState<string | null>(null);
   const [picks, setPicks] = useState<Picks>({});
   const [tab, setTab] = useState<"all" | "supported" | "discontinued">("all");
@@ -789,6 +795,17 @@ export function FlowSteps({
       ),
     );
   }, [tool]);
+  const activeToolArch = toolArch && toolArchs.includes(toolArch) ? toolArch : null;
+  const toolVariants = useMemo(() => {
+    if (!tool) return [];
+    const pool = activeToolArch
+      ? tool.links.filter((link) => !link.arch || link.arch === activeToolArch)
+      : tool.links;
+    return collectToolVariants(pool);
+  }, [tool, activeToolArch]);
+  const activeToolVariant = toolVariant
+    ? toolVariants.find((item) => item.key === toolVariant) ?? null
+    : null;
   const selectedGroup = vkey ? allGroups.find((g) => g.key === vkey) : undefined;
 
   const grouped = {
@@ -864,19 +881,30 @@ export function FlowSteps({
     return note ? note[locale] : "";
   };
 
-  // 1 类别 → 2 系统/工具 → 3 版本 → 4..N 各类属性 → 下载；工具类产品直接进入下载阶段
+  // 1 类别 → 2 系统/工具 → 3 版本 → 4..N 各类属性 → 下载；工具类产品按架构 / 下载类型进入下载阶段
   const isTool = Boolean(tool);
   const toolArchRequired = Boolean(tool && toolArchs.length > 1);
-  const activeToolArch = toolArch && toolArchs.includes(toolArch) ? toolArch : null;
+  const toolVariantRequired = Boolean(tool && toolVariants.length > 1);
   const stageKeys = isTool
-    ? ["family", "os", ...(toolArchRequired ? ["toolArch"] : []), "download"]
+    ? [
+        "family",
+        "os",
+        ...(toolArchRequired ? ["toolArch"] : []),
+        ...(toolVariantRequired ? ["toolVariant"] : []),
+        "download",
+      ]
     : ["family", "os", "version", ...stepAttrs, "download"];
   const doneMap: Record<string, boolean> = isTool
     ? {
         family: Boolean(family),
         os: Boolean(slug && tool),
         ...(toolArchRequired ? { toolArch: Boolean(activeToolArch) } : {}),
-        download: Boolean(tool && (!toolArchRequired || activeToolArch)),
+        ...(toolVariantRequired ? { toolVariant: Boolean(activeToolVariant) } : {}),
+        download: Boolean(
+          tool &&
+            (!toolArchRequired || activeToolArch) &&
+            (!toolVariantRequired || activeToolVariant),
+        ),
       }
     : {
         family: Boolean(family),
@@ -893,7 +921,8 @@ export function FlowSteps({
     idx <= activeIdx ? "active" : idx === activeIdx + 1 ? "peek" : "hidden";
 
   const downloadIndex = 4 + stepAttrs.length;
-  const toolDownloadIndex = toolArchRequired ? 4 : 3;
+  const toolVariantStepIndex = 3 + (toolArchRequired ? 1 : 0);
+  const toolDownloadIndex = 3 + (toolArchRequired ? 1 : 0) + (toolVariantRequired ? 1 : 0);
 
   // 选了类别或系统、但还没选版本时，下一步先露出“版本类型”的占位，不要直接露出下载
   const previewAttr: AttrKey | null = !isTool && family && slug && !vkey ? stepAttrs[0] ?? null : null;
@@ -922,6 +951,7 @@ export function FlowSteps({
           setVkey(target?.key ?? null);
           setPicks({});
           setToolArch(null);
+          setToolVariant(null);
           setTab("all");
           setOsTab("all");
           requestScroll();
@@ -934,6 +964,7 @@ export function FlowSteps({
         setVkey(null);
         setPicks({});
         setToolArch(null);
+        setToolVariant(null);
         setTab("all");
         setOsTab("all");
         requestScroll();
@@ -967,6 +998,7 @@ export function FlowSteps({
     setVkey(null);
     setPicks({});
     setToolArch(null);
+    setToolVariant(null);
     setTab("all");
     setOsTab("all");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1154,6 +1186,7 @@ export function FlowSteps({
               setFamily(item.id);
               setSlug(null);
               setToolArch(null);
+              setToolVariant(null);
               setVkey(null);
               setPicks({});
               setOsTab("all");
@@ -1241,6 +1274,7 @@ export function FlowSteps({
                 onClick={() => {
                   setSlug(item.slug);
                   setToolArch(null);
+                  setToolVariant(null);
                   setVkey(null);
                   setPicks({});
                   setTab("all");
@@ -1310,6 +1344,48 @@ export function FlowSteps({
         </Stage>
       ) : null}
 
+      {/* 工具类产品：选择是否需要内置 Runtime 以及压缩格式 */}
+      {tool && toolVariantRequired ? (
+        <Stage
+          index={toolVariantStepIndex}
+          title={locale === "cn" ? "下载类型" : "Download type"}
+          hint={
+            locale === "cn"
+              ? "选择是否内置 Runtime 以及压缩格式。"
+              : "Choose whether Runtime is bundled and the archive format."
+          }
+          state={
+            tool && (!toolArchRequired || activeToolArch)
+              ? stateOf(stageKeys.indexOf("toolVariant"))
+              : "hidden"
+          }
+          innerRef={setStageRef("toolVariant")}
+        >
+          {toolVariants.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              data-selected={activeToolVariant?.key === item.key}
+              onClick={() => {
+                setToolVariant(item.key);
+                requestScroll();
+              }}
+              className="option-pill option-pill-stacked"
+            >
+              <span className="option-radio" />
+              <span className="option-main">
+                <span className="option-title font-bold">
+                  {toolVariantLabel(locale, item.runtime, item.format)}
+                </span>
+                <span className="option-sub">
+                  {toolVariantNote(locale, item.runtime, item.format)}
+                </span>
+              </span>
+            </button>
+          ))}
+        </Stage>
+      ) : null}
+
       {/* 工具类产品：跳过版本类型 / 语言选择，直接展示工具下载来源 */}
       {tool ? (
         <Stage
@@ -1321,7 +1397,9 @@ export function FlowSteps({
               : "Pick a source, then click the filename to download; real URLs are decrypted only when clicked."
           }
           state={
-            tool && (!toolArchRequired || activeToolArch)
+            tool &&
+            (!toolArchRequired || activeToolArch) &&
+            (!toolVariantRequired || activeToolVariant)
               ? stateOf(stageKeys.indexOf("download"))
               : "hidden"
           }
@@ -1334,6 +1412,8 @@ export function FlowSteps({
               vaultToken={tool.vaultToken}
               links={tool.links}
               arch={activeToolArch}
+              runtime={activeToolVariant?.runtime ?? null}
+              format={activeToolVariant?.format ?? null}
             />
 
             <p className="mt-4 text-center text-[0.8125rem]">
@@ -1674,6 +1754,7 @@ export function FlowSteps({
             onClick={() => {
               setSlug(null);
               setToolArch(null);
+              setToolVariant(null);
               setVkey(null);
               setPicks({});
               requestScroll();

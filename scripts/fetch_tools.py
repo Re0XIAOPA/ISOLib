@@ -199,15 +199,19 @@ def update_office_tool_plus(tool: dict, release: dict, repo_url: str) -> None:
         )
         for asset in arch_assets:
             name = str(asset["name"])
-            runtime = "with_runtime" in name.lower()
+            with_runtime = "with_runtime" in name.lower()
+            runtime = "with-runtime" if with_runtime else "no-runtime"
+            archive_format = "7z" if name.lower().endswith(".7z") else "zip"
             links.append(
                 {
                     "id": f"otp-gh-{arch}-{asset_variant(name)}",
-                    "name": "GitHub Releases · 含 Runtime" if runtime else "GitHub Releases · 免 Runtime",
-                    "name_en": "GitHub Releases · with Runtime" if runtime else "GitHub Releases · without Runtime",
+                    "name": "GitHub Releases · 含 Runtime" if with_runtime else "GitHub Releases · 免 Runtime",
+                    "name_en": "GitHub Releases · with Runtime" if with_runtime else "GitHub Releases · without Runtime",
                     "filename": name,
                     "size_bytes": int(asset.get("size") or 0),
                     "arch": arch,
+                    "runtime": runtime,
+                    "format": archive_format,
                     "kind": "github",
                     "homepage": release.get("html_url") or repo_url,
                     "url": asset["browser_download_url"],
@@ -229,6 +233,8 @@ def update_office_tool_plus(tool: dict, release: dict, repo_url: str) -> None:
                     "name_en": site["en"],
                     "filename": f"Office_Tool_with_runtime_{arch}.zip",
                     "arch": arch,
+                    "runtime": "with-runtime",
+                    "format": "zip",
                     "kind": "mirror",
                     "homepage": download_page,
                     "url": f"{download_page}redirect/download.php?site={site['code']}&type=runtime&arch={arch}",
@@ -261,6 +267,12 @@ def lint_links(tool: dict) -> list[str]:
             problems.append(f"{tool['slug']}: 链接 {link_id} 不是 https 地址")
         if not link.get("filename"):
             problems.append(f"{tool['slug']}: 链接 {link_id} 缺少 filename")
+        runtime = link.get("runtime")
+        if runtime is not None and runtime not in {"with-runtime", "no-runtime"}:
+            problems.append(f"{tool['slug']}: 链接 {link_id} 的 runtime 非法：{runtime}")
+        archive_format = link.get("format")
+        if archive_format is not None and archive_format not in {"zip", "7z"}:
+            problems.append(f"{tool['slug']}: 链接 {link_id} 的 format 非法：{archive_format}")
     return problems
 
 

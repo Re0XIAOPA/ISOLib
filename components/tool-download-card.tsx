@@ -31,13 +31,17 @@ export function ToolDownloadCard({
   vaultToken,
   links,
   arch,
+  runtime,
+  format,
   emptyText,
 }: {
   locale: Locale;
   vaultToken: string;
   links: ToolPublicLink[];
-  /** 由外部的架构步骤传入；不传则展示全部链接 */
+  /** 由外部的架构 / 下载类型步骤传入；不传则展示全部链接 */
   arch?: string | null;
+  runtime?: ToolPublicLink["runtime"];
+  format?: ToolPublicLink["format"];
   emptyText?: string;
 }) {
   const dict = t(locale);
@@ -49,15 +53,21 @@ export function ToolDownloadCard({
   const pickRef = useRef<HTMLDivElement | null>(null);
 
   const visibleLinks = useMemo(
-    () => (arch ? links.filter((link) => !link.arch || link.arch === arch) : links),
-    [links, arch],
+    () =>
+      links.filter(
+        (link) =>
+          (!arch || !link.arch || link.arch === arch) &&
+          (!runtime || !link.runtime || link.runtime === runtime) &&
+          (!format || !link.format || link.format === format),
+      ),
+    [links, arch, runtime, format],
   );
   const activeLink = visibleLinks.find((link) => link.id === selectedId) ?? visibleLinks[0];
 
   useEffect(() => {
     setSelectedId(null);
     setPickerOpen(false);
-  }, [arch]);
+  }, [arch, runtime, format]);
 
   useEffect(() => {
     if (!links.length) return;
@@ -123,6 +133,7 @@ export function ToolDownloadCard({
   }
 
   const activeKind = (activeLink.kind ?? "official") as ToolLinkKind;
+  const hasMultipleSources = visibleLinks.length > 1;
 
   return (
     <div className="tool-download">
@@ -143,19 +154,26 @@ export function ToolDownloadCard({
         <div className="dl-src-row">
           <div className="dl-src" ref={pickRef}>
             <span className="dl-src-prefix">{dict.flow.server}：</span>
-            <button
-              type="button"
-              className="dl-src-pick"
-              aria-haspopup="listbox"
-              aria-expanded={pickerOpen}
-              onClick={() => setPickerOpen((value) => !value)}
-            >
-              <span className="dl-src-host">{activeLink.name}</span>
-              <span className="dl-src-flag">{kindLabel(activeKind, locale)}</span>
-              <ChevronDown className={cn("dl-src-caret", pickerOpen && "is-open")} />
-            </button>
+            {hasMultipleSources ? (
+              <button
+                type="button"
+                className="dl-src-pick"
+                aria-haspopup="listbox"
+                aria-expanded={pickerOpen}
+                onClick={() => setPickerOpen((value) => !value)}
+              >
+                <span className="dl-src-host">{activeLink.name}</span>
+                <span className="dl-src-flag">{kindLabel(activeKind, locale)}</span>
+                <ChevronDown className={cn("dl-src-caret", pickerOpen && "is-open")} />
+              </button>
+            ) : (
+              <span className="dl-src-pick dl-src-static">
+                <span className="dl-src-host">{activeLink.name}</span>
+                <span className="dl-src-flag">{kindLabel(activeKind, locale)}</span>
+              </span>
+            )}
 
-            {pickerOpen ? (
+            {hasMultipleSources && pickerOpen ? (
               <div className="dl-src-panel tool-src-panel" role="listbox">
                 <p className="dl-src-panel-head">
                   {locale === "cn" ? "选择下载来源" : "Choose a download source"} ·{" "}

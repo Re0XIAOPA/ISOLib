@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T10:51:13Z",
+  "updated_at": "2026-12-17T11:51:29Z",
   "tools": [
     {
       "slug": "microsoft-activation-scripts",
@@ -29,7 +29,7 @@
       "version": "3.14",
       "tag": "3.14",
       "published_at": "2026-11-11",
-      "fetched_at": "2026-12-17T10:51:13Z",
+      "fetched_at": "2026-12-17T11:51:29Z",
       "auto_update": true,
       "update_kind": "mas",
       "links": [
@@ -113,7 +113,7 @@
       "version": "65.0.1",
       "tag": "65.0.1",
       "published_at": "2026-12-01",
-      "fetched_at": "2026-12-17T10:51:13Z",
+      "fetched_at": "2026-12-17T11:51:29Z",
       "auto_update": true,
       "update_kind": "heu",
       "links": [
@@ -501,7 +501,7 @@
       "version": "11.10.32.0",
       "tag": "v11.10.32.0",
       "published_at": "2026-12-09",
-      "fetched_at": "2026-12-17T10:51:13Z",
+      "fetched_at": "2026-12-17T11:51:29Z",
       "auto_update": true,
       "update_kind": "office-tool-plus",
       "links": [
@@ -512,6 +512,8 @@
           "filename": "Office_Tool_v11.10.32.0_x64.zip",
           "size_bytes": 10831149,
           "arch": "x64",
+          "runtime": "no-runtime",
+          "format": "zip",
           "kind": "github",
           "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
           "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_v11.10.32.0_x64.zip"
@@ -523,6 +525,8 @@
           "filename": "Office_Tool_with_runtime_v11.10.32.0_x64.zip",
           "size_bytes": 81568857,
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "github",
           "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
           "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_x64.zip"
@@ -534,6 +538,8 @@
           "filename": "Office_Tool_with_runtime_v11.10.32.0_x64.7z",
           "size_bytes": 57161080,
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "7z",
           "kind": "github",
           "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
           "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_x64.7z"
@@ -545,6 +551,8 @@
           "filename": "Office_Tool_v11.10.32.0_arm64.zip",
           "size_bytes": 10810443,
           "arch": "arm64",
+          "runtime": "no-runtime",
+          "format": "zip",
           "kind": "github",
           "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
           "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_v11.10.32.0_arm64.zip"
@@ -556,6 +564,8 @@
           "filename": "Office_Tool_with_runtime_v11.10.32.0_arm64.zip",
           "size_bytes": 76451352,
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "github",
           "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
           "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_arm64.zip"
@@ -567,6 +577,8 @@
           "filename": "Office_Tool_with_runtime_v11.10.32.0_arm64.7z",
           "size_bytes": 50819932,
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "7z",
           "kind": "github",
           "homepage": "https://github.com/YerongAI/Office-Tool/releases/tag/v11.10.32.0",
           "url": "https://github.com/YerongAI/Office-Tool/releases/download/v11.10.32.0/Office_Tool_with_runtime_v11.10.32.0_arm64.7z"
@@ -577,6 +589,8 @@
           "name_en": "GitHub Releases",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=github&type=runtime&arch=x64"
@@ -587,6 +601,8 @@
           "name_en": "Cloudflare",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=cloudflare&type=runtime&arch=x64"
@@ -597,6 +613,8 @@
           "name_en": "Yuntu Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=yuntu&type=runtime&arch=x64"
@@ -607,6 +625,8 @@
           "name_en": "SourceForge",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=sourceforge&type=runtime&arch=x64"
@@ -617,6 +637,8 @@
           "name_en": "SDU Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=sdu&type=runtime&arch=x64"
@@ -627,6 +649,8 @@
           "name_en": "SJTU Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=sjtu&type=runtime&arch=x64"
@@ -637,6 +661,8 @@
           "name_en": "NJU Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=nju&type=runtime&arch=x64"
@@ -647,6 +673,8 @@
           "name_en": "LZU Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=lzu&type=runtime&arch=x64"
@@ -657,6 +685,8 @@
           "name_en": "NYIST Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=nyist&type=runtime&arch=x64"
@@ -667,6 +697,8 @@
           "name_en": "JCUT Mirror",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=jcut&type=runtime&arch=x64"
@@ -677,6 +709,8 @@
           "name_en": "HERNET",
           "filename": "Office_Tool_with_runtime_x64.zip",
           "arch": "x64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=ha&type=runtime&arch=x64"
@@ -687,6 +721,8 @@
           "name_en": "GitHub Releases",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=github&type=runtime&arch=arm64"
@@ -697,6 +733,8 @@
           "name_en": "Cloudflare",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=cloudflare&type=runtime&arch=arm64"
@@ -707,6 +745,8 @@
           "name_en": "Yuntu Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=yuntu&type=runtime&arch=arm64"
@@ -717,6 +757,8 @@
           "name_en": "SourceForge",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=sourceforge&type=runtime&arch=arm64"
@@ -727,6 +769,8 @@
           "name_en": "SDU Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=sdu&type=runtime&arch=arm64"
@@ -737,6 +781,8 @@
           "name_en": "SJTU Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=sjtu&type=runtime&arch=arm64"
@@ -747,6 +793,8 @@
           "name_en": "NJU Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=nju&type=runtime&arch=arm64"
@@ -757,6 +805,8 @@
           "name_en": "LZU Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=lzu&type=runtime&arch=arm64"
@@ -767,6 +817,8 @@
           "name_en": "NYIST Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=nyist&type=runtime&arch=arm64"
@@ -777,6 +829,8 @@
           "name_en": "JCUT Mirror",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=jcut&type=runtime&arch=arm64"
@@ -787,6 +841,8 @@
           "name_en": "HERNET",
           "filename": "Office_Tool_with_runtime_arm64.zip",
           "arch": "arm64",
+          "runtime": "with-runtime",
+          "format": "zip",
           "kind": "mirror",
           "homepage": "https://www.officetool.plus/",
           "url": "https://www.officetool.plus/redirect/download.php?site=ha&type=runtime&arch=arm64"

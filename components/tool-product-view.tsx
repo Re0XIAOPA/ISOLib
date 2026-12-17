@@ -71,11 +71,11 @@ export function ToolProductView({
 
   const info = (
     <dl>
-      <div className="meta-row">
+      <div className="meta-row" key="version">
         <dt>{versionLabel}</dt>
         <dd className="font-semibold">{versionText || "—"}</dd>
       </div>
-      <div className="meta-row">
+      <div className="meta-row" key="status">
         <dt>{statusLabel}</dt>
         <dd>
           <span
@@ -88,19 +88,19 @@ export function ToolProductView({
         </dd>
       </div>
       {data.license ? (
-        <div className="meta-row">
+        <div className="meta-row" key="license">
           <dt>{licenceLabel}</dt>
           <dd>{data.license}</dd>
         </div>
       ) : null}
       {data.publishedAt ? (
-        <div className="meta-row">
+        <div className="meta-row" key="published">
           <dt>{publishedLabel}</dt>
           <dd>{data.publishedAt}</dd>
         </div>
       ) : null}
       {externalLinks.length ? (
-        <div className="meta-row">
+        <div className="meta-row" key="links">
           <dt>{linksLabel}</dt>
           <dd className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {externalLinks.map((item) => (
@@ -124,15 +124,15 @@ export function ToolProductView({
   const after = (
     <>
       {data.steps.length ? (
-        <details className="fold-panel">
+        <details className="fold-panel" key="steps">
           <summary className="fold-summary">
             <span className="fold-title">{stepsTitle}</span>
             <ChevronDown className="fold-caret" />
           </summary>
           <div className="fold-body">
             <ol className="tool-steps">
-              {data.steps.map((step) => (
-                <li key={step}>{step}</li>
+              {data.steps.map((step, index) => (
+                <li key={`${index}-${step}`}>{step}</li>
               ))}
             </ol>
           </div>
@@ -140,13 +140,16 @@ export function ToolProductView({
       ) : null}
 
       {data.notes ? (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.875rem] leading-6 text-amber-800">
+        <p
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.875rem] leading-6 text-amber-800"
+          key="notes"
+        >
           {data.notes}
         </p>
       ) : null}
 
       {local.description ? (
-        <details className="fold-panel">
+        <details className="fold-panel" key="about">
           <summary className="fold-summary">
             <span className="fold-title">{aboutTitle}</span>
             <ChevronDown className="fold-caret" />

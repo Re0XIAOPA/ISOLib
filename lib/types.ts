@@ -28,6 +28,8 @@ export interface Product {
 }
 
 export type ToolStatus = "active" | "low-frequency" | "discontinued";
+export type ToolRuntime = "with-runtime" | "no-runtime";
+export type ToolArchiveFormat = "zip" | "7z";
 
 export interface ToolLink {
   id: string;
@@ -36,6 +38,8 @@ export interface ToolLink {
   filename: string;
   size_bytes?: number;
   arch?: string | null;
+  runtime?: ToolRuntime | null;
+  format?: ToolArchiveFormat | null;
   kind?: "github" | "official" | "mirror" | "archive";
   homepage?: string | null;
   url: string;
@@ -87,6 +91,8 @@ export interface ToolPublicLink {
   filename: string;
   size?: string;
   arch?: string | null;
+  runtime?: ToolRuntime | null;
+  format?: ToolArchiveFormat | null;
   kind?: "github" | "official" | "mirror" | "archive";
   homepage?: string | null;
   note?: string | null;

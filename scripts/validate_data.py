@@ -345,6 +345,17 @@ def main() -> int:
                         archs = {link.get("arch") for link in tool_links}
                         if not {"x64", "arm64"} <= archs:
                             errors.append(f"{label} 的 Office Tool Plus 链接缺少 x64 / arm64")
+                        for link in tool_links:
+                            if not isinstance(link, dict):
+                                continue
+                            if link.get("runtime") not in {"with-runtime", "no-runtime"}:
+                                errors.append(
+                                    f"{label} 的链接 {link.get('id') or '?'} 缺少 runtime"
+                                )
+                            if link.get("format") not in {"zip", "7z"}:
+                                errors.append(
+                                    f"{label} 的链接 {link.get('id') or '?'} 缺少 format"
+                                )
                 seen_tool_links: set[str] = set()
                 for link in tool_links:
                     if not isinstance(link, dict):
@@ -366,6 +377,12 @@ def main() -> int:
                     size = link.get("size_bytes")
                     if size is not None and (not isinstance(size, int) or size < 0):
                         errors.append(f"{link_label} 的 size_bytes 必须是非负整数")
+                    runtime = link.get("runtime")
+                    if runtime is not None and runtime not in {"with-runtime", "no-runtime"}:
+                        errors.append(f"{link_label} 的 runtime 非法：{runtime}")
+                    archive_format = link.get("format")
+                    if archive_format is not None and archive_format not in {"zip", "7z"}:
+                        errors.append(f"{link_label} 的 format 非法：{archive_format}")
                     homepage = link.get("homepage")
                     if homepage and not str(homepage).startswith("https://"):
                         errors.append(f"{link_label} 的 homepage 需为 https 地址")
