@@ -1,1 +1,67 @@
-{"file":"10-20261207.0","version":"Stream 10","build":"10-20261207.0","channel":"Rolling","support_status":"supported","release_date":"2026-12-07","eol":"2030-05-31","variants":[{"id":"centos-stream-10-20261207-0-dvd-x86_64","edition":"DVD","language":"multi","language_name":"多语言（含中文）","arch":"x86_64","filename":"CentOS-Stream-10-20261207.0-x86_64-dvd1.iso","size_bytes":10988158976,"sha256":"108b8940f2dd2fb307237b74da3f27e293714c3a1147f41728fad9f6a334640c","sha512":null,"official_url":"https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/","notes":"完整安装镜像，可离线装服务器","links":[{"id":"centos-stream-10-20261207-0-dvd-x86_64-hit","provider":"hit","url":"https://mirrors.hit.edu.cn/centos-stream/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261207.0-x86_64-dvd1.iso","access_code":null,"link_type":"direct","status":"active","speed":"fast","requires_signin":false,"note":null,"last_checked_at":"2026-12-17T01:30:00Z"},{"id":"centos-stream-10-20261207-0-dvd-x86_64-huawei","provider":"huawei","url":"https://repo.huaweicloud.com/centos-stream/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261207.0-x86_64-dvd1.iso","access_code":null,"link_type":"direct","status":"active","speed":"fast","requires_signin":false,"note":null,"last_checked_at":"2026-12-17T01:30:00Z"}],"latest":true},{"id":"centos-stream-10-20261207-0-boot-x86_64","edition":"Boot","language":"multi","language_name":"多语言（含中文）","arch":"x86_64","filename":"CentOS-Stream-10-20261207.0-x86_64-boot.iso","size_bytes":989370368,"sha256":"8e5039139c0021ee8397bde9b232571acc648a8243360ee156cfdec846235a34","sha512":null,"official_url":"https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/","notes":"网络安装引导镜像，装的时候联网拉包","links":[{"id":"centos-stream-10-20261207-0-boot-x86_64-hit","provider":"hit","url":"https://mirrors.hit.edu.cn/centos-stream/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261207.0-x86_64-boot.iso","access_code":null,"link_type":"direct","status":"active","speed":"fast","requires_signin":false,"note":null,"last_checked_at":"2026-12-17T01:30:00Z"},{"id":"centos-stream-10-20261207-0-boot-x86_64-huawei","provider":"huawei","url":"https://repo.huaweicloud.com/centos-stream/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261207.0-x86_64-boot.iso","access_code":null,"link_type":"direct","status":"active","speed":"fast","requires_signin":false,"note":null,"last_checked_at":"2026-12-17T01:30:00Z"}],"latest":true}]}
+{
+  "file": "10-20261207.0",
+  "version": "Stream 10",
+  "build": "10-20261215.0",
+  "channel": "Rolling",
+  "support_status": "supported",
+  "release_date": "2026-12-17",
+  "eol": "2030-05-31",
+  "variants": [
+    {
+      "id": "centos-stream-10-20261215-0-dvd-x86-64",
+      "edition": "DVD",
+      "language": "multi",
+      "language_name": "多语言（含中文）",
+      "arch": "x86_64",
+      "filename": "CentOS-Stream-10-20261215.0-x86_64-dvd1.iso",
+      "size_bytes": 0,
+      "sha256": "644e0a870f81a7f133b54399ba9eba159c33e53dc3bd6aa3e093d73e63810427",
+      "official_url": "https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/",
+      "notes": "完整安装镜像，可离线装服务器",
+      "links": [
+        {
+          "id": "centos-stream-10-20261215-0-dvd-x86-64-huawei",
+          "provider": "huawei",
+          "url": "https://repo.huaweicloud.com/centos-stream/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261215.0-x86_64-dvd1.iso",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "fast",
+          "requires_signin": false,
+          "note": null,
+          "last_checked_at": "2026-12-17T03:59:30Z"
+        }
+      ],
+      "latest": true
+    },
+    {
+      "id": "centos-stream-10-20261215-0-boot-x86-64",
+      "edition": "Boot",
+      "language": "multi",
+      "language_name": "多语言（含中文）",
+      "arch": "x86_64",
+      "filename": "CentOS-Stream-10-20261215.0-x86_64-boot.iso",
+      "size_bytes": 0,
+      "sha256": "311620accec40721b3e3d57f2feec2d7c782c8581d13091db2f946c6d9438c26",
+      "official_url": "https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/iso/",
+      "notes": "网络安装引导镜像，装的时候联网拉包",
+      "links": [
+        {
+          "id": "centos-stream-10-20261215-0-boot-x86-64-huawei",
+          "provider": "huawei",
+          "url": "https://repo.huaweicloud.com/centos-stream/10-stream/BaseOS/x86_64/iso/CentOS-Stream-10-20261215.0-x86_64-boot.iso",
+          "access_code": null,
+          "link_type": "direct",
+          "status": "active",
+          "speed": "fast",
+          "requires_signin": false,
+          "note": null,
+          "last_checked_at": "2026-12-17T03:59:30Z"
+        }
+      ],
+      "latest": true
+    }
+  ],
+  "auto_generated": true,
+  "auto_checked_at": "2026-12-17T03:59:30Z"
+}

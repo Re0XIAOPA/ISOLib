@@ -66,7 +66,7 @@ export function ProductFlow({
   type TabKey = "all" | SupportStatus;
   const [tab, setTab] = useState<TabKey>("all");
   const [versionKey, setVersionKey] = useState<string | null>(null);
-  const [picks, setPicks] = useState<{ edition?: string; arch?: string }>({});
+  const [picks, setPicks] = useState<{ edition?: string; arch?: string; language?: string }>({});
 
   const supported = groups.filter((group) => group.supportStatus === "supported");
   const discontinued = groups.filter((group) => group.supportStatus === "discontinued");
@@ -108,11 +108,32 @@ export function ProductFlow({
 
   const activeArch = picks.arch ?? (archOptions.length === 1 ? archOptions[0].value : undefined);
 
-  const resolved = useMemo(() => {
-    if (!activeArch) return undefined;
-    const pool = editionPool.filter((item) => item.arch === activeArch);
-    return pool[0];
+  const archPool = useMemo(() => {
+    if (!activeArch) return [] as ProductFlowRelease[];
+    return editionPool.filter((item) => item.arch === activeArch);
   }, [editionPool, activeArch]);
+
+  const languageOptions = useMemo(
+    () =>
+      Array.from(new Set(archPool.map((item) => item.language))).map((value) => ({
+        value,
+        count: archPool.filter((item) => item.language === value).length,
+        name: archPool.find((item) => item.language === value)?.languageName ?? value,
+      })),
+    [archPool],
+  );
+
+  const activeLanguage =
+    picks.language && languageOptions.some((item) => item.value === picks.language)
+      ? picks.language
+      : languageOptions.length === 1
+        ? languageOptions[0].value
+        : undefined;
+
+  const resolved = useMemo(() => {
+    if (!activeLanguage) return undefined;
+    return archPool.find((item) => item.language === activeLanguage);
+  }, [archPool, activeLanguage]);
 
   const archText = (value: string) =>
     flowConfig.valueLabels?.arch?.[value]?.[locale] ?? value;
@@ -130,7 +151,7 @@ export function ProductFlow({
   };
 
   const chooseEdition = (value: string) => {
-    setPicks((prev) => ({ edition: value, arch: undefined }));
+    setPicks((prev) => ({ ...prev, edition: value, arch: undefined, language: undefined }));
   };
 
   const summary = resolved
@@ -241,7 +262,7 @@ export function ProductFlow({
                   key={item.value}
                   type="button"
                   data-selected={activeArch === item.value}
-                  onClick={() => setPicks((prev) => ({ ...prev, arch: item.value }))}
+                  onClick={() => setPicks((prev) => ({ ...prev, arch: item.value, language: undefined }))}
                   className="option-pill option-pill-stacked"
                 >
                   <span className="option-radio" />
@@ -256,10 +277,35 @@ export function ProductFlow({
         </section>
       ) : null}
 
+      {activeArch && languageOptions.length > 1 ? (
+        <section className="stage" aria-label={dict.flow.stepLanguage}>
+          <div className="flex justify-center">
+            <span className="step-num">4</span>
+          </div>
+          <h2 className="step-title">{dict.flow.stepLanguage}</h2>
+          <div className="stage-body mx-auto w-full space-y-3 md:max-w-[576px]">
+            {languageOptions.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                data-selected={activeLanguage === item.value}
+                onClick={() => setPicks((prev) => ({ ...prev, language: item.value }))}
+                className="option-pill option-pill-stacked"
+              >
+                <span className="option-radio" />
+                <span className="option-main">
+                  <span className="option-title font-bold">{item.name}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {resolved ? (
         <section className="stage" aria-label={dict.flow.step4}>
           <div className="flex justify-center">
-            <span className="step-num">4</span>
+            <span className="step-num">{languageOptions.length > 1 ? 5 : 4}</span>
           </div>
           <h2 className="step-title">{dict.flow.step4}</h2>
           <div className="stage-body mx-auto w-full md:max-w-[576px]">

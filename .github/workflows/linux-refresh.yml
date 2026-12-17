@@ -1,10 +1,12 @@
 name: Linux auto refresh
 
-# 每周一 04:00（北京时间）巡检一次 Linux 官方发布索引：
-# - 只读取官方索引与官方校验和（小文件）
-# - 只有官方 SHA256 + 官方源 + 至少一个镜像源都可用时才新增版本
+# 每周一 04:00（北京时间）巡检全部 13 个 Linux 发行版官方发布索引：
+# Ubuntu / Kali / Rocky / AlmaLinux / Debian / Deepin / openEuler / Linux Mint /
+# Alpine / Fedora Workstation / Arch Linux / CentOS Stream / openSUSE Leap
+# - 只读取官方索引与官方校验和（小文件），不下载完整 ISO
+# - 只有官方 SHA256 + 官方源 + 至少一个镜像源都可用时才新增/更新
 # - 自动生成的条目登记在 data/site/linux-auto.json；官方下架后连续两轮检测到才移除
-# - 手动维护的版本 JSON 永远不覆盖、不删除
+# - 手动维护的版本 JSON 永远不覆盖、不删除（滚动条目标记 auto_generated 后才自动维护）
 on:
   schedule:
     # UTC 周日 20:00 = 北京时间周一 04:00

@@ -1,0 +1,13 @@
+{
+  "source": "linux-official",
+  "managed": {
+    "data/catalog/linux/centos/versions/10-20261207.0.json": {
+      "product": "centos",
+      "version": "Stream 10",
+      "in_place": true,
+      "created_at": "2026-12-17T03:59:30Z"
+    }
+  },
+  "missing": {},
+  "updated_at": "2026-12-17T03:59:39.448632+00:00"
+}

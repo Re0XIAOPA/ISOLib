@@ -537,6 +537,70 @@ if (statSync(hashesPath, { throwIfNoEntry: false })) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 手动添加的下载来源（data/site/manual-links.json）
+// 独立文件保存，自动抓取脚本永远不会改写它；按产品 / 版本精确匹配，
+// edition / language / arch 可选，用来把网盘或自定义镜像挂到指定变体上。
+// ---------------------------------------------------------------------------
+type ManualLinkEntry = {
+  product?: string;
+  version?: string;
+  edition?: string;
+  language?: string;
+  arch?: string;
+  provider?: string;
+  url?: string;
+  access_code?: string | null;
+  link_type?: "share" | "direct";
+  status?: "active" | "dead" | "unchecked";
+  requires_signin?: boolean;
+  speed?: "fast" | "medium" | "slow";
+  note?: string;
+  last_checked_at?: string | null;
+};
+
+const manualLinksPath = path.join(SITE_ROOT, "manual-links.json");
+if (statSync(manualLinksPath, { throwIfNoEntry: false })) {
+  const rawManual = readJson<{ links?: ManualLinkEntry[] } | ManualLinkEntry[]>(manualLinksPath);
+  const manualEntries = Array.isArray(rawManual) ? rawManual : rawManual.links ?? [];
+  const manualIds = new Set(linkList.map((l) => l.id));
+  manualEntries.forEach((entry, index) => {
+    if (!entry || !entry.product || !entry.version || !entry.provider || !entry.url) return;
+    if (!/^https?:\/\//i.test(entry.url)) return;
+    const linkType = entry.link_type ?? "share";
+    if (linkType !== "share" && linkType !== "direct") return;
+    const status = entry.status ?? "active";
+    if (status !== "active" && status !== "dead" && status !== "unchecked") return;
+    const wantedVersion = versionKey(entry.version);
+    const matches = releaseList.filter(
+      (r) =>
+        r.product_slug === entry.product &&
+        versionKey(r.version) === wantedVersion &&
+        (!entry.edition || r.edition === entry.edition) &&
+        (!entry.language || r.language.toLowerCase() === entry.language.toLowerCase()) &&
+        (!entry.arch || r.arch.toLowerCase() === entry.arch.toLowerCase()),
+    );
+    matches.forEach((release, matchIndex) => {
+      let id = `manual-${index + 1}-${matchIndex + 1}-${entry.provider}`;
+      while (manualIds.has(id)) id = `${id}-x`;
+      manualIds.add(id);
+      linkList.push({
+        id,
+        release_id: release.id,
+        provider: entry.provider!,
+        url: entry.url!,
+        access_code: entry.access_code ?? null,
+        link_type: linkType,
+        status,
+        last_checked_at: entry.last_checked_at ?? null,
+        requires_signin: Boolean(entry.requires_signin),
+        ...(entry.speed ? { speed: entry.speed } : {}),
+        note: entry.note ?? "手动添加",
+      });
+    });
+  });
+}
+
 const rawLinksByRelease = linkList.reduce<Record<string, Link[]>>((acc, link) => {
   (acc[link.release_id] ||= []).push(link);
   return acc;

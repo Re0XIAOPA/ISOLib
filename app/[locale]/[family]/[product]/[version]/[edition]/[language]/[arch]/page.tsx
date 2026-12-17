@@ -105,6 +105,23 @@ export default async function ReleasePage({
   const groups = getLinkGroups(release.id);
   const allLinks = getReleaseLinks(release.id);
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
+  // 同一版本 / 版本类型 / 架构下的所有语言入口：语言只影响页面文字，不应影响可选下载语言
+  const languageChoices = Array.from(
+    getProductReleases(product.slug)
+      .filter(
+        (r) =>
+          r.version === release.version &&
+          r.build === release.build &&
+          r.edition === release.edition &&
+          r.arch === release.arch &&
+          Boolean(r.language),
+      )
+      .reduce((map, item) => {
+        if (!map.has(item.language)) map.set(item.language, item);
+        return map;
+      }, new Map<string, typeof release>())
+      .values(),
+  );
   const usable = allLinks.filter((l) => l.status === "active").length;
   const path = releasePath(release);
   const hasChecksum = Boolean(release.sha256 || release.sha512);
@@ -244,6 +261,30 @@ export default async function ReleasePage({
           <ChevronRight className="size-3" />
           <span className="text-ink-600">{versionLabel(locale, release.version)}</span>
         </nav>
+
+        {languageChoices.length > 1 ? (
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="text-[0.875rem] font-medium text-ink-400">
+              {locale === "cn" ? "下载语言" : "Download language"}:
+            </span>
+            {languageChoices.map((item) => {
+              const active = item.id === release.id;
+              return (
+                <Link
+                  key={item.id}
+                  href={localeHref(locale, releasePath(item))}
+                  className={`rounded-full border-[1.5px] px-3.5 py-1.5 text-[0.875rem] font-semibold transition ${
+                    active
+                      ? "border-amethyst-500 bg-amethyst-500 text-white"
+                      : "border-line bg-white text-ink-600 hover:border-amethyst-400 hover:text-amethyst-600"
+                  }`}
+                >
+                  {languageLabel(locale, item.language)}
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="download-card">
           <div className="mb-5">
