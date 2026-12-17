@@ -128,6 +128,10 @@ export default async function ReleasePage({
   const checksumLabel = release.sha256 ? dict.release.sha : release.sha512 ? dict.release.sha512 : dict.release.sha;
   const checksum = release.sha256 ?? release.sha512 ?? null;
   const digestBits = release.sha512 && !release.sha256 ? "512" : "256";
+  const releaseNotes = release.notes ?? "";
+  const shaUnpublished = !checksum && releaseNotes.includes("微软未公布");
+  const sizeUnpublished = release.size_bytes <= 0 && releaseNotes.includes("未公布");
+  const notPublishedText = locale === "cn" ? "微软未公布" : "Not published by Microsoft";
   const displayFilename =
     release.filename ||
     (locale === "cn" ? "官方下载页（ISO 文件名以下载页为准）" : "Official download page (filename shown on page)");
@@ -238,7 +242,7 @@ export default async function ReleasePage({
               </span>
             </span>
             <span className="mt-2 block text-[0.9375rem] text-ink-400">
-              {dict.release.usable(usable)} · {hasChecksum ? dict.release.shaHintYes : dict.release.shaHintNo}
+              {dict.release.usable(usable)} · {hasChecksum ? dict.release.shaHintYes : shaUnpublished ? notPublishedText : dict.release.shaHintNo}
             </span>
           </>
         }
@@ -321,7 +325,8 @@ export default async function ReleasePage({
             <div className="meta-row">
               <dt>{dict.release.language}</dt>
               <dd>
-                {languageLabel(locale, release.language, release.language_name)} ({release.language})
+                {languageLabel(locale, release.language, release.language_name)}
+                {release.language === "multi" || release.language === "mul" ? null : ` (${release.language})`}
               </dd>
             </div>
             <div className="meta-row">
@@ -338,6 +343,8 @@ export default async function ReleasePage({
                     </span>
                     <CopyButton value={checksum} compact copiedLabel={dict.release.copied} label={`${dict.release.copySha} ${checksumLabel}`} />
                   </span>
+                ) : shaUnpublished ? (
+                  <span className="text-ink-400">{notPublishedText}</span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-amber-600">
                     <TriangleAlert className="size-3" />
@@ -348,7 +355,13 @@ export default async function ReleasePage({
             </div>
             <div className="meta-row">
               <dt>{dict.release.size}</dt>
-              <dd>{formatBytes(release.size_bytes)}</dd>
+              <dd>
+                {release.size_bytes > 0
+                  ? formatBytes(release.size_bytes)
+                  : sizeUnpublished
+                    ? notPublishedText
+                    : "—"}
+              </dd>
             </div>
             <div className="meta-row">
               <dt>{dict.release.releaseDate}</dt>

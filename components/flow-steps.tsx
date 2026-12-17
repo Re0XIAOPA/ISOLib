@@ -42,6 +42,7 @@ export type FlowRelease = {
   eol: string | null;
   releaseDate: string;
   official: string;
+  notes?: string;
   href: string;
   links: FlowLink[];
 };
@@ -186,18 +187,6 @@ function PlaceholderRows({ count = 1 }: { count?: number }) {
         </div>
       ))}
     </>
-  );
-}
-
-/** 浏览器语言只用来给语言下拉挑默认值，用户随时可以改 */
-function detectLanguage(values: string[]): string | null {
-  if (typeof navigator === "undefined") return null;
-  const browser = navigator.language.toLowerCase();
-  const wanted = browser.startsWith("zh") ? "zh-cn" : browser.startsWith("en") ? "en-us" : browser;
-  return (
-    values.find((value) => value.toLowerCase() === wanted) ??
-    values.find((value) => value.toLowerCase().startsWith(wanted.slice(0, 2))) ??
-    null
   );
 }
 
@@ -824,19 +813,12 @@ export function FlowSteps({
       const groups = groupVersions(picked.releases);
       const target = groups.find((group) => group.latest) ?? groups[0];
       setVkey(target?.key ?? null);
-      setPicks(target ? pickLanguage(target) : {});
+      setPicks({});
       setTab("all");
     };
     window.addEventListener("isolib:pick", onPick);
     return () => window.removeEventListener("isolib:pick", onPick);
   }, [products]);
-
-  /** 语言跟着浏览器语言先选好，用户仍可在下拉里改；也不再打“推荐”角标 */
-  function pickLanguage(group: VersionGroup): Picks {
-    const values = Array.from(new Set(group.releases.map((item) => item.language))).filter(Boolean);
-    const auto = values.length > 1 ? detectLanguage(values) : values[0];
-    return auto ? { language: auto } : {};
-  }
 
   function restart() {
     setFamily(null);
@@ -850,7 +832,8 @@ export function FlowSteps({
 
   function chooseVersion(group: VersionGroup) {
     setVkey(group.key);
-    setPicks(pickLanguage(group));
+    // 不再按浏览器语言自动预选，语言由用户手动选择
+    setPicks({});
   }
 
   // 下载源：数据里的原始直链 + 注册表里所有提供该 ISO 目录的镜像站
@@ -931,6 +914,8 @@ export function FlowSteps({
           </span>
           <CopyButton value={digest} compact copiedLabel={dict.release.copied} label={`${dict.release.copySha} ${digestLabel}`} />
         </span>
+      ) : release.notes?.includes("微软未公布") ? (
+        <span className="text-ink-400">{locale === "cn" ? "微软未公布" : "Not published by Microsoft"}</span>
       ) : (
         <span className="text-amber-600">{dict.release.shaMissing}</span>
       ),

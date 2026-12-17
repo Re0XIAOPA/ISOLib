@@ -35,8 +35,13 @@ export function LanguageMenu({ locale }: { locale: Locale }) {
 
   const switchHref = (target: Locale) => {
     if (target === locale) return pathname;
-    if (target === "en") return pathname === "/" ? "/en" : `/en${pathname}`;
-    return pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+    // 先去掉当前语言前缀，再挂上目标语言前缀；中文首页是 /，其余页面是 /cn/...
+    const clean =
+      pathname === "/" || pathname === "/cn" || pathname === "/en"
+        ? ""
+        : pathname.replace(/^\/(?:cn|en)(?=\/|$)/, "");
+    if (target === "en") return clean ? `/en${clean}` : "/en";
+    return clean ? `/cn${clean}` : "/";
   };
 
   return (

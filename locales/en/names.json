@@ -78,8 +78,13 @@
   "languageNames": {
     "zh-CN": "Chinese (Simplified)",
     "en-US": "English (US)",
-    "mul": "Multiple (incl. Chinese)",
-    "多语言（含中文）": "Multiple (incl. Chinese)",
+    "multi": "Multiple (incl. Chinese & English)",
+    "mul": "Multiple (incl. Chinese & English)",
+    "多语言（含中文）": "Multiple (incl. Chinese & English)",
+    "多语言（含中英文）": "Multiple (incl. Chinese & English)",
+    "多语言（安装时选）": "Multiple (choose during setup)",
+    "en": "English",
+    "英语": "English",
     "简体中文": "Chinese (Simplified)",
     "英语（美国）": "English (US)"
   },

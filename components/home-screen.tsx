@@ -60,7 +60,15 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         language: release.language,
         languageName: languageLabel(locale, release.language, release.language_name),
         filename: release.filename,
-        size: formatBytes(release.size_bytes),
+        size:
+          release.size_bytes > 0
+            ? formatBytes(release.size_bytes)
+            : (release.notes ?? "").includes("未公布")
+              ? locale === "cn"
+                ? "微软未公布"
+                : "Not published by Microsoft"
+              : "—",
+        notes: release.notes ?? "",
         sha256: release.sha256,
         sha512: release.sha512 ?? null,
         latest: Boolean(release.latest),

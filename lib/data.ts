@@ -447,7 +447,7 @@ if (statSync(hashesPath, { throwIfNoEntry: false })) {
       support_status: base?.support_status ?? "supported",
       latest: Boolean(base?.latest),
       official_url: item.pageUrl,
-      notes: "官方 SHA256 已收录；ISO 直链需前往微软官方下载页获取",
+      notes: "微软官方页面已公布 SHA256；未公布 ISO 大小，ISO 直链需前往官方下载页获取",
       links: [],
     });
     linkList.push({
