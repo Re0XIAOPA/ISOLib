@@ -6,7 +6,6 @@ import { t, type Locale } from "@/lib/i18n";
 import type { LinkStatus, LinkType } from "@/lib/types";
 import { copyText } from "@/lib/utils";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
-import { ProviderIcon } from "./provider-icon";
 
 export type ReleaseSourceLink = {
   id: string;
@@ -17,7 +16,6 @@ export type ReleaseSourceLink = {
   linkType: LinkType;
   status: LinkStatus;
   requiresSignin: boolean;
-  note?: string;
   accessCode: string | null;
 };
 
@@ -32,6 +30,10 @@ function categoryOf(link: ReleaseSourceLink): SourceCategory {
   if (link.providerKind === "pansite") return "cloud";
   return "official";
 }
+
+const STATUS_ORDER: LinkStatus[] = ["active", "unchecked", "dead"];
+const STATUS_STAT_INDEX: Record<LinkStatus, number> = { active: 0, unchecked: 1, dead: 2 };
+const CATEGORY_ORDER: SourceCategory[] = ["official", "mirror", "cloud", "index", "p2p"];
 
 export function ReleaseSources({
   locale,
@@ -96,109 +98,124 @@ export function ReleaseSources({
     openVaultUrl(url);
   };
 
-  /** 不可访问的链接统一由巡检页单独列出，下载区只展示可用来源 */
-  const allLinks = [...directLinks, ...signinLinks].filter(
-    (link) => link.status !== "dead",
-  );
-  // 详情页直接把所有可用来源平铺展示，不再按类别分组收起；失效链接留在巡检页单独列出
-  const categoryOrder: SourceCategory[] = ["official", "mirror", "cloud", "index", "p2p"];
-  const visibleLinks = categoryOrder.flatMap((key) =>
+  // 所有来源都展示，按「可访问 / 待巡检 / 已失效」分组；没有的分组不显示
+  const allLinks = [...directLinks, ...signinLinks];
+  const orderedLinks = CATEGORY_ORDER.flatMap((key) =>
     allLinks.filter((link) => categoryOf(link) === key),
   );
+  const groups = STATUS_ORDER.map((status) => ({
+    status,
+    links: orderedLinks.filter((link) => link.status === status),
+  })).filter((group) => group.links.length > 0);
+
+  const categoryLabel: Record<SourceCategory, string> = {
+    official: locale === "cn" ? "官方" : "Official",
+    mirror: dict.flow.mirror,
+    cloud: dict.flow.pansite,
+    index: locale === "cn" ? "原版索引" : "Index",
+    p2p: "ED2K / BT",
+  };
 
   const linkRow = (link: ReleaseSourceLink) => {
     const category = categoryOf(link);
     const isP2P =
       link.linkType === "ed2k" || link.linkType === "magnet" || link.linkType === "torrent";
-    const isIndex = category === "index";
+    const isDead = link.status === "dead";
     const copied = copiedId === link.id;
-    const descParts = [
-      link.accessCode ? dict.flow.accessCode(link.accessCode) : null,
-      locale === "cn" && link.note ? link.note : null,
-    ].filter(Boolean) as string[];
+    const prefix = category === "cloud" ? dict.flow.service : dict.flow.server;
+    const buttonLabel =
+      filename ||
+      (category === "index"
+        ? link.providerName
+        : locale === "cn"
+          ? "前往官方下载页"
+          : "Open official download page");
+
     return (
-      <div key={link.id} className={`source-card ${link.status === "dead" ? "is-dead" : ""}`}>
-        <div className="source-head">
-          <span className="source-icon" aria-hidden="true">
-            {link.requiresSignin || isIndex ? (
-              <ProviderIcon provider={link.provider} className="size-[1.15rem]" />
+      <div key={link.id} className={`release-source ${isDead ? "is-dead" : ""}`}>
+        <div className="dl-body">
+          <div className="dl-center">
+            {isDead ? (
+              <span className="dl-btn" data-dead="true" title={buttonLabel}>
+                <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                <span className="dl-file">{buttonLabel}</span>
+                <span className="shrink-0 text-[0.8125rem]">{dict.flow.dead}</span>
+              </span>
             ) : (
-              <Download className="size-[1.15rem]" strokeWidth={2.2} />
+              <button
+                type="button"
+                className="dl-btn"
+                aria-busy={urls === null && !failed}
+                title={buttonLabel}
+                onClick={() => void handleAction(link)}
+              >
+                {isP2P ? (
+                  copied ? (
+                    <Check className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                  ) : (
+                    <Copy className="size-[1.35rem] shrink-0" strokeWidth={2.5} />
+                  )
+                ) : (
+                  <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                )}
+                <span className="dl-file">{buttonLabel}</span>
+                {isP2P ? (
+                  <span className="shrink-0 text-[0.8125rem] font-semibold">
+                    {copied ? dict.release.copied : dict.flow.copyLink}
+                  </span>
+                ) : null}
+              </button>
             )}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {link.homepage ? (
-                <a
-                  href={link.homepage}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[1rem] font-semibold leading-6 text-ink-900 hover:text-amethyst-600 hover:underline"
-                >
-                  {link.providerName}
-                  <ExternalLink className="size-3.5 shrink-0" />
-                </a>
-              ) : (
-                <span className="text-[1rem] font-semibold leading-6 text-ink-900">
-                  {link.providerName}
-                </span>
+          </div>
+
+          <div className="dl-src-row">
+            <span className="dl-src">
+              <span className="dl-src-prefix">{prefix}：</span>
+              <span className="dl-src-host" title={link.providerName}>
+                {link.providerName}
+              </span>
+              {category === "official" ? null : (
+                <span className="dl-src-flag">{categoryLabel[category]}</span>
               )}
-              {isP2P ? (
-                <span className="rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700">
-                  {link.linkType === "ed2k"
-                    ? "ED2K"
-                    : link.linkType === "magnet"
-                      ? locale === "cn"
-                        ? "BT 磁力"
-                        : "BT magnet"
-                      : "BT"}
-                </span>
-              ) : null}
-              {link.requiresSignin ? (
-                <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
-                  {dict.flow.signin}
-                </span>
-              ) : null}
-            </div>
+            </span>
+            {link.requiresSignin ? (
+              <span className="dl-src-note">· {dict.flow.signin}</span>
+            ) : null}
+            {link.accessCode ? (
+              <span className="dl-src-note">· {dict.flow.accessCode(link.accessCode)}</span>
+            ) : null}
+            {link.homepage ? (
+              <a
+                href={link.homepage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
+              >
+                {locale === "cn" ? "来源官网" : "Source site"}
+                <ExternalLink className="size-3" />
+              </a>
+            ) : null}
           </div>
         </div>
-        <button
-          type="button"
-          className={`source-download-btn ${isIndex ? "is-file" : ""}`}
-          aria-busy={urls === null && !failed}
-          title={isIndex && filename ? filename : undefined}
-          onClick={() => void handleAction(link)}
-        >
-          {isP2P ? (
-            copied ? (
-              <Check className="size-4 shrink-0" strokeWidth={2.4} />
-            ) : (
-              <Copy className="size-4 shrink-0" strokeWidth={2.2} />
-            )
-          ) : (
-            <Download className="size-4 shrink-0" strokeWidth={2.2} />
-          )}
-          <span className="min-w-0">
-            {isP2P
-              ? copied
-                ? dict.release.copied
-                : locale === "cn"
-                  ? "复制链接"
-                  : "Copy link"
-              : isIndex
-                ? filename || dict.flow.download
-                : dict.flow.download}
-          </span>
-        </button>
-        {descParts.length ? <p className="source-desc">{descParts.join(" · ")}</p> : null}
       </div>
     );
   };
 
   return (
-    <div className="border-t border-amethyst-100 pt-4">
-      {visibleLinks.length ? (
-        <div className="source-list">{visibleLinks.map(linkRow)}</div>
+    <div className="release-sources">
+      {groups.length ? (
+        <div className="release-source-groups">
+          {groups.map((group) => (
+            <section key={group.status} className="release-source-group">
+              <p className="source-group-title">
+                <span className={`source-status-dot is-${group.status}`} aria-hidden="true" />
+                <span>{dict.status.stats[STATUS_STAT_INDEX[group.status]]}</span>
+                <span className="source-group-count">{group.links.length}</span>
+              </p>
+              <div className="release-source-list">{group.links.map(linkRow)}</div>
+            </section>
+          ))}
+        </div>
       ) : (
         <p className="text-[0.9375rem] text-ink-400">
           {locale === "cn" ? "暂未登记下载来源。" : "No download sources recorded yet."}

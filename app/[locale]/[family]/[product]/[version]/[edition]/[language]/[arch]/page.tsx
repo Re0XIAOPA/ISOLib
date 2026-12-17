@@ -119,7 +119,6 @@ export default async function ReleasePage({
       linkType: link.link_type,
       status: link.status,
       requiresSignin: link.requires_signin,
-      note: link.note,
       accessCode: link.access_code,
     };
   };
@@ -131,23 +130,6 @@ export default async function ReleasePage({
     .map(toSourceLink);
   const vaultToken = getReleaseVaultToken(release.id);
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
-  // 同一版本 / 版本类型 / 架构下的所有语言入口：语言只影响页面文字，不应影响可选下载语言
-  const languageChoices = Array.from(
-    getProductReleases(product.slug)
-      .filter(
-        (r) =>
-          r.version === release.version &&
-          r.build === release.build &&
-          r.edition === release.edition &&
-          r.arch === release.arch &&
-          Boolean(r.language),
-      )
-      .reduce((map, item) => {
-        if (!map.has(item.language)) map.set(item.language, item);
-        return map;
-      }, new Map<string, typeof release>())
-      .values(),
-  );
   const usable = allLinks.filter((l) => l.status === "active").length;
   const path = releasePath(release);
   const hasChecksum = Boolean(release.sha256 || release.sha512);
@@ -189,6 +171,47 @@ export default async function ReleasePage({
       />
       <ContentPage
         detail
+        beforeTitle={
+          <nav
+            className="mb-6 flex flex-wrap items-center gap-2 text-[0.875rem] text-ink-400"
+            aria-label="breadcrumb"
+          >
+            <Link href={localeHref(locale)} className="hover:text-amethyst-500">
+              {dict.common.home}
+            </Link>
+            <ChevronRight className="size-3" />
+            <Link href={localeHref(locale, product.family)} className="hover:text-amethyst-500">
+              {familyText[locale][product.family].label}
+            </Link>
+            <ChevronRight className="size-3" />
+            <Link href={localeHref(locale, `${product.family}/${product.slug}`)} className="hover:text-amethyst-500">
+              {local.name}
+            </Link>
+            <ChevronRight className="size-3" />
+            <Link
+              href={localeHref(locale, releaseVersionPath(release))}
+              className="hover:text-amethyst-500"
+            >
+              {versionLabel(locale, release.version)}
+            </Link>
+            <ChevronRight className="size-3" />
+            <Link
+              href={localeHref(locale, releaseEditionPath(release))}
+              className="hover:text-amethyst-500"
+            >
+              {editionLabel(locale, release.edition)}
+            </Link>
+            <ChevronRight className="size-3" />
+            <Link
+              href={localeHref(locale, releaseLanguagePath(release))}
+              className="hover:text-amethyst-500"
+            >
+              {languageLabel(locale, release.language, release.language_name)}
+            </Link>
+            <ChevronRight className="size-3" />
+            <span className="text-ink-600">{release.arch}</span>
+          </nav>
+        }
         title={`${local.name} ${versionLabel(locale, release.version)}`}
         lead={
           <>
@@ -220,79 +243,12 @@ export default async function ReleasePage({
           </>
         }
       >
-        <nav
-          className="mb-7 flex flex-wrap items-center gap-2 text-[0.875rem] text-ink-400"
-          aria-label="breadcrumb"
-        >
-          <Link href={localeHref(locale)} className="hover:text-amethyst-500">
-            {dict.common.home}
-          </Link>
-          <ChevronRight className="size-3" />
-          <Link href={localeHref(locale, product.family)} className="hover:text-amethyst-500">
-            {familyText[locale][product.family].label}
-          </Link>
-          <ChevronRight className="size-3" />
-          <Link href={localeHref(locale, `${product.family}/${product.slug}`)} className="hover:text-amethyst-500">
-            {local.name}
-          </Link>
-          <ChevronRight className="size-3" />
-          <Link
-            href={localeHref(locale, releaseVersionPath(release))}
-            className="hover:text-amethyst-500"
-          >
-            {versionLabel(locale, release.version)}
-          </Link>
-          <ChevronRight className="size-3" />
-          <Link
-            href={localeHref(locale, releaseEditionPath(release))}
-            className="hover:text-amethyst-500"
-          >
-            {editionLabel(locale, release.edition)}
-          </Link>
-          <ChevronRight className="size-3" />
-          <Link
-            href={localeHref(locale, releaseLanguagePath(release))}
-            className="hover:text-amethyst-500"
-          >
-            {languageLabel(locale, release.language, release.language_name)}
-          </Link>
-          <ChevronRight className="size-3" />
-          <span className="text-ink-600">{release.arch}</span>
-        </nav>
-
-        {languageChoices.length > 1 ? (
-          <div className="mb-5 flex flex-wrap items-center gap-2">
-            <span className="text-[0.875rem] font-medium text-ink-400">
-              {locale === "cn" ? "下载语言" : "Download language"}:
-            </span>
-            {languageChoices.map((item) => {
-              const active = item.id === release.id;
-              return (
-                <Link
-                  key={item.id}
-                  href={localeHref(locale, releasePath(item))}
-                  className={`rounded-full border-[1.5px] px-3.5 py-1.5 text-[0.875rem] font-semibold transition ${
-                    active
-                      ? "border-amethyst-500 bg-amethyst-500 text-white"
-                      : "border-line bg-white text-ink-600 hover:border-amethyst-400 hover:text-amethyst-600"
-                  }`}
-                >
-                  {languageLabel(locale, item.language)}
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
-
         <div className="download-card">
           <div className="mb-5">
             <p className="text-[0.9375rem] font-medium text-ink-400">{dict.release.filename}</p>
-            <div className="mt-1.5 flex items-center justify-between gap-3">
-              <p className="min-w-0 break-all font-mono text-[1.25rem] leading-7 text-ink-900">
-                {displayFilename}
-              </p>
-              <CopyButton value={displayFilename} compact copiedLabel={dict.release.copied} label={dict.release.copyName} />
-            </div>
+            <p className="mt-1.5 break-all font-mono text-[1.25rem] leading-7 text-ink-900">
+              {displayFilename}
+            </p>
           </div>
 
           <dl>
@@ -382,27 +338,29 @@ export default async function ReleasePage({
           />
         </div>
 
-        <div className="mt-5 rounded-xl border border-amethyst-100 bg-amethyst-50/60 px-5 py-4">
-          <p className="text-[1rem] font-bold text-amethyst-700">
-            {dict.release.verifyTitle}
-          </p>
-          <p className="mt-1.5 text-[0.9375rem] leading-7 text-ink-400">{dict.release.verifyDesc}</p>
-          <div className="mt-3 space-y-2">
-            {(
-              [
-                ["Windows", cmd.windows],
-                ["macOS", cmd.macos],
-                ["Linux", cmd.linux],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
-                <span className="w-16 shrink-0 text-[12.5px] text-ink-400">{label}</span>
-                <code className="verify-cmd">{value}</code>
-                <CopyButton value={value} compact copiedLabel={dict.release.copied} label={`${label} ${dict.release.verifyTitle}`} />
-              </div>
-            ))}
+        {hasChecksum ? (
+          <div className="mt-5 rounded-xl border border-amethyst-100 bg-amethyst-50/60 px-5 py-4">
+            <p className="text-[1rem] font-bold text-amethyst-700">
+              {dict.release.verifyTitle}
+            </p>
+            <p className="mt-1.5 text-[0.9375rem] leading-7 text-ink-400">{dict.release.verifyDesc}</p>
+            <div className="mt-3 space-y-2">
+              {(
+                [
+                  ["Windows", cmd.windows],
+                  ["macOS", cmd.macos],
+                  ["Linux", cmd.linux],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
+                  <span className="w-16 shrink-0 text-[12.5px] text-ink-400">{label}</span>
+                  <code className="verify-cmd">{value}</code>
+                  <CopyButton value={value} compact copiedLabel={dict.release.copied} label={`${label} ${dict.release.verifyTitle}`} />
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {others.length ? (
           <>

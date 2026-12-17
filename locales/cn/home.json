@@ -47,7 +47,7 @@
     "downloadLink": "下载链接",
     "open": "打开",
     "copyLink": "复制链接",
-    "dead": "不可访问",
+    "dead": "已失效",
     "signin": "需登录",
     "accessCode": "提取码 {code}"
   },

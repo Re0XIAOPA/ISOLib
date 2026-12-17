@@ -83,7 +83,7 @@
       "en": "What do the numbers and Show all button on the status page mean?"
     },
     "a": {
-      "cn": "巡检脚本会定期检查已登记来源是否可以访问，并分为可访问、待巡检、不可访问三类；iTellYou、ED2K、BT 等不发起请求。状态页按来源类别和产品逐行列出，官方直链按产品拆分，和镜像站分表展示。表格默认只显示前几行，最后一行有「展开全部」，展开后可以继续看剩余条目；待补校验码与不可访问链接也会逐条列出，点击可直接进入对应详情页核对。",
+      "cn": "巡检脚本会定期检查已登记来源是否可以访问，并分为可访问、待巡检、已失效三类；iTellYou、ED2K、BT 等不发起请求。状态页按来源类别和产品逐行列出，官方直链按产品拆分，和镜像站分表展示。表格默认只显示前几行，最后一行有「展开全部」，展开后可以继续看剩余条目；待补校验码与已失效链接也会逐条列出，点击可直接进入对应详情页核对。",
       "en": "The checker periodically probes registered sources and classifies them as reachable, unchecked or unreachable; it never sends requests to iTellYou, ED2K or BT entries. The status page lists one row per source or product, with official links split by product and shown separately from mirrors. Tables show the first few rows and put a Show all row at the bottom; missing checksums and unreachable links are also listed item by item with links to the matching detail page."
     }
   },

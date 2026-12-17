@@ -1,13 +1,13 @@
 {
   "status": {
     "title": "巡检状态",
-    "lead": "{active} 条可访问 · {unchecked} 条待巡检 · {dead} 条不可访问",
+    "lead": "{active} 条可访问 · {unchecked} 条待巡检 · {dead} 条已失效",
     "checked": "最近一次巡检 {date}",
     "waiting": "等待首轮巡检",
     "stats": [
       "可访问",
       "待巡检",
-      "不可访问",
+      "已失效",
       "链接总数"
     ],
     "mirrorTitle": "镜像站",
@@ -18,11 +18,11 @@
       "来源",
       "可访问",
       "待巡检",
-      "不可访问",
+      "已失效",
       "最后探测"
     ],
-    "deadTitle": "不可访问的链接 · {n}",
-    "noneDead": "当前没有标记为不可访问的链接。",
+    "deadTitle": "已失效的链接 · {n}",
+    "noneDead": "当前没有标记为已失效的链接。",
     "mechanism": "巡检流程",
     "steps": [
       "GitHub Actions 按周定时运行 scripts/check_links.py。",

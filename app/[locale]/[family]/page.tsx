@@ -88,7 +88,7 @@ export default async function BrowsePage({
         }
       />
 
-      <div className="container-narrow pb-16 pt-10">
+      <div className="container-detail pb-16 pt-10">
         <nav
           className="mb-6 flex flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"

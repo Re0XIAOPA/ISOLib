@@ -78,7 +78,7 @@
   },
   "statusNames": {
     "active": "可访问",
-    "dead": "不可访问",
+    "dead": "已失效",
     "unchecked": "待巡检"
   },
   "languageNames": {

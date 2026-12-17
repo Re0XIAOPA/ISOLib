@@ -107,7 +107,8 @@ button:disabled {
 }
 
 .container-detail {
-  max-width: 42rem;
+  max-width: 1024px;
+  padding-inline: 1rem;
 }
 
 .container-flow {
@@ -910,6 +911,90 @@ button:disabled {
   align-self: center;
 }
 
+/* 系统详情下载来源：首页同款大按钮，按可访问 / 待巡检 / 已失效分组平铺 */
+.release-sources {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-amethyst-100);
+}
+
+.release-source-groups {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.source-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  color: var(--color-ink-400);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.source-status-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+}
+
+.source-status-dot.is-active {
+  background: #10b981;
+}
+
+.source-status-dot.is-unchecked {
+  background: #f59e0b;
+}
+
+.source-status-dot.is-dead {
+  background: #f43f5e;
+}
+
+.source-group-count {
+  color: var(--color-amethyst-400);
+  font-weight: 500;
+}
+
+.release-source-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.release-source {
+  min-width: 0;
+}
+
+.release-source + .release-source {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-amethyst-50);
+}
+
+.release-source .dl-body {
+  gap: 0.65rem;
+  padding-top: 0;
+}
+
+.release-source .dl-src-host {
+  max-width: 18rem;
+}
+
+.release-source.is-dead .dl-src-row {
+  opacity: 0.68;
+}
+
+/* 详情页下载来源按状态分组，描述行自动换行 */
+.release-source .dl-src-row {
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.release-source .dl-src-note {
+  overflow-wrap: anywhere;
+}
+
 /* 下载来源卡片：单列，一项一行；按钮占满一行，描述放按钮下方可多行 */
 .source-list {
   display: grid;
@@ -1055,10 +1140,10 @@ button:disabled {
   padding: 0.7rem 0.9rem;
   border: 0;
   background: transparent;
-  color: var(--color-amethyst-600);
+  color: var(--color-ink-400);
   font-family: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4rem;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -1066,7 +1151,7 @@ button:disabled {
 
 .status-toggle-row:hover {
   background: #f7f4ff;
-  color: var(--color-amethyst-800);
+  color: var(--color-ink-600);
 }
 
 
@@ -1938,8 +2023,7 @@ button:disabled {
     padding-inline: 2rem;
   }
 
-  .container-narrow,
-  .container-detail {
+  .container-narrow {
     padding-inline: 0;
   }
 

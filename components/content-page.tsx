@@ -7,16 +7,19 @@ export function ContentPage({
   children,
   narrow = false,
   detail = false,
+  beforeTitle,
 }: {
   title: string;
   lead?: ReactNode;
   children: ReactNode;
   narrow?: boolean;
   detail?: boolean;
+  beforeTitle?: ReactNode;
 }) {
   const layout = detail ? "container-detail" : narrow ? "container-narrow" : "container-page";
   return (
     <div className={`content-page ${layout}`}>
+      {beforeTitle}
       <h1 className="page-title">{title}</h1>
       {lead ? <div className="page-lead">{lead}</div> : null}
       <div className="w-full">{children}</div>
