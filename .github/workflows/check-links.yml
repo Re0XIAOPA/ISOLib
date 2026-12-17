@@ -67,6 +67,7 @@ jobs:
           fi
           git add data/catalog data/site/manual-links.json
           git commit -m "chore(links): 巡检结果 $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin main
           git push
 
       - name: Summary

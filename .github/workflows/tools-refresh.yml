@@ -1,7 +1,7 @@
 name: Tools release refresh
 
 # 每天北京时间 10:30 同步一次激活工具与 Office Tool Plus 的最新 GitHub Releases：
-# - MAS / HEU KMS Activator / Office Tool Plus 只调用 GitHub 公开 Releases API（3 次请求）
+# - MAS / HEU KMS Activator / CMWTAT / Office Tool Plus 只调用 GitHub 公开 Releases API（4 次请求）
 # - 不抓取第三方站点、不碰 iTellYou；手动维护的停更工具条目保持不变
 on:
   schedule:
@@ -42,7 +42,7 @@ jobs:
           data = json.loads(Path("data/site/tools.json").read_text(encoding="utf-8"))
           tools = {item["slug"]: item for item in data.get("tools", [])}
 
-          for slug in ("microsoft-activation-scripts", "heu-kms-activator", "office-tool-plus"):
+          for slug in ("microsoft-activation-scripts", "heu-kms-activator", "cmwtat", "office-tool-plus"):
               tool = tools.get(slug)
               assert tool, f"missing tool {slug}"
               assert tool.get("version"), f"{slug} version empty"
@@ -81,5 +81,5 @@ jobs:
         if: always()
         run: |
           echo "### 激活工具与 Office Tool Plus 刷新" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 同步 MAS / HEU KMS Activator / Office Tool Plus 最新 GitHub Releases" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 同步 MAS / HEU KMS Activator / CMWTAT / Office Tool Plus 最新 GitHub Releases" >> "$GITHUB_STEP_SUMMARY"
           git log -1 --pretty=format:'%h %s' >> "$GITHUB_STEP_SUMMARY" || true

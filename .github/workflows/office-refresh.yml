@@ -68,6 +68,7 @@ jobs:
           fi
           git add data/site/office-official.json
           git commit -m "chore(office): 自动刷新官方 ODT 直链 $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin main
           git push
 
       - name: Summary

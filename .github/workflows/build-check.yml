@@ -31,7 +31,7 @@ jobs:
         run: python scripts/validate_data.py
 
       - name: Build static site
-        run: npx next build
+        run: npm run build
 
 
       - name: Upload artifact
