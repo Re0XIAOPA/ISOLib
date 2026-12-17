@@ -870,19 +870,34 @@ export function releaseTitle(release: Release): string {
   return `${product?.name ?? release.product_slug} ${release.version}`;
 }
 
+/**
+ * 中文版本类型不能直接放进路由段：Next 静态导出在 dev 校验 generateStaticParams 时，
+ * 百分号编码的中文段会被判定为“缺少 param”而抛 500。这里统一映射为稳定的 ASCII 别名；
+ * 其他中文取值再用短哈希兜底，保证所有详情路由段都是纯 ASCII。
+ */
+const ROUTE_SLUG_ALIASES: Record<string, string> = {
+  "专业增强版（零售）": "proplus-retail",
+  "专业增强版（批量授权）": "proplus-volume",
+  "标准版（批量授权）": "standard-volume",
+};
+
 /** 版本名转 URL 段：25H2 → 25h2，24.04.5 LTS → 24.04.5-lts */
 export function routeSlug(value: string): string {
+  const alias = ROUTE_SLUG_ALIASES[value];
+  if (alias) return alias;
   const ascii = value
     .toLowerCase()
     .replace(/[()]/g, " ")
     .replace(/[^a-z0-9.]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-+|-+$/g, "");
-  // 中文取值（例如「多版本合集」「企业版」）转不出字母，过去会得到空串，拼进路由就成了
-  // .../26h2//zh-cn/x64 这种带空段、直接 404 的地址。保留原字符即可：浏览器自己会做百分号编码，
-  // 既不会为空，也不会像固定别名那样互相撞车。
   if (ascii) return ascii;
-  return value.replace(/[\/\\?#%]+/g, "-").trim() || "default";
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `x-${(hash >>> 0).toString(36)}`;
 }
 
 export type ReleaseRoute = {

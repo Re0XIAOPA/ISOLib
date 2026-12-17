@@ -694,9 +694,15 @@ export function FlowSteps({
     urls: Record<string, string>;
   } | null>(null);
   const [vaultError, setVaultError] = useState(false);
+  const [scrollTick, setScrollTick] = useState(0);
 
   const stageRefs = useRef<Record<string, HTMLElement | null>>({});
   const lastScroll = useRef(-1);
+  /** 每次用户主动选择都强制重新计算下一步并滚动，即使用户先手动滚回了上面的步骤 */
+  const requestScroll = useCallback(() => {
+    lastScroll.current = -1;
+    setScrollTick((value) => value + 1);
+  }, []);
   const setStageRef = useCallback(
     (key: string) => (node: HTMLElement | null) => {
       stageRefs.current[key] = node;
@@ -823,7 +829,7 @@ export function FlowSteps({
     const el = stageRefs.current[key];
     if (el) smoothScrollTo(el, "start");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentIdx, stageKeys.length]);
+  }, [currentIdx, stageKeys.length, scrollTick]);
 
   useEffect(() => {
     const select = (detail: { slug?: string; family?: string }) => {
@@ -839,6 +845,7 @@ export function FlowSteps({
           setPicks({});
           setTab("all");
           setOsTab("all");
+          requestScroll();
           return true;
         }
       }
@@ -849,6 +856,7 @@ export function FlowSteps({
         setPicks({});
         setTab("all");
         setOsTab("all");
+        requestScroll();
         return true;
       }
       return false;
@@ -871,7 +879,7 @@ export function FlowSteps({
       );
     }
     return () => window.removeEventListener("isolib:pick", onPick);
-  }, [products, families]);
+  }, [products, families, requestScroll]);
 
   function restart() {
     setFamily(null);
@@ -887,6 +895,7 @@ export function FlowSteps({
     setVkey(group.key);
     // 不再按浏览器语言自动预选，语言由用户手动选择
     setPicks({});
+    requestScroll();
   }
 
   // 镜像站模板与下载地址都以加密分片下发，进入页面后再解密，源码/HTML 中不出现明文地址。
@@ -1050,6 +1059,7 @@ export function FlowSteps({
               setPicks({});
               setOsTab("all");
               setTab("all");
+              requestScroll();
             }}
             className="option-pill"
           >
@@ -1105,6 +1115,7 @@ export function FlowSteps({
                   setVkey(null);
                   setPicks({});
                   setTab("all");
+                  requestScroll();
                 }}
                 className="option-pill"
               >
@@ -1248,7 +1259,10 @@ export function FlowSteps({
                       value: item.value,
                       label: attrDisplay(attr, item.value),
                     }))}
-                    onChange={(value) => setPicks((prev) => ({ ...prev, language: value }))}
+                    onChange={(value) => {
+                      setPicks((prev) => ({ ...prev, language: value }));
+                      requestScroll();
+                    }}
                   />
                 </Stage>
               );
@@ -1273,7 +1287,10 @@ export function FlowSteps({
                       key={item.value}
                       type="button"
                       data-selected={picks[attr] === item.value}
-                      onClick={() => setPicks((prev) => ({ ...prev, [attr]: item.value }))}
+                      onClick={() => {
+                        setPicks((prev) => ({ ...prev, [attr]: item.value }));
+                        requestScroll();
+                      }}
                       className="option-pill option-pill-stacked"
                     >
                       <span className="option-radio" />
