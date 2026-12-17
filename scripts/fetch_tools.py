@@ -152,8 +152,6 @@ def update_heu(tool: dict, release: dict, repo_url: str) -> None:
             "kind": "github",
             "homepage": repo_url,
             "url": asset["browser_download_url"],
-            "note": "GitHub 官方发布资产",
-            "note_en": "Official GitHub release asset",
         }
         for asset in assets
     ]
@@ -213,8 +211,6 @@ def update_office_tool_plus(tool: dict, release: dict, repo_url: str) -> None:
                     "kind": "github",
                     "homepage": release.get("html_url") or repo_url,
                     "url": asset["browser_download_url"],
-                    "note": f"当前最新版本 {tool.get('tag') or version}",
-                    "note_en": f"Current latest release {tool.get('tag') or version}",
                 }
             )
 
@@ -236,8 +232,6 @@ def update_office_tool_plus(tool: dict, release: dict, repo_url: str) -> None:
                     "kind": "mirror",
                     "homepage": download_page,
                     "url": f"{download_page}redirect/download.php?site={site['code']}&type=runtime&arch={arch}",
-                    "note": "官方下载页重定向 · 始终指向最新 Runtime 版本",
-                    "note_en": "Official download-page redirect · always latest Runtime build",
                 }
             )
 

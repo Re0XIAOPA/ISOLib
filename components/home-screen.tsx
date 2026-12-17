@@ -62,6 +62,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         tool: tool
           ? {
               version: tool.version,
+              status: tool.status,
               statusLabel: tool.statusLabel,
               license: tool.license ?? null,
               homepage: tool.homepage,

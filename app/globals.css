@@ -910,33 +910,48 @@ button:disabled {
   align-self: center;
 }
 
-/* 下载来源卡片 */
+/* 下载来源卡片：单列，一项一行；按钮占满一行，描述放按钮下方可多行 */
 .source-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.65rem;
+  gap: 0.85rem;
 }
 
-.source-row {
+.source-card {
   display: flex;
-  align-items: center;
-  gap: 0.85rem;
+  flex-direction: column;
+  gap: 0.75rem;
   min-width: 0;
-  padding: 0.7rem 0.75rem;
+  padding: 1rem 1.05rem;
   border: 1.5px solid #ebe5ff;
-  border-radius: 0.95rem;
+  border-radius: 1rem;
   background: #fff;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.source-row:hover {
+.source-card:hover {
   border-color: #cbbfff;
   background: #fbf9ff;
   box-shadow: 0 10px 22px -18px rgb(59 44 190 / 0.55);
 }
 
-.source-row.is-dead {
-  opacity: 0.6;
+.source-card.is-dead {
+  opacity: 0.65;
+}
+
+.source-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.source-desc {
+  margin: 0;
+  color: var(--color-ink-400);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .source-icon {
@@ -974,21 +989,21 @@ button:disabled {
 }
 
 .source-download-btn {
-  display: inline-flex;
-  flex: none;
+  display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.85rem;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: 0.8rem;
   background: var(--color-amethyst-500);
   color: #fff;
   font-family: inherit;
   font-size: 0.9375rem;
   font-weight: 700;
-  line-height: 1.25rem;
+  line-height: 1.3rem;
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.12s ease;
 }
@@ -998,16 +1013,24 @@ button:disabled {
 }
 
 .source-download-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.985);
 }
 
 .source-download-btn.is-file {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 55%;
-  padding-inline: 0.7rem;
+  padding-block: 0.65rem;
   font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.source-download-btn.is-disabled,
+.source-download-btn.is-disabled:hover {
+  background: #f1edff;
+  color: var(--color-amethyst-400);
+  cursor: not-allowed;
 }
 
 .status-toggle-btn {
@@ -1056,22 +1079,6 @@ button:disabled {
   color: var(--color-amethyst-800);
 }
 
-@media (max-width: 640px) {
-  .source-row {
-    flex-wrap: wrap;
-  }
-
-  .source-download-btn.is-file {
-    width: 100%;
-    max-width: 100%;
-  }
-}
-
-@media (min-width: 768px) {
-  .source-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
 @media (max-width: 520px) {
   .download-card .meta-row {
@@ -1379,26 +1386,50 @@ button:disabled {
 }
 
 /* 工具类产品（激活工具 / Office Tool Plus） */
-.tool-source-list .source-row {
+.tool-source-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tool-group-note {
+  margin: 0.35rem 0 0;
+  color: var(--color-ink-400);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.tool-summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tool-chip {
+  display: inline-flex;
   align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: #f7f4ff;
+  color: var(--color-ink-600);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5rem;
 }
 
-.tool-detail-card .meta-row {
-  grid-template-columns: 7.25rem minmax(0, 1fr);
-  gap: 0.5rem 1rem;
-  padding: 0.6rem 0;
-  font-size: 1rem;
-  line-height: 1.6rem;
+.tool-chip strong {
+  color: var(--color-amethyst-800);
+  font-weight: 700;
 }
 
-.tool-detail-card .meta-row dt {
-  font-size: 0.9375rem;
-  line-height: 1.6rem;
+.tool-chip[data-status="low-frequency"] {
+  background: #fff7ed;
+  color: #b45309;
 }
 
-.tool-detail-card .meta-row dd {
-  font-size: 1rem;
-  line-height: 1.6rem;
+.tool-chip[data-status="discontinued"] {
+  background: #fff1f2;
+  color: #be123c;
 }
 
 .tool-external-links {
@@ -1450,9 +1481,8 @@ button:disabled {
 }
 
 @media (max-width: 640px) {
-  .tool-detail-card .meta-row {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
+  .source-card {
+    padding: 0.9rem;
   }
 }
 

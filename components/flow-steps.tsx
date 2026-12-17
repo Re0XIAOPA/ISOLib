@@ -12,7 +12,7 @@ import { cn, copyText, smoothScrollTo, urlHost } from "@/lib/utils";
 import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { loadMirrorRegistry, loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import type { VaultMirrorRegistry } from "@/lib/vault-shared";
-import type { ToolPublicLink } from "@/lib/types";
+import type { ToolPublicLink, ToolStatus } from "@/lib/types";
 
 export type FlowLink = {
   id: string;
@@ -56,6 +56,7 @@ export type FlowRelease = {
 
 export type FlowTool = {
   version: string;
+  status: ToolStatus;
   statusLabel: string;
   license?: string | null;
   homepage?: string | null;
@@ -762,7 +763,9 @@ export function FlowSteps({
     (a, b) => (family === "linux" ? a.name.localeCompare(b.name, "en") : 0),
   );
   const supportsProduct = (item: FlowProduct) =>
-    item.tool ? true : item.releases.some((r) => r.supportStatus === "supported");
+    item.tool
+      ? item.tool.status !== "discontinued"
+      : item.releases.some((r) => r.supportStatus === "supported");
   const osGroups = {
     all: familyProducts,
     supported: familyProducts.filter(supportsProduct),
@@ -1168,8 +1171,24 @@ export function FlowSteps({
                   {(
                     [
                       ["all", locale === "cn" ? "全部" : "All", familyProducts.length],
-                      ["supported", dict.flow.supported, osGroups.supported.length],
-                      ["discontinued", dict.flow.discontinued, osGroups.discontinued.length],
+                      [
+                        "supported",
+                        family === "activation"
+                          ? locale === "cn"
+                            ? "维护中"
+                            : "Maintained"
+                          : dict.flow.supported,
+                        osGroups.supported.length,
+                      ],
+                      [
+                        "discontinued",
+                        family === "activation"
+                          ? locale === "cn"
+                            ? "停止维护"
+                            : "Discontinued"
+                          : dict.flow.discontinued,
+                        osGroups.discontinued.length,
+                      ],
                     ] as const
                   ).map(([key, label, count]) => (
                     <button
@@ -1209,6 +1228,11 @@ export function FlowSteps({
                   <ProductMark slug={item.slug} family={item.family} className="size-10" />
                 )}
                 <span className="min-w-0 flex-1 font-bold">{item.name}</span>
+                {family === "activation" && item.tool ? (
+                  <span className="shrink-0 text-[0.8125rem] font-medium text-ink-400">
+                    {item.tool.statusLabel}
+                  </span>
+                ) : null}
               </button>
             ))}
           </>
@@ -1232,54 +1256,42 @@ export function FlowSteps({
           wide
         >
           <div className="download-card tool-detail-card">
-            <dl>
-              <div className="meta-row">
-                <dt>{locale === "cn" ? "最新版本" : "Latest version"}</dt>
-                <dd className="font-semibold">{tool.version || "—"}</dd>
-              </div>
-              <div className="meta-row">
-                <dt>{locale === "cn" ? "维护状态" : "Status"}</dt>
-                <dd>{tool.statusLabel}</dd>
-              </div>
-              {tool.license ? (
-                <div className="meta-row">
-                  <dt>{locale === "cn" ? "许可" : "Licence"}</dt>
-                  <dd>{tool.license}</dd>
-                </div>
+            <div className="tool-summary-chips">
+              {tool.version ? (
+                <span className="tool-chip">
+                  {locale === "cn" ? "最新版本" : "Latest version"}{" "}
+                  <strong>{tool.version}</strong>
+                </span>
               ) : null}
+              <span className="tool-chip" data-status={tool.status}>
+                {tool.statusLabel}
+              </span>
+              {tool.license ? <span className="tool-chip">{tool.license}</span> : null}
               {tool.publishedAt ? (
-                <div className="meta-row">
-                  <dt>{locale === "cn" ? "发布时间" : "Published"}</dt>
-                  <dd>{tool.publishedAt}</dd>
-                </div>
+                <span className="tool-chip">
+                  {locale === "cn" ? "发布时间" : "Published"} {tool.publishedAt}
+                </span>
               ) : null}
-            </dl>
+            </div>
+
+            <div className="tool-download-wrap">
+              <ToolDownloadCard
+                locale={locale}
+                vaultToken={tool.vaultToken}
+                links={tool.links}
+              />
+            </div>
 
             {tool.steps.length ? (
-              <div className="tool-download-wrap">
-                <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-                  {locale === "cn" ? "使用步骤" : "How to use"}
-                </p>
-                <ol className="tool-steps mt-2.5">
+              <details className="status-note mt-4">
+                <summary>{locale === "cn" ? "使用步骤" : "How to use"}</summary>
+                <ol className="tool-steps mt-3">
                   {tool.steps.map((step) => (
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
-              </div>
+              </details>
             ) : null}
-
-            <div className="tool-download-wrap">
-              <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-                {locale === "cn" ? "下载来源" : "Download sources"}
-              </p>
-              <div className="mt-2.5">
-                <ToolDownloadCard
-                  locale={locale}
-                  vaultToken={tool.vaultToken}
-                  links={tool.links}
-                />
-              </div>
-            </div>
 
             <p className="mt-4 text-center text-[0.8125rem]">
               <Link

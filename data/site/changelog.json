@@ -82,6 +82,13 @@
       {
         "type": "fixed",
         "text": {
+          "cn": "激活工具图标改为带明显圆环孔的钥匙；首页「选择工具」新增全部 / 维护中 / 停止维护筛选；下载来源改为单列卡片、按钮独占一行、说明置于按钮下方，工具与系统下载按钮样式统一；移除 AAct 失效官网链接并精简工具页重复提示",
+          "en": "Activation tool icon now uses a key with a clear ring hole; the home tool picker gained All / Maintained / Discontinued filters; download sources became single-column cards with a full-width button and description underneath, shared by tools and systems; removed AAct's dead homepage link and trimmed repeated tool-page hints"
+        }
+      },
+      {
+        "type": "fixed",
+        "text": {
           "cn": "Office 中文版本类型路由在静态导出时的异常；首页逐级选择回退重选后不自动滚动到下一步",
           "en": "Static export routes with Chinese Office edition names, and the home flow not scrolling to the next step after going back and changing a choice"
         }

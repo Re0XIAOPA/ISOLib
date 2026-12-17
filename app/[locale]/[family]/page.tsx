@@ -116,9 +116,11 @@ export default async function BrowsePage({
                 <span className="min-w-0 flex-1 truncate font-semibold">{local.name}</span>
                 <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
                   {tool
-                    ? [tool.statusLabel, tool.version && tool.version !== "—" ? tool.version : ""]
-                        .filter(Boolean)
-                        .join(" · ")
+                    ? tool.status === "discontinued"
+                      ? tool.statusLabel
+                      : [tool.statusLabel, tool.version && tool.version !== "—" ? tool.version : ""]
+                          .filter(Boolean)
+                          .join(" · ")
                     : latest
                       ? `${versionLabel(locale, latest.version)} · ${formatBytes(latest.size_bytes)}`
                       : ""}

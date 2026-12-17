@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink } from "lucide-react";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import type { ToolPublicLink } from "@/lib/types";
-import type { Locale } from "@/lib/i18n";
+import { t, type Locale } from "@/lib/i18n";
 
 type ToolLinkKind = NonNullable<ToolPublicLink["kind"]>;
 
@@ -21,6 +21,20 @@ function groupLabel(kind: ToolLinkKind, locale: Locale): string {
   if (kind === "official") return "Official channels";
   if (kind === "archive") return "Archive";
   return "Download mirrors / redirects";
+}
+
+function groupNote(kind: ToolLinkKind, hasArchTabs: boolean, locale: Locale): string | null {
+  if (kind === "github" && hasArchTabs) {
+    return locale === "cn"
+      ? "当前版本 GitHub Releases 官方文件"
+      : "Official files for this release on GitHub Releases";
+  }
+  if (kind === "mirror") {
+    return locale === "cn"
+      ? "经官方下载页重定向，始终指向最新 Runtime 版本"
+      : "Redirects through the official download page and always points to the latest Runtime build";
+  }
+  return null;
 }
 
 function archLabel(arch: string): string {
@@ -45,6 +59,7 @@ export function ToolDownloadCard({
   links: ToolPublicLink[];
   emptyText?: string;
 }) {
+  const dict = t(locale);
   const [urls, setUrls] = useState<Record<string, string> | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -57,6 +72,7 @@ export function ToolDownloadCard({
     archs.includes("x64") ? "x64" : archs[0] ?? null,
   );
   const activeArch = arch && archs.includes(arch) ? arch : archs[0] ?? null;
+  const hasArchTabs = archs.length > 1;
 
   useEffect(() => {
     if (!links.length) return;
@@ -117,7 +133,7 @@ export function ToolDownloadCard({
 
   return (
     <div className="tool-download">
-      {archs.length > 1 ? (
+      {hasArchTabs ? (
         <div className="mb-3 flex justify-center">
           <div className="segment" role="tablist" aria-label={locale === "cn" ? "架构" : "Architecture"}>
             {archs.map((value) => (
@@ -137,64 +153,74 @@ export function ToolDownloadCard({
         </div>
       ) : null}
 
-      {groups.map((group, index) => (
-        <div key={group.kind} className={index === 0 ? "" : "mt-4"}>
-          <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-            {groupLabel(group.kind, locale)} · {group.links.length}
-          </p>
-          <div className="source-list tool-source-list mt-2.5">
-            {group.links.map((link) => (
-              <div key={link.id} className="source-row">
-                <span className="source-icon" aria-hidden="true">
-                  <Download className="size-[1.15rem]" strokeWidth={2.2} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    {link.homepage ? (
-                      <a
-                        href={link.homepage}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[0.95rem] font-semibold leading-6 text-ink-900 hover:text-amethyst-600 hover:underline"
-                      >
-                        {link.name}
-                        <ExternalLink className="size-3.5 shrink-0" />
-                      </a>
-                    ) : (
-                      <span className="text-[0.95rem] font-semibold leading-6 text-ink-900">
-                        {link.name}
+      {groups.map((group, index) => {
+        const note = groupNote(group.kind, hasArchTabs, locale);
+        return (
+          <div key={group.kind} className={index === 0 ? "" : "mt-5"}>
+            <p className="text-[0.8125rem] font-semibold text-amethyst-600">
+              {groupLabel(group.kind, locale)} · {group.links.length}
+            </p>
+            {note ? <p className="tool-group-note">{note}</p> : null}
+            <div className="source-list tool-source-list mt-2.5">
+              {group.links.map((link) => {
+                const kind = link.kind ?? "official";
+                const directFile = kind !== "mirror";
+                const descParts = [
+                  directFile ? link.filename : null,
+                  directFile ? link.note ?? null : null,
+                ].filter(Boolean) as string[];
+                return (
+                  <div key={link.id} className="source-card">
+                    <div className="source-head">
+                      <span className="source-icon" aria-hidden="true">
+                        <Download className="size-[1.15rem]" strokeWidth={2.2} />
                       </span>
-                    )}
-                    {link.arch ? (
-                      <span className="rounded bg-amethyst-50 px-1.5 py-px text-[11px] font-medium text-amethyst-700">
-                        {archLabel(link.arch)}
-                      </span>
-                    ) : null}
-                    {link.size ? (
-                      <span className="text-[12px] text-ink-400">{link.size}</span>
-                    ) : null}
-                  </span>
-                  {link.note ? (
-                    <span className="mt-0.5 block text-[12.5px] leading-5 text-ink-400">
-                      {link.note}
-                    </span>
-                  ) : null}
-                </span>
-                <button
-                  type="button"
-                  className="source-download-btn is-file"
-                  title={link.filename}
-                  aria-busy={urls === null && !failed}
-                  onClick={() => void handleDownload(link)}
-                >
-                  <Download className="size-4 shrink-0" strokeWidth={2.2} />
-                  <span className="min-w-0 truncate">{link.filename}</span>
-                </button>
-              </div>
-            ))}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {link.homepage ? (
+                            <a
+                              href={link.homepage}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[0.95rem] font-semibold leading-6 text-ink-900 hover:text-amethyst-600 hover:underline"
+                            >
+                              {link.name}
+                              <ExternalLink className="size-3.5 shrink-0" />
+                            </a>
+                          ) : (
+                            <span className="text-[0.95rem] font-semibold leading-6 text-ink-900">
+                              {link.name}
+                            </span>
+                          )}
+                          {!hasArchTabs && link.arch ? (
+                            <span className="rounded bg-amethyst-50 px-1.5 py-px text-[11px] font-medium text-amethyst-700">
+                              {archLabel(link.arch)}
+                            </span>
+                          ) : null}
+                          {link.size ? (
+                            <span className="text-[12px] text-ink-400">{link.size}</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="source-download-btn"
+                      title={link.filename}
+                      aria-busy={urls === null && !failed}
+                      onClick={() => void handleDownload(link)}
+                    >
+                      <Download className="size-4 shrink-0" strokeWidth={2.2} />
+                      <span className="min-w-0">{dict.flow.download}</span>
+                    </button>
+                    {descParts.length ? <p className="source-desc">{descParts.join(" · ")}</p> : null}
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
 
       {failed ? (
         <p className="mt-3 text-[0.8125rem] text-rose-600">

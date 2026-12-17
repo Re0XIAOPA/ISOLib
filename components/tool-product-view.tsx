@@ -1,18 +1,12 @@
 import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { getProductsByFamily, localizedProduct, productPath } from "@/lib/data";
+import { localizedProduct } from "@/lib/data";
 import { getTool, getToolPublicData } from "@/lib/tools";
 import { familyText, localeHref, t, type Locale } from "@/lib/i18n";
 import type { Family, Product } from "@/lib/types";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
 import { ToolDownloadCard } from "@/components/tool-download-card";
-
-const STATUS_TONE: Record<string, string> = {
-  active: "bg-emerald-50 text-emerald-700",
-  "low-frequency": "bg-amber-50 text-amber-700",
-  discontinued: "bg-rose-50 text-rose-700",
-};
 
 export function ToolProductView({
   locale,
@@ -27,20 +21,19 @@ export function ToolProductView({
   const local = localizedProduct(product, locale);
   const data = getToolPublicData(tool, locale);
   const familyMeta = familyText[locale][product.family as Family];
-  const others = getProductsByFamily(product.family).filter((item) => item.slug !== product.slug);
   const versionText = data.version && data.version !== "—" ? data.version : "";
-  const subtitleParts = [local.vendor, familyMeta.label, data.statusLabel, versionText].filter(Boolean);
+  const subtitleParts = [local.vendor, familyMeta.label].filter(Boolean);
 
   const versionLabel = locale === "cn" ? "最新版本" : "Latest version";
-  const statusLabel = locale === "cn" ? "维护状态" : "Status";
-  const licenceLabel = locale === "cn" ? "许可" : "Licence";
   const publishedLabel = locale === "cn" ? "发布时间" : "Published";
-  const downloadTitle = locale === "cn" ? "下载来源" : "Download sources";
+  const downloadTitle = locale === "cn" ? "下载与使用" : "Download & usage";
+  const sourcesTitle = locale === "cn" ? "下载来源" : "Download sources";
   const stepsTitle = locale === "cn" ? "使用步骤" : "How to use";
+  const aboutTitle = locale === "cn" ? "工具说明" : "About this tool";
   const hint =
     locale === "cn"
-      ? "工具的下载与使用步骤和系统 ISO 不同；版本与下载链接会自动同步，真实地址只在点击时从加密分片还原。"
-      : "Tools do not follow the ISO download flow; version and links update automatically, and real URLs are decrypted only when you click.";
+      ? "版本与链接自动同步；真实下载地址只在点击时从加密分片还原。"
+      : "Version and links update automatically; real URLs are decrypted only when you click.";
 
   const externalLinks = [
     data.homepage
@@ -80,8 +73,12 @@ export function ToolProductView({
         subtitle={
           <>
             {local.tagline}
-            <br />
-            {subtitleParts.join(" · ")}
+            {subtitleParts.length ? (
+              <>
+                <br />
+                {subtitleParts.join(" · ")}
+              </>
+            ) : null}
           </>
         }
       />
@@ -111,36 +108,22 @@ export function ToolProductView({
 
           <div className="stage-body mx-auto w-full max-w-[720px] space-y-4">
             <div className="download-card tool-detail-card">
-              <dl>
-                <div className="meta-row">
-                  <dt>{versionLabel}</dt>
-                  <dd className="font-semibold">{versionText || "—"}</dd>
-                </div>
-                <div className="meta-row">
-                  <dt>{statusLabel}</dt>
-                  <dd>
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold ${
-                        STATUS_TONE[data.status] ?? "bg-amethyst-50 text-amethyst-700"
-                      }`}
-                    >
-                      {data.statusLabel}
-                    </span>
-                  </dd>
-                </div>
-                {data.license ? (
-                  <div className="meta-row">
-                    <dt>{licenceLabel}</dt>
-                    <dd>{data.license}</dd>
-                  </div>
+              <div className="tool-summary-chips">
+                {versionText ? (
+                  <span className="tool-chip">
+                    {versionLabel} <strong>{versionText}</strong>
+                  </span>
                 ) : null}
+                <span className="tool-chip" data-status={data.status}>
+                  {data.statusLabel}
+                </span>
+                {data.license ? <span className="tool-chip">{data.license}</span> : null}
                 {data.publishedAt ? (
-                  <div className="meta-row">
-                    <dt>{publishedLabel}</dt>
-                    <dd>{data.publishedAt}</dd>
-                  </div>
+                  <span className="tool-chip">
+                    {publishedLabel} {data.publishedAt}
+                  </span>
                 ) : null}
-              </dl>
+              </div>
 
               {externalLinks.length ? (
                 <div className="tool-external-links">
@@ -160,9 +143,7 @@ export function ToolProductView({
               ) : null}
 
               <div className="tool-download-wrap">
-                <p className="text-[0.8125rem] font-semibold text-amethyst-600">
-                  {locale === "cn" ? "可用下载" : "Available downloads"}
-                </p>
+                <p className="text-[0.8125rem] font-semibold text-amethyst-600">{sourcesTitle}</p>
                 <div className="mt-2.5">
                   <ToolDownloadCard
                     locale={locale}
@@ -188,30 +169,12 @@ export function ToolProductView({
               </p>
             ) : null}
 
-            <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
-              {local.description}
-            </div>
+            <details className="status-note">
+              <summary>{aboutTitle}</summary>
+              <p>{local.description}</p>
+            </details>
           </div>
         </section>
-
-        {others.length ? (
-          <>
-            <p className="mt-10 text-center text-[0.8125rem] text-ink-400">
-              {dict.product.otherProducts(familyMeta.label)}
-            </p>
-            <div className="mx-auto mt-3 flex w-full max-w-[576px] flex-wrap items-center justify-center gap-2">
-              {others.map((item) => (
-                <Link
-                  key={item.slug}
-                  href={localeHref(locale, productPath(item.slug))}
-                  className="rounded-full border-[1.5px] border-amethyst-200 px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
-                >
-                  {localizedProduct(item, locale).name}
-                </Link>
-              ))}
-            </div>
-          </>
-        ) : null}
       </div>
     </>
   );

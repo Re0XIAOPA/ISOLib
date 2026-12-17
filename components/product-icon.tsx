@@ -1,6 +1,7 @@
-import { KeyRound, PackageOpen } from "lucide-react";
+import { PackageOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { brandMarks } from "./brand-marks";
+import { KeyMark } from "./key-mark";
 import { IsoDisc, WindowsMark } from "./logo";
 
 /* 品牌图形使用单色路径；颜色统一跟随当前主题色，未知产品回落到通用光盘图标。 */
@@ -39,7 +40,7 @@ export function ProductMark({
     return <WindowsMark className={cn("shrink-0", className)} />;
   }
   if (family === "activation") {
-    return <KeyRound className={cn("shrink-0", className)} strokeWidth={2} />;
+    return <KeyMark className={cn("shrink-0", className)} />;
   }
   if (slug === "office-tool-plus") {
     return <PackageOpen className={cn("shrink-0", className)} strokeWidth={2} />;

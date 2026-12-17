@@ -117,62 +117,63 @@ export function ReleaseSources({
       link.linkType === "ed2k" || link.linkType === "magnet" || link.linkType === "torrent";
     const isIndex = category === "index";
     const copied = copiedId === link.id;
+    const descParts = [
+      link.accessCode ? dict.flow.accessCode(link.accessCode) : null,
+      locale === "cn" && link.note ? link.note : null,
+    ].filter(Boolean) as string[];
     return (
-      <div key={link.id} className={`source-row ${link.status === "dead" ? "is-dead" : ""}`}>
-        <span className="source-icon" aria-hidden="true">
-          {link.requiresSignin || isIndex ? (
-            <ProviderIcon provider={link.provider} className="size-[1.15rem]" />
-          ) : (
-            <Download className="size-[1.15rem]" strokeWidth={2.2} />
-          )}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {link.homepage ? (
-              <a
-                href={link.homepage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[1rem] font-semibold leading-6 text-ink-900 hover:text-amethyst-600 hover:underline"
-              >
-                {link.providerName}
-                <ExternalLink className="size-3.5 shrink-0" />
-              </a>
+      <div key={link.id} className={`source-card ${link.status === "dead" ? "is-dead" : ""}`}>
+        <div className="source-head">
+          <span className="source-icon" aria-hidden="true">
+            {link.requiresSignin || isIndex ? (
+              <ProviderIcon provider={link.provider} className="size-[1.15rem]" />
             ) : (
-              <span className="text-[1rem] font-semibold leading-6 text-ink-900">
-                {link.providerName}
-              </span>
+              <Download className="size-[1.15rem]" strokeWidth={2.2} />
             )}
-            {isP2P ? (
-              <span className="rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700">
-                {link.linkType === "ed2k"
-                  ? "ED2K"
-                  : link.linkType === "magnet"
-                    ? locale === "cn"
-                      ? "BT 磁力"
-                      : "BT magnet"
-                    : "BT"}
-              </span>
-            ) : null}
-            <span className="source-status" data-status={link.status}>
-              {statusNames[locale][link.status]}
-            </span>
-            {link.requiresSignin ? (
-              <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
-                {dict.flow.signin}
-              </span>
-            ) : null}
           </span>
-          {link.accessCode ? (
-            <span className="mt-0.5 block text-[12.5px] text-ink-400">
-              {dict.flow.accessCode(link.accessCode)}
-            </span>
-          ) : locale === "cn" && link.note ? (
-            <span className="mt-0.5 block text-[12.5px] text-ink-400">{link.note}</span>
-          ) : null}
-        </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {link.homepage ? (
+                <a
+                  href={link.homepage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[1rem] font-semibold leading-6 text-ink-900 hover:text-amethyst-600 hover:underline"
+                >
+                  {link.providerName}
+                  <ExternalLink className="size-3.5 shrink-0" />
+                </a>
+              ) : (
+                <span className="text-[1rem] font-semibold leading-6 text-ink-900">
+                  {link.providerName}
+                </span>
+              )}
+              {isP2P ? (
+                <span className="rounded bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-700">
+                  {link.linkType === "ed2k"
+                    ? "ED2K"
+                    : link.linkType === "magnet"
+                      ? locale === "cn"
+                        ? "BT 磁力"
+                        : "BT magnet"
+                      : "BT"}
+                </span>
+              ) : null}
+              <span className="source-status" data-status={link.status}>
+                {statusNames[locale][link.status]}
+              </span>
+              {link.requiresSignin ? (
+                <span className="rounded bg-amber-50 px-1.5 py-px text-[11px] font-medium text-amber-700">
+                  {dict.flow.signin}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
         {link.status === "dead" ? (
-          <span className="shrink-0 text-[13px] font-medium text-ink-400">{dict.flow.dead}</span>
+          <span className="source-download-btn is-disabled" aria-disabled="true">
+            {dict.flow.dead}
+          </span>
         ) : (
           <button
             type="button"
@@ -190,7 +191,7 @@ export function ReleaseSources({
             ) : (
               <Download className="size-4 shrink-0" strokeWidth={2.2} />
             )}
-            <span className="min-w-0 truncate">
+            <span className="min-w-0">
               {isP2P
                 ? copied
                   ? dict.release.copied
@@ -203,6 +204,7 @@ export function ReleaseSources({
             </span>
           </button>
         )}
+        {descParts.length ? <p className="source-desc">{descParts.join(" · ")}</p> : null}
       </div>
     );
   };
