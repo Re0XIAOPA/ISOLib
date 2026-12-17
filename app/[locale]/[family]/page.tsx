@@ -90,7 +90,7 @@ export default async function BrowsePage({
 
       <div className="container-detail pb-16 pt-10">
         <nav
-          className="mb-6 flex flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
+          className="mb-6 flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
         >
           <Link href={localeHref(locale)} className="hover:text-amethyst-500">
@@ -100,8 +100,9 @@ export default async function BrowsePage({
           <span className="text-ink-600">{meta.label}</span>
         </nav>
 
-        <div className="mx-auto w-full space-y-2.5">
-          {list.map((product) => {
+        <div className="mx-auto w-full max-w-[576px]">
+          <div className="w-full space-y-2.5">
+            {list.map((product) => {
             const local = localizedProduct(product, locale);
             const latest = getLatestRelease(product.slug);
             const toolRaw = product.kind === "tool" ? getTool(product.slug) : undefined;
@@ -128,38 +129,39 @@ export default async function BrowsePage({
               </Link>
             );
           })}
-        </div>
+          </div>
 
-        {familyId === "activation" ? (
-          <p className="mt-6 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-xs leading-5 text-violet-800">
-            {locale === "cn"
-              ? "本分类收录的是激活脚本与可执行工具，不是系统 ISO 镜像；请只从官方仓库或作者渠道获取，并遵守相应软件许可协议。"
-              : "This family lists activation scripts and utilities, not system ISOs. Get them only from official repositories or the author's channels, and comply with the relevant software licences."}
-          </p>
-        ) : null}
-        {familyId === "office" ? (
-          <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
-            {locale === "cn"
-              ? "Office 2007 / 2010 / 2013 的官方下载通道已停止分发，本站不提供第三方镜像与直链；如需核验历史原版文件，请以你合法持有渠道附带的原始 SHA-1 为准。"
-              : "Microsoft no longer distributes Office 2007 / 2010 / 2013. No third-party mirrors or direct links are listed here; verify any file you lawfully hold against its original SHA-1 from the source."}
-          </p>
-        ) : null}
-        <p className="mt-10 text-center text-[0.8125rem] text-ink-400">{dict.browse.otherFamilies}</p>
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          {families
-            .filter((f) => f.id !== familyId)
-            .map((f) => (
-              <Link
-                key={f.id}
-                href={localeHref(locale, f.id)}
-                className="rounded-full border-[1.5px] border-amethyst-200 px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
-              >
-                {familyText[locale][f.id].label}
-              </Link>
-            ))}
-        </div>
+          {familyId === "activation" ? (
+            <p className="mt-6 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-xs leading-5 text-violet-800">
+              {locale === "cn"
+                ? "本分类收录的是激活脚本与可执行工具，不是系统 ISO 镜像；请只从官方仓库或作者渠道获取，并遵守相应软件许可协议。"
+                : "This family lists activation scripts and utilities, not system ISOs. Get them only from official repositories or the author's channels, and comply with the relevant software licences."}
+            </p>
+          ) : null}
+          {familyId === "office" ? (
+            <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
+              {locale === "cn"
+                ? "Office 2007 / 2010 / 2013 的官方下载通道已停止分发，本站不提供第三方镜像与直链；如需核验历史原版文件，请以你合法持有渠道附带的原始 SHA-1 为准。"
+                : "Microsoft no longer distributes Office 2007 / 2010 / 2013. No third-party mirrors or direct links are listed here; verify any file you lawfully hold against its original SHA-1 from the source."}
+            </p>
+          ) : null}
+          <p className="mt-10 text-center text-[0.8125rem] text-ink-400">{dict.browse.otherFamilies}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            {families
+              .filter((f) => f.id !== familyId)
+              .map((f) => (
+                <Link
+                  key={f.id}
+                  href={localeHref(locale, f.id)}
+                  className="rounded-full border-[1.5px] border-amethyst-200 px-4 py-1.5 text-[0.875rem] text-amethyst-600 transition-colors hover:bg-amethyst-50"
+                >
+                  {familyText[locale][f.id].label}
+                </Link>
+              ))}
+          </div>
 
-        <p className="mt-8 text-center text-[0.8125rem] text-ink-400">{dict.browse.tip}</p>
+          <p className="mt-8 text-center text-[0.8125rem] text-ink-400">{dict.browse.tip}</p>
+        </div>
       </div>
     </>
   );

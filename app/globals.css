@@ -1561,17 +1561,16 @@ button:disabled {
   transform: rotate(180deg);
 }
 
-/* 工具详情页：使用步骤 / 工具说明 / 注意事项收进同一个带边框的折叠卡片 */
+/* 工具详情页：使用步骤 / 工具说明 / 注意事项并入主下载卡，像信息行一样分隔 */
 .tool-extra-card {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: 1.5px solid #ebe5ff;
-  border-radius: 1rem;
-  background: #fff;
+  margin-top: 1.15rem;
+  border-top: 1px solid var(--color-amethyst-100);
 }
 
 .tool-extra-card .fold-panel {
+  overflow: visible;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1587,26 +1586,16 @@ button:disabled {
   box-shadow: none;
 }
 
-.fold-panel-note .fold-summary {
-  color: #92400e;
+.tool-extra-card .fold-summary {
+  padding: 0.9rem 0;
 }
 
-.fold-panel-note .fold-summary:hover {
-  background: #fffbeb;
+.tool-extra-card .fold-panel[open] .fold-summary {
+  border-bottom: 1px solid var(--color-amethyst-100);
 }
 
-.fold-panel-note .fold-caret {
-  color: #d97706;
-}
-
-.fold-body p.fold-note {
-  padding: 0.85rem 1rem;
-  border: 1px solid #fde68a;
-  border-radius: 0.75rem;
-  background: #fffbeb;
-  color: #92400e;
-  font-size: 0.875rem;
-  line-height: 1.65rem;
+.tool-extra-card .fold-body {
+  padding: 0.35rem 0 1rem;
 }
 
 .fold-body {

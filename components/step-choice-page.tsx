@@ -44,7 +44,7 @@ export function StepChoicePage({
   return (
     <div className="container-detail pb-16 pt-10">
       <nav
-        className="mb-7 flex w-full flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
+        className="mb-7 flex w-full flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
         aria-label="breadcrumb"
       >
         <Link href={localeHref(locale)} className="hover:text-amethyst-500">
@@ -76,7 +76,7 @@ export function StepChoicePage({
         <h1 className="step-title">{title}</h1>
         {hint ? <p className="step-hint">{hint}</p> : null}
 
-        <div className="stage-body mx-auto w-full space-y-3">
+        <div className="stage-body mx-auto w-full max-w-[576px] space-y-3">
           {options.map((option) => (
             <Link
               key={option.key}

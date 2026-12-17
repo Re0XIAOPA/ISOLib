@@ -1415,15 +1415,6 @@ export function FlowSteps({
               runtime={activeToolVariant?.runtime ?? null}
               format={activeToolVariant?.format ?? null}
             />
-
-            <p className="mt-4 text-center text-[0.8125rem]">
-              <Link
-                href={product?.href ?? "#"}
-                className="font-semibold text-amethyst-600 hover:underline"
-              >
-                {locale === "cn" ? "查看官方链接与使用步骤 →" : "Official links & how to use →"}
-              </Link>
-            </p>
           </div>
         </Stage>
       ) : null}

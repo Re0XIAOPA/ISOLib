@@ -170,7 +170,7 @@ export default async function ProductPage({
 
       <div className="container-detail pb-16 pt-10">
         <nav
-          className="mb-6 flex w-full flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
+          className="mb-6 flex w-full flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
         >
           <Link href={localeHref(locale)} className="hover:text-amethyst-500">
@@ -192,7 +192,7 @@ export default async function ProductPage({
               : "Pick a version, then continue to edition, language and architecture on the next pages"}
           </p>
 
-          <div className="stage-body mx-auto w-full space-y-6">
+          <div className="stage-body mx-auto w-full max-w-[576px] space-y-6">
             {visibleSections.map((section) => (
               <div key={section.title || "all"}>
                 {section.title ? (
@@ -235,7 +235,7 @@ export default async function ProductPage({
           </div>
         </section>
 
-        <div className="w-full pt-10">
+        <div className="mx-auto w-full max-w-[576px] pt-10">
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>
@@ -252,7 +252,7 @@ export default async function ProductPage({
             <p className="mt-10 text-center text-[0.8125rem] text-ink-400">
               {dict.product.otherProducts(familyMeta.label)}
             </p>
-            <div className="mx-auto mt-3 flex w-full flex-wrap items-center justify-center gap-2">
+            <div className="mx-auto mt-3 flex w-full max-w-[576px] flex-wrap items-center justify-center gap-2">
               {others.map((item) => (
                 <Link
                   key={item.slug}

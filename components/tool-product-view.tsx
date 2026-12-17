@@ -9,9 +9,9 @@ import { ProductMark } from "@/components/product-icon";
 import { ToolDetailFlow } from "@/components/tool-detail-flow";
 
 const STATUS_TONE: Record<string, string> = {
-  active: "bg-emerald-50 text-emerald-700",
-  "low-frequency": "bg-amber-50 text-amber-700",
-  discontinued: "bg-rose-50 text-rose-700",
+  active: "text-emerald-700",
+  "low-frequency": "text-amber-700",
+  discontinued: "text-rose-700",
 };
 
 export function ToolProductView({
@@ -80,8 +80,8 @@ export function ToolProductView({
         <dt>{statusLabel}</dt>
         <dd>
           <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold ${
-              STATUS_TONE[data.status] ?? "bg-amethyst-50 text-amethyst-700"
+            className={`text-[16px] font-semibold ${
+              STATUS_TONE[data.status] ?? "text-amethyst-700"
             }`}
           >
             {data.statusLabel}
@@ -190,7 +190,7 @@ export function ToolProductView({
 
       <div className="container-detail pb-16 pt-10">
         <nav
-          className="mx-auto mb-6 flex w-full max-w-full flex-wrap items-center justify-center gap-1.5 text-[0.8125rem] text-ink-400"
+          className="mb-6 flex w-full flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
         >
           <Link href={localeHref(locale)} className="hover:text-amethyst-500">

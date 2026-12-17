@@ -53,21 +53,15 @@ export function ToolDetailFlow({
     locale === "cn"
       ? "选择是否内置 Runtime 以及压缩格式。"
       : "Choose whether Runtime is bundled and the archive format.";
-  const variantStep = hasArch ? 2 : 1;
-  const downloadStep = 1 + (hasArch ? 1 : 0) + (hasVariant ? 1 : 0);
-
   return (
     <>
       {hasArch ? (
         <section className="stage" aria-label={locale === "cn" ? "架构" : "Architecture"}>
-          <div className="flex justify-center">
-            <span className="step-num">1</span>
-          </div>
           <h2 className="step-title">{locale === "cn" ? "架构" : "Architecture"}</h2>
           <p className="step-hint">
             {locale === "cn" ? "选择需要下载的工具架构。" : "Choose the architecture you need."}
           </p>
-          <div className="stage-body mx-auto w-full max-w-full space-y-2.5">
+          <div className="stage-body mx-auto w-full max-w-[576px] space-y-2.5">
             {archs.map((value) => (
               <button
                 key={value}
@@ -88,12 +82,9 @@ export function ToolDetailFlow({
 
       {hasVariant ? (
         <section className="stage" aria-label={variantTitle}>
-          <div className="flex justify-center">
-            <span className="step-num">{variantStep}</span>
-          </div>
           <h2 className="step-title">{variantTitle}</h2>
           <p className="step-hint">{variantHint}</p>
-          <div className="stage-body mx-auto w-full max-w-full space-y-2.5">
+          <div className="stage-body mx-auto w-full max-w-[576px] space-y-2.5">
             {variants.map((item) => (
               <button
                 key={item.key}
@@ -118,9 +109,6 @@ export function ToolDetailFlow({
       ) : null}
 
       <section className="stage" aria-label={downloadTitle}>
-        <div className="flex justify-center">
-          <span className="step-num">{downloadStep}</span>
-        </div>
         <h2 className="step-title">{downloadTitle}</h2>
         <p className="step-hint">{hint}</p>
 
@@ -137,8 +125,8 @@ export function ToolDetailFlow({
                 format={activeVariant?.format ?? null}
               />
             </div>
+            {after}
           </div>
-          {after}
         </div>
       </section>
     </>
