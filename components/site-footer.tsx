@@ -9,7 +9,7 @@ import { StartFlowButton } from "@/components/start-flow-button";
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const stats = getStats();
-  const picks = ["ubuntu", "debian"]
+  const picks = ["ubuntu", "debian", "windows-11", "windows-10"]
     .map((slug) => products.find((product) => product.slug === slug))
     .filter((product): product is (typeof products)[number] => Boolean(product));
 
@@ -36,12 +36,21 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <p className="hero-count">{dict.footer.count(stats.releases)}</p>
           <QuickPicks
             label={dict.hero.chips}
-            items={picks.map((product) => ({
-              slug: product.slug,
-              family: product.family,
-              label: localizedProduct(product, locale).name,
-              href: localeHref(locale, productPath(product.slug)),
-            }))}
+            items={[
+              ...picks.map((product) => ({
+                slug: product.slug,
+                family: product.family,
+                label: localizedProduct(product, locale).name,
+                href: localeHref(locale, productPath(product.slug)),
+              })),
+              {
+                slug: "office",
+                family: "office" as const,
+                label: locale === "cn" ? "Office 全版本" : "Office",
+                href: localeHref(locale, "office"),
+                pickable: false,
+              },
+            ]}
           />
         </section>
 

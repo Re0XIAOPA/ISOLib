@@ -34,12 +34,20 @@ export function HomeScreen({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const stats = getStats();
 
-  const flowFamilies: FlowFamily[] = families.map((family) => ({
-    id: family.id,
-    name: familyText[locale][family.id].label,
-    zh: familyText[locale][family.id].zh,
-    count: products.filter((p) => p.family === family.id).length,
-  }));
+  const flowFamilies: FlowFamily[] = [
+    ...families.map((family) => ({
+      id: family.id,
+      name: familyText[locale][family.id].label,
+      zh: familyText[locale][family.id].zh,
+      count: products.filter((p) => p.family === family.id).length,
+    })),
+    {
+      id: "office",
+      name: familyText[locale].office.label,
+      zh: familyText[locale].office.zh,
+      count: 1,
+    },
+  ];
 
   const flowProducts: FlowProduct[] = products.map((product) => {
     const local = localizedProduct(product, locale);
@@ -94,7 +102,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
 
   // 快捷入口只放公开可见、下载源较稳定的常用系统。
   const pickLabels: Record<string, string> = {};
-  const picks = ["ubuntu", "debian"]
+  const picks = ["ubuntu", "debian", "windows-11", "windows-10"]
     .map((slug) => products.find((p) => p.slug === slug))
     .filter((p): p is (typeof products)[number] => Boolean(p));
 
@@ -163,12 +171,21 @@ export function HomeScreen({ locale }: { locale: Locale }) {
             <p className="hero-count">{dict.hero.count(stats.releases)}</p>
             <QuickPicks
               label={dict.hero.chips}
-              items={picks.map((product) => ({
-                slug: product.slug,
-                family: product.family,
-                label: pickLabels[product.slug] ?? localizedProduct(product, locale).name,
-                href: localeHref(locale, productPath(product.slug)),
-              }))}
+              items={[
+                ...picks.map((product) => ({
+                  slug: product.slug,
+                  family: product.family,
+                  label: pickLabels[product.slug] ?? localizedProduct(product, locale).name,
+                  href: localeHref(locale, productPath(product.slug)),
+                })),
+                {
+                  slug: "office",
+                  family: "office" as const,
+                  label: locale === "cn" ? "Office 全版本" : "Office",
+                  href: localeHref(locale, "office"),
+                  pickable: false,
+                },
+              ]}
             />
           </>
         }

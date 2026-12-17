@@ -1,1 +1,26 @@
-[{"date":"2026-12-08","items":[{"type":"added","text":{"cn":"项目立项：完成 Next.js 静态导出骨架、双语路由与镜像目录的数据结构。","en":"Project started: static-export skeleton, bilingual routes and the image catalogue data model."}}]}]
+[
+  {
+    "date": "2026-12-17",
+    "items": [
+      {
+        "type": "added",
+        "text": {
+          "cn": "新增 Office 全版本安全索引页：官方 ODT Product ID 配置生成器、Office 2007–2013 历史校验值库与纯本地 SHA-1/SHA-256 文件校验工具。",
+          "en": "Added the Office full-version page: an official ODT Product ID configuration builder, a legacy Office 2007–2013 checksum archive and a purely local SHA-1/SHA-256 file verifier."
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-12-08",
+    "items": [
+      {
+        "type": "added",
+        "text": {
+          "cn": "项目立项：完成 Next.js 静态导出骨架、双语路由与镜像目录的数据结构。",
+          "en": "Project started: static-export skeleton, bilingual routes and the image catalogue data model."
+        }
+      }
+    ]
+  }
+]

@@ -3,7 +3,14 @@
 import type { MouseEvent } from "react";
 import type { Family } from "@/lib/types";
 
-type PickItem = { label: string; slug: string; family: Family; href: string };
+type PickItem = {
+  label: string;
+  slug: string;
+  family: Family;
+  href: string;
+  /** 非产品流程入口（例如独立 Office 工具页）直接跳转 */
+  pickable?: boolean;
+};
 
 export function QuickPicks({
   items,
@@ -15,6 +22,7 @@ export function QuickPicks({
   variant?: "dark" | "soft";
 }) {
   const pick = (event: MouseEvent<HTMLAnchorElement>, item: PickItem) => {
+    if (item.pickable === false) return;
     if (!document.getElementById("flow")) return;
     event.preventDefault();
     window.dispatchEvent(new CustomEvent("isolib:pick", { detail: { slug: item.slug, family: item.family } }));
