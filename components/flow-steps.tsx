@@ -826,23 +826,52 @@ export function FlowSteps({
   }, [currentIdx, stageKeys.length]);
 
   useEffect(() => {
+    const select = (detail: { slug?: string; family?: string }) => {
+      if (detail.slug) {
+        const picked = products.find((item) => item.slug === detail.slug);
+        if (picked) {
+          setFamily(picked.family);
+          setSlug(picked.slug);
+          // 快捷入口直接落到最推荐的那个版本，少点一步
+          const groups = groupVersions(picked.releases);
+          const target = groups.find((group) => group.latest) ?? groups[0];
+          setVkey(target?.key ?? null);
+          setPicks({});
+          setTab("all");
+          setOsTab("all");
+          return true;
+        }
+      }
+      if (detail.family && families.some((family) => family.id === detail.family)) {
+        setFamily(detail.family);
+        setSlug(null);
+        setVkey(null);
+        setPicks({});
+        setTab("all");
+        setOsTab("all");
+        return true;
+      }
+      return false;
+    };
     const onPick = (event: Event) => {
-      const picked = products.find(
-        (item) => item.slug === (event as CustomEvent<{ slug?: string }>).detail?.slug,
-      );
-      if (!picked) return;
-      setFamily(picked.family);
-      setSlug(picked.slug);
-      // 快捷入口直接落到最推荐的那个版本，少点一步
-      const groups = groupVersions(picked.releases);
-      const target = groups.find((group) => group.latest) ?? groups[0];
-      setVkey(target?.key ?? null);
-      setPicks({});
-      setTab("all");
+      select((event as CustomEvent<{ slug?: string; family?: string }>).detail ?? {});
     };
     window.addEventListener("isolib:pick", onPick);
+
+    // 从其他页面的页脚快捷入口跳回首页时，读取 ?pick= 并自动选中，随后清掉参数
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get("pick");
+    if (initial && select({ slug: initial, family: initial })) {
+      params.delete("pick");
+      const search = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + (search ? `?${search}` : "") + window.location.hash,
+      );
+    }
     return () => window.removeEventListener("isolib:pick", onPick);
-  }, [products]);
+  }, [products, families]);
 
   function restart() {
     setFamily(null);

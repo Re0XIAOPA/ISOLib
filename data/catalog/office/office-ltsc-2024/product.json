@@ -20,5 +20,5 @@
   "description_en": "Office LTSC 2024 targets controlled environments that cannot use Microsoft 365 cloud services. It gets five years of support and omits cloud features such as Copilot. It is volume-licensed only; Microsoft publishes no public full-ISO links, so deployment uses the official ODT pulling from the Office CDN.",
   "cadence": "长期服务，5 年支持",
   "cadence_en": "Long-term servicing, 5-year support",
-  "order": 10
+  "order": 8
 }

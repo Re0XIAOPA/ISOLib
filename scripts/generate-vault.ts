@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getReleaseLinks, getReleaseVaultToken, releases } from "../lib/data";
 import { encryptVault, mirrorVaultToken } from "../lib/vault-token";
@@ -17,8 +17,14 @@ const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "public", "vault");
 const MIRRORS_FILE = path.join(ROOT, "data", "site", "mirrors.json");
 
-rmSync(OUT_DIR, { recursive: true, force: true });
+// 只清空旧分片、不删除目录本身：Windows 下 dev server 可能占用 public/vault 目录句柄，
+// 直接 rmSync 目录再重建会触发 EPERM。
 mkdirSync(OUT_DIR, { recursive: true });
+for (const file of readdirSync(OUT_DIR)) {
+  if (file.endsWith(".dat") || file.endsWith(".bin")) {
+    rmSync(path.join(OUT_DIR, file), { force: true });
+  }
+}
 
 let fileCount = 0;
 let rawBytes = 0;

@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import {
   getProduct,
   getProductReleases,
+  getProductsByFamily,
   localizedProduct,
   productPath,
   products,
@@ -69,7 +70,7 @@ export default async function ProductPage({
   const local = localizedProduct(product, locale);
   const familyMeta = familyText[locale][product.family as Family];
   const releaseList = getProductReleases(slug);
-  const others = products.filter((p) => p.family === product.family && p.slug !== slug);
+  const others = getProductsByFamily(product.family).filter((p) => p.slug !== slug);
   const versionCount = new Set(releaseList.map((r) => `${r.version}::${r.build}`)).size;
 
   const jsonLd = {
@@ -164,21 +165,6 @@ export default async function ProductPage({
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">
             {local.description}
           </div>
-
-          {product.family === "office" ? (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="https://config.office.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center rounded-full bg-amethyst-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amethyst-600"
-              >
-                {locale === "cn"
-                  ? "用微软官方 Config.Office 生成部署配置 →"
-                  : "Build deployment config with Microsoft Config.Office →"}
-              </a>
-            </div>
-          ) : null}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-6 text-[0.9375rem]">
             <span className="text-ink-400">

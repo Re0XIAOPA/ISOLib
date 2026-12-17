@@ -95,10 +95,24 @@ export function HomeScreen({ locale }: { locale: Locale }) {
   });
 
   // 快捷入口只放公开可见、下载源较稳定的常用系统。
-  const pickLabels: Record<string, string> = {};
-  const picks = ["ubuntu", "debian", "windows-11", "windows-10"]
-    .map((slug) => products.find((p) => p.slug === slug))
-    .filter((p): p is (typeof products)[number] => Boolean(p));
+  // 固定顺序：Windows 11 → Windows 10 → Office → Ubuntu → Debian
+  const quickPickItems = ["windows-11", "windows-10", "office", "ubuntu", "debian"].flatMap(
+    (slug) => {
+      if (slug === "office") {
+        return [{ slug: "office", family: "office" as const, label: "Office" }];
+      }
+      const product = products.find((p) => p.slug === slug);
+      return product
+        ? [
+            {
+              slug: product.slug,
+              family: product.family,
+              label: localizedProduct(product, locale).name,
+            },
+          ]
+        : [];
+    },
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -163,24 +177,7 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         meta={
           <>
             <p className="hero-count">{dict.hero.count(stats.releases)}</p>
-            <QuickPicks
-              label={dict.hero.chips}
-              items={[
-                ...picks.map((product) => ({
-                  slug: product.slug,
-                  family: product.family,
-                  label: pickLabels[product.slug] ?? localizedProduct(product, locale).name,
-                  href: localeHref(locale, productPath(product.slug)),
-                })),
-                {
-                  slug: "office",
-                  family: "office" as const,
-                  label: "Office",
-                  href: localeHref(locale, "office"),
-                  pickable: false,
-                },
-              ]}
-            />
+            <QuickPicks label={dict.hero.chips} items={quickPickItems} />
           </>
         }
       />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Activity, Info, ListFilter } from "lucide-react";
-import { getStats, localizedProduct, productPath, products } from "@/lib/data";
+import { getStats, localizedProduct, products } from "@/lib/data";
 import { localeHref, t, type Locale } from "@/lib/i18n";
 import { IsoDisc, Wordmark } from "@/components/logo";
 import { QuickPicks } from "@/components/quick-picks";
@@ -9,9 +9,23 @@ import { StartFlowButton } from "@/components/start-flow-button";
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = t(locale);
   const stats = getStats();
-  const picks = ["ubuntu", "debian", "windows-11", "windows-10"]
-    .map((slug) => products.find((product) => product.slug === slug))
-    .filter((product): product is (typeof products)[number] => Boolean(product));
+  const quickPickItems = ["windows-11", "windows-10", "office", "ubuntu", "debian"].flatMap(
+    (slug) => {
+      if (slug === "office") {
+        return [{ slug: "office", family: "office" as const, label: "Office" }];
+      }
+      const product = products.find((item) => item.slug === slug);
+      return product
+        ? [
+            {
+              slug: product.slug,
+              family: product.family,
+              label: localizedProduct(product, locale).name,
+            },
+          ]
+        : [];
+    },
+  );
 
   return (
     <footer className="footer-cta">
@@ -36,21 +50,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <p className="hero-count">{dict.footer.count(stats.releases)}</p>
           <QuickPicks
             label={dict.hero.chips}
-            items={[
-              ...picks.map((product) => ({
-                slug: product.slug,
-                family: product.family,
-                label: localizedProduct(product, locale).name,
-                href: localeHref(locale, productPath(product.slug)),
-              })),
-              {
-                slug: "office",
-                family: "office" as const,
-                label: "Office",
-                href: localeHref(locale, "office"),
-                pickable: false,
-              },
-            ]}
+            homeHref={localeHref(locale)}
+            items={quickPickItems}
           />
         </section>
 

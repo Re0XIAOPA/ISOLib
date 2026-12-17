@@ -19,5 +19,5 @@
   "description_en": "Office 2019 is end of support and Microsoft publishes no public full-ISO links. Volume editions use the PerpetualVL2019 channel: download the official ODT, configure the matching Product ID (for example ProPlus2019Volume), and pull the payload from Microsoft's CDN.",
   "cadence": "买断制，已停止支持",
   "cadence_en": "Perpetual licence, end of support",
-  "order": 8
+  "order": 10
 }

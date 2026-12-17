@@ -52,7 +52,7 @@ const allFamilies: FamilyMeta[] = [
     id: "office",
     name: "Office",
     zh: "办公套件",
-    desc: "Office 2021 / LTSC 2024 的官方 ODT 部署与配置工具，自动刷新微软直链。",
+    desc: "Microsoft 365 与 Office 2016 / 2019 / 2021 / LTSC 2024 的官方 ODT 部署入口与校验信息。",
     gradient: "from-rose-400 via-orange-500 to-amber-500",
   },
 ];
@@ -597,7 +597,7 @@ if (statSync(officeOfficialPath, { throwIfNoEntry: false })) {
       if (sha256) release.sha256 = sha256;
       release.official_url = url;
       release.notes =
-        "官方 ODT 部署工具直链：在 Office 工具页生成 configuration.xml，运行 setup.exe /configure 后由微软 CDN 自动下载并安装对应版本；微软不提供公开的 Office 完整 ISO 直链。";
+        "官方 ODT 部署工具直链：用微软官方配置工具或 Product ID 生成 configuration.xml，运行 setup.exe /configure 后由微软 CDN 自动下载并安装对应版本；微软不提供公开的 Office 完整 ISO 直链。";
       if (!linkList.some((l) => l.release_id === release.id && l.provider === "official" && l.url === url)) {
         linkList.push({
           id: `${release.id}-odt-official`,
@@ -781,7 +781,15 @@ export function getLinkGroups(releaseId: string): LinkGroups {
 }
 
 export function getProductsByFamily(family: Family): Product[] {
-  return products.filter((p) => p.family === family);
+  const list = products.filter((p) => p.family === family);
+  if (family === "linux") {
+    return list
+      .slice()
+      .sort((a, b) =>
+        a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }),
+      );
+  }
+  return list;
 }
 
 export function getLatestRelease(slug: string): Release | undefined {

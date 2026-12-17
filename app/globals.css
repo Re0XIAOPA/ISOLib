@@ -358,10 +358,12 @@ button:disabled {
   border-radius: 9999px;
   background: var(--color-amethyst-800);
   color: #fff;
+  font-family: inherit;
   font-size: 1rem;
   line-height: 1.5rem;
   font-weight: 400;
   text-align: center;
+  cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
