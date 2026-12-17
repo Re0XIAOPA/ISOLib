@@ -89,6 +89,13 @@
       {
         "type": "fixed",
         "text": {
+          "cn": "工具卡片改为表格式信息行（相关链接收进表格），下载区来源统一显示 Server 并去掉链接说明；多架构工具新增独立的架构选择步骤；使用步骤与工具说明改为单行可展开面板；移除 Office Tool Plus 的多余提示",
+          "en": "Tool cards now use table-style info rows (including links), download sources are labelled Server without link notes, multi-architecture tools gain a separate architecture step, usage steps and tool description use single-row expandable panels, and the extra Office Tool Plus note was removed"
+        }
+      },
+      {
+        "type": "fixed",
+        "text": {
           "cn": "Office 中文版本类型路由在静态导出时的异常；首页逐级选择回退重选后不自动滚动到下一步",
           "en": "Static export routes with Chinese Office edition names, and the home flow not scrolling to the next step after going back and changing a choice"
         }

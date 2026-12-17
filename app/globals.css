@@ -1376,55 +1376,96 @@ button:disabled {
   overflow-y: auto;
 }
 
-.tool-summary-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
+.tool-detail-card .meta-row {
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.6rem 1.25rem;
+  padding: 0.7rem 0;
+  font-size: 1rem;
+  line-height: 1.7rem;
 }
 
-.tool-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.22rem 0.7rem;
-  border-radius: 999px;
-  background: #f7f4ff;
-  color: var(--color-ink-600);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1.5rem;
+.tool-detail-card .meta-row dt {
+  font-size: 0.9375rem;
+  line-height: 1.7rem;
 }
 
-.tool-chip strong {
-  color: var(--color-amethyst-800);
-  font-weight: 700;
-}
-
-.tool-chip[data-status="low-frequency"] {
-  background: #fff7ed;
-  color: #b45309;
-}
-
-.tool-chip[data-status="discontinued"] {
-  background: #fff1f2;
-  color: #be123c;
-}
-
-.tool-external-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-amethyst-100);
+.tool-detail-card .meta-row dd {
+  font-size: 1rem;
+  line-height: 1.7rem;
 }
 
 .tool-download-wrap {
   margin-top: 1.15rem;
   padding-top: 1rem;
   border-top: 1px solid var(--color-amethyst-100);
+}
+
+/* 工具说明 / 使用步骤：像表格行一样单行展示，点击后展开内容 */
+.fold-panel {
+  overflow: hidden;
+  border: 1.5px solid #ebe5ff;
+  border-radius: 1rem;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fold-panel[open] {
+  border-color: #d4c9ff;
+  box-shadow: 0 10px 22px -20px rgb(59 44 190 / 0.45);
+}
+
+.fold-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  color: var(--color-amethyst-800);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fold-summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold-summary:hover {
+  background: #fbf9ff;
+}
+
+.fold-panel[open] .fold-summary {
+  border-bottom: 1px solid var(--color-amethyst-100);
+}
+
+.fold-title {
+  min-width: 0;
+}
+
+.fold-caret {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--color-amethyst-500);
+  transition: transform 0.15s ease;
+}
+
+.fold-panel[open] .fold-caret {
+  transform: rotate(180deg);
+}
+
+.fold-body {
+  padding: 1rem 1.15rem 1.1rem;
+  text-align: left;
+}
+
+.fold-body p {
+  margin: 0;
+  color: var(--color-ink-600);
+  font-size: 0.9375rem;
+  line-height: 1.8rem;
 }
 
 .tool-steps {
@@ -1743,21 +1784,6 @@ button:disabled {
   font-size: 0.8125rem;
 }
 
-.status-note {
-  color: var(--color-amethyst-400);
-  font-size: 0.875rem;
-  line-height: 1.7;
-}
-
-.status-note summary {
-  color: var(--color-amethyst-600);
-  font-weight: 600;
-  list-style: none;
-}
-
-.status-note summary::-webkit-details-marker {
-  display: none;
-}
 
 /* 页脚：整块主题色、250px 图案品牌区、重复 CTA 和三枚链接 */
 .footer-cta {

@@ -806,10 +806,6 @@
           "Activate Office according to your licence afterwards; Office Tool Plus does not bundle Office source files."
         ]
       },
-      "notes": {
-        "cn": "官方下载页的重定向链接始终指向最新 Runtime 版本；GitHub Releases 直链对应当前抓取到的具体版本。",
-        "en": "Redirect links on the official download page always point to the latest Runtime build; GitHub Releases links point to the exact fetched version."
-      },
       "tags": [
         "Office",
         "部署工具",

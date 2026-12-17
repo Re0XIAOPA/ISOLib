@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { ChevronRight, ExternalLink } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 import { localizedProduct } from "@/lib/data";
 import { getTool, getToolPublicData } from "@/lib/tools";
 import { familyText, localeHref, t, type Locale } from "@/lib/i18n";
 import type { Family, Product } from "@/lib/types";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
-import { ToolDownloadCard } from "@/components/tool-download-card";
+import { ToolDetailFlow } from "@/components/tool-detail-flow";
+
+const STATUS_TONE: Record<string, string> = {
+  active: "bg-emerald-50 text-emerald-700",
+  "low-frequency": "bg-amber-50 text-amber-700",
+  discontinued: "bg-rose-50 text-rose-700",
+};
 
 export function ToolProductView({
   locale,
@@ -25,7 +31,10 @@ export function ToolProductView({
   const subtitleParts = [local.vendor, familyMeta.label].filter(Boolean);
 
   const versionLabel = locale === "cn" ? "最新版本" : "Latest version";
+  const statusLabel = locale === "cn" ? "维护状态" : "Status";
+  const licenceLabel = locale === "cn" ? "许可" : "Licence";
   const publishedLabel = locale === "cn" ? "发布时间" : "Published";
+  const linksLabel = locale === "cn" ? "相关链接" : "Links";
   const downloadTitle = locale === "cn" ? "下载与使用" : "Download & usage";
   const stepsTitle = locale === "cn" ? "使用步骤" : "How to use";
   const aboutTitle = locale === "cn" ? "工具说明" : "About this tool";
@@ -59,6 +68,96 @@ export function ToolProductView({
     description: local.description,
     url: data.homepage || undefined,
   };
+
+  const info = (
+    <dl>
+      <div className="meta-row">
+        <dt>{versionLabel}</dt>
+        <dd className="font-semibold">{versionText || "—"}</dd>
+      </div>
+      <div className="meta-row">
+        <dt>{statusLabel}</dt>
+        <dd>
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.8125rem] font-semibold ${
+              STATUS_TONE[data.status] ?? "bg-amethyst-50 text-amethyst-700"
+            }`}
+          >
+            {data.statusLabel}
+          </span>
+        </dd>
+      </div>
+      {data.license ? (
+        <div className="meta-row">
+          <dt>{licenceLabel}</dt>
+          <dd>{data.license}</dd>
+        </div>
+      ) : null}
+      {data.publishedAt ? (
+        <div className="meta-row">
+          <dt>{publishedLabel}</dt>
+          <dd>{data.publishedAt}</dd>
+        </div>
+      ) : null}
+      {externalLinks.length ? (
+        <div className="meta-row">
+          <dt>{linksLabel}</dt>
+          <dd className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {externalLinks.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-amethyst-600 hover:underline"
+              >
+                {item.label}
+                <ExternalLink className="size-3.5" />
+              </a>
+            ))}
+          </dd>
+        </div>
+      ) : null}
+    </dl>
+  );
+
+  const after = (
+    <>
+      {data.steps.length ? (
+        <details className="fold-panel">
+          <summary className="fold-summary">
+            <span className="fold-title">{stepsTitle}</span>
+            <ChevronDown className="fold-caret" />
+          </summary>
+          <div className="fold-body">
+            <ol className="tool-steps">
+              {data.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      ) : null}
+
+      {data.notes ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.875rem] leading-6 text-amber-800">
+          {data.notes}
+        </p>
+      ) : null}
+
+      {local.description ? (
+        <details className="fold-panel">
+          <summary className="fold-summary">
+            <span className="fold-title">{aboutTitle}</span>
+            <ChevronDown className="fold-caret" />
+          </summary>
+          <div className="fold-body">
+            <p>{local.description}</p>
+          </div>
+        </details>
+      ) : null}
+    </>
+  );
 
   return (
     <>
@@ -98,79 +197,15 @@ export function ToolProductView({
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <section className="stage" aria-label={downloadTitle}>
-          <div className="flex justify-center">
-            <span className="step-num">1</span>
-          </div>
-          <h2 className="step-title">{downloadTitle}</h2>
-          <p className="step-hint">{hint}</p>
-
-          <div className="stage-body mx-auto w-full max-w-[720px] space-y-4">
-            <div className="download-card tool-detail-card">
-              <div className="tool-summary-chips">
-                {versionText ? (
-                  <span className="tool-chip">
-                    {versionLabel} <strong>{versionText}</strong>
-                  </span>
-                ) : null}
-                <span className="tool-chip" data-status={data.status}>
-                  {data.statusLabel}
-                </span>
-                {data.license ? <span className="tool-chip">{data.license}</span> : null}
-                {data.publishedAt ? (
-                  <span className="tool-chip">
-                    {publishedLabel} {data.publishedAt}
-                  </span>
-                ) : null}
-              </div>
-
-              {externalLinks.length ? (
-                <div className="tool-external-links">
-                  {externalLinks.map((item) => (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-amethyst-200 px-3.5 py-1.5 text-[0.8125rem] font-semibold text-amethyst-700 transition-colors hover:bg-amethyst-50"
-                    >
-                      {item.label}
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                  ))}
-                </div>
-              ) : null}
-
-              <div className="tool-download-wrap">
-                <ToolDownloadCard
-                  locale={locale}
-                  vaultToken={data.vaultToken}
-                  links={data.links}
-                />
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-amethyst-100 bg-white p-6">
-              <h3 className="text-[1.05rem] font-bold text-amethyst-800">{stepsTitle}</h3>
-              <ol className="tool-steps mt-3">
-                {data.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-
-            {data.notes ? (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[0.875rem] leading-6 text-amber-800">
-                {data.notes}
-              </p>
-            ) : null}
-
-            <details className="status-note">
-              <summary>{aboutTitle}</summary>
-              <p>{local.description}</p>
-            </details>
-          </div>
-        </section>
+        <ToolDetailFlow
+          locale={locale}
+          links={data.links}
+          vaultToken={data.vaultToken}
+          downloadTitle={downloadTitle}
+          hint={hint}
+          info={info}
+          after={after}
+        />
       </div>
     </>
   );
