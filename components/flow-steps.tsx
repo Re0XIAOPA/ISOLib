@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Download, RotateCcw, Shuffle } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, ExternalLink, RotateCcw, Shuffle } from "lucide-react";
 import { CopyButton } from "./copy-button";
 import { FamilyIcon } from "./family-icon";
 import { ProductMark } from "./product-icon";
 import flowConfigRaw from "@/data/site/flow.json";
-import { cn, smoothScrollTo, urlHost } from "@/lib/utils";
+import { cn, copyText, smoothScrollTo, urlHost } from "@/lib/utils";
 import { channelLabel, editionLabel, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
 import { loadMirrorRegistry, loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import type { VaultMirrorRegistry } from "@/lib/vault-shared";
@@ -15,9 +15,10 @@ export type FlowLink = {
   id: string;
   provider: string;
   providerName: string;
-  /** 网盘 / 镜像站 / 官方直链 / P2P（ED2K、BT），决定按钮下方写 “服务” 还是 “Server” */
-  kind: "pansite" | "mirror" | "official" | "p2p";
+  /** 网盘 / 镜像站 / 官方直链 / P2P（ED2K、BT）/ 原版索引，决定按钮下方文案与排序 */
+  kind: "pansite" | "mirror" | "official" | "p2p" | "index";
   linkType?: "share" | "direct" | "magnet" | "ed2k" | "torrent";
+  homepage?: string | null;
   accessCode: string | null;
   status: "active" | "dead" | "unchecked";
   requiresSignin: boolean;
@@ -264,17 +265,34 @@ function buildSources(
           ? link.providerName
           : link.kind === "p2p"
             ? `${link.providerName} · ${p2pLabel}`
-            : urlHost(link.url),
+            : link.kind === "index"
+              ? link.providerName
+              : urlHost(link.url),
       region:
         link.kind === "pansite"
           ? "drive"
           : link.kind === "p2p"
             ? "p2p"
-            : (site?.region ?? (link.kind === "official" ? "official" : "cn-cloud")),
-      priority: link.kind === "official" ? 0 : link.kind === "p2p" ? 4 : (site?.priority ?? 5),
+            : link.kind === "index"
+              ? "index"
+              : (site?.region ?? (link.kind === "official" ? "official" : "cn-cloud")),
+      priority:
+        link.kind === "official"
+          ? 0
+          : link.kind === "index"
+            ? 3
+            : link.kind === "p2p"
+              ? 4
+              : (site?.priority ?? 5),
     });
   }
-  const template = links.find((link) => link.kind !== "pansite" && /^https?:/i.test(link.url));
+  const template = links.find(
+    (link) =>
+      link.kind !== "pansite" &&
+      link.kind !== "index" &&
+      link.kind !== "p2p" &&
+      /^https?:/i.test(link.url),
+  );
   if (!template) return out.sort((a, b) => a.priority - b.priority);
   let pathname = "";
   try {
@@ -307,6 +325,8 @@ function buildSources(
 
 /** 拿 HEAD 请求测往返时间：每次进到下载步骤、每次打开面板都会重新测，不写死 */
 async function probeSource(source: Source): Promise<{ id: string; ms: number | null }> {
+  // 原版索引与 P2P 不做自动探测：避免对第三方索引站发起额外自动请求
+  if (source.kind === "index" || source.kind === "p2p") return { id: source.id, ms: null };
   if (typeof window === "undefined" || !/^https?:/i.test(source.url)) return { id: source.id, ms: null };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 2500);
@@ -353,6 +373,7 @@ function ServerPicker({
     official: string;
     drive: string;
     p2p: string;
+    index: string;
     all: string;
     more: string;
     measuring: string;
@@ -410,9 +431,11 @@ function ServerPicker({
       ? labels.drive
       : item.kind === "p2p"
         ? labels.p2p
-        : item.kind === "mirror"
-          ? labels.mirror
-          : labels.official;
+        : item.kind === "index"
+          ? labels.index
+          : item.kind === "mirror"
+            ? labels.mirror
+            : labels.official;
 
   const ranked = useMemo(() => {
     return sources
@@ -437,7 +460,7 @@ function ServerPicker({
       if (!keyword) return true;
       return [item.host, item.providerName].join(" ").toLowerCase().includes(keyword);
     });
-    const order = [...registry.regions.map((r) => r.id), "drive", "p2p", "official"];
+    const order = [...registry.regions.map((r) => r.id), "drive", "index", "p2p", "official"];
     return order
       .map((id) => ({
         id,
@@ -446,16 +469,18 @@ function ServerPicker({
             ? labels.drive
             : id === "p2p"
               ? labels.p2p
-              : id === "official"
-                ? labels.official
-                : (() => {
-                    const region = registry.regions.find((r) => r.id === id);
-                    return region ? region.cn : id;
-                  })(),
+              : id === "index"
+                ? labels.index
+                : id === "official"
+                  ? labels.official
+                  : (() => {
+                      const region = registry.regions.find((r) => r.id === id);
+                      return region ? region.cn : id;
+                    })(),
         items: list.filter((item) => item.region === id),
       }))
       .filter((group) => group.items.length);
-  }, [ranked, q, labels.drive, labels.official, labels.p2p, registry.regions]);
+  }, [ranked, q, labels.drive, labels.index, labels.official, labels.p2p, registry.regions]);
 
   const row = (item: Source, onSelect: () => void) => (
     <button
@@ -686,6 +711,7 @@ export function FlowSteps({
   const [chan, setChan] = useState<string | null>(null);
   const [osTab, setOsTab] = useState<"all" | "supported" | "discontinued">("all");
   const [linkId, setLinkId] = useState<string | null>(null);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
   const [msMap, setMsMap] = useState<Record<string, number | null>>({});
   const [probing, setProbing] = useState(false);
   const [probeTick, setProbeTick] = useState(0);
@@ -1006,6 +1032,23 @@ export function FlowSteps({
     preferredSource;
 
   const metaRows: { label: string; value: React.ReactNode }[] = [];
+  const activeIsP2P = Boolean(
+    activeSource && ["ed2k", "magnet", "torrent"].includes(activeSource.linkType ?? ""),
+  );
+  const handleActiveDownload = async () => {
+    if (!activeSource) return;
+    if (activeIsP2P) {
+      const ok = await copyText(activeSource.url);
+      if (ok) {
+        setCopiedLinkId(activeSource.id);
+        window.setTimeout(() => {
+          setCopiedLinkId((current) => (current === activeSource.id ? null : current));
+        }, 1600);
+      }
+      return;
+    }
+    openVaultUrl(activeSource.url);
+  };
   if (release) {
     metaRows.push(
       { label: dict.flow.step1, value: familyName },
@@ -1350,12 +1393,34 @@ export function FlowSteps({
                       <button
                         type="button"
                         className="dl-btn"
-                        onClick={() => openVaultUrl(activeSource.url)}
+                        onClick={() => void handleActiveDownload()}
                       >
-                        <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                        {activeIsP2P ? (
+                          copiedLinkId === activeSource.id ? (
+                            <Check className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                          ) : (
+                            <Copy className="size-[1.35rem] shrink-0" strokeWidth={2.5} />
+                          )
+                        ) : (
+                          <Download className="size-[1.35rem] shrink-0" strokeWidth={3} />
+                        )}
                         <span className="dl-file">
-                          {release.filename || (locale === "cn" ? "前往官方下载页" : "Open official download page")}
+                          {release.filename ||
+                            (activeSource.kind === "index"
+                              ? activeSource.providerName
+                              : locale === "cn"
+                                ? "前往官方下载页"
+                                : "Open official download page")}
                         </span>
+                        {activeIsP2P ? (
+                          <span className="shrink-0 text-[0.8125rem] font-semibold">
+                            {copiedLinkId === activeSource.id
+                              ? dict.release.copied
+                              : locale === "cn"
+                                ? "复制链接"
+                                : "Copy link"}
+                          </span>
+                        ) : null}
                       </button>
                     ) : (
                       <span className="dl-btn" data-dead="true">
@@ -1379,6 +1444,7 @@ export function FlowSteps({
                           official: locale === "cn" ? "官方" : "Official",
                           drive: locale === "cn" ? "网盘" : "Drive",
                           p2p: locale === "cn" ? "ED2K / BT" : "ED2K / BT",
+                          index: locale === "cn" ? "原版索引" : "Index",
                           all: locale === "cn" ? "全部镜像共 {n} 个" : "All {n} mirrors",
                           more: locale === "cn" ? "重新测速" : "Re-measure",
                           measuring: locale === "cn" ? "测速中…" : "Measuring…",
@@ -1403,6 +1469,17 @@ export function FlowSteps({
                       ) : null}
                       {activeSource.accessCode ? (
                         <span className="dl-src-note">· {dict.flow.accessCode(activeSource.accessCode)}</span>
+                      ) : null}
+                      {activeSource.homepage ? (
+                        <a
+                          href={activeSource.homepage}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 text-[0.8125rem] font-medium text-amethyst-600 hover:underline"
+                        >
+                          {locale === "cn" ? "来源官网" : "Source site"}
+                          <ExternalLink className="size-3" />
+                        </a>
                       ) : null}
                     </div>
                   ) : null}

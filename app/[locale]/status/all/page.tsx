@@ -3,6 +3,7 @@ import {
   formatBytes,
   formatDate,
   getProductReleases,
+  getProvider,
   getReleaseLinks,
   getReleaseVaultToken,
   localizedProduct,
@@ -86,15 +87,26 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
             : dictLocale.release.sha,
         href: localeHref(locale, releasePath(release)),
         vaultToken: getReleaseVaultToken(release.id),
-        links: getReleaseLinks(release.id).map((link) => ({
-          id: link.id,
-          provider: link.provider,
-          providerName: providerLabel(link.provider, locale),
-          linkType: link.link_type,
-          status: link.status,
-          accessCode: link.access_code,
-          signin: link.requires_signin,
-        })),
+        links: getReleaseLinks(release.id).map((link) => {
+          const provider = getProvider(link.provider);
+          const isP2P =
+            link.link_type === "ed2k" ||
+            link.link_type === "magnet" ||
+            link.link_type === "torrent";
+          return {
+            id: link.id,
+            provider: link.provider,
+            providerName: providerLabel(link.provider, locale),
+            homepage:
+              provider?.homepage || (link.provider === "official" ? product.official_url : null),
+            isP2P,
+            isIndex: !isP2P && link.provider === "itellyou",
+            linkType: link.link_type,
+            status: link.status,
+            accessCode: link.access_code,
+            signin: link.requires_signin,
+          };
+        }),
       })),
     };
   });

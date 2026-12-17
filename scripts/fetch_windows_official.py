@@ -763,6 +763,48 @@ def fetch_windows_edition(
 # ---------------------------------------------------------------------------
 
 
+# 微软评估中心页面不公布 Server 评估版 ISO 的 SHA-256；以下校验码由站长按
+# 「文件名 + 字节大小」逐条与第三方文件索引（rg-adguard）核对后手动登记，
+# 不来自 Microsoft 官方发布，刷新时只对匹配到的同名文件生效。
+SERVER_KNOWN_HASHES: dict[str, dict[str, str]] = {
+    "26100.32230.260111-0550.lt_release_svc_refresh_server_eval_x64fre_zh-cn.iso": {
+        "sha256": "855176cfb446a3561dc36e81110774e57fd2bb0fa6ccd8a14978662f9f47fd03",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "26100.32230.260111-0550.lt_release_svc_refresh_server_eval_x64fre_en-us.iso": {
+        "sha256": "7b052573ba7894c9924e3e87ba732ccd354d18cb75a883efa9b900ea125bfd51",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "20348.1787.230607-0640.fe_release_svc_refresh_server_eval_x64fre_zh-cn.iso": {
+        "sha256": "ced78fe5817f8ac3fcb2b741499ad26c66dba203a66499aec3953ebf93947cf6",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "server_eval_x64fre_en-us.iso": {
+        "sha256": "3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "17763.3650.221105-1748.rs5_release_svc_refresh_server_eval_x64fre_zh-cn.iso": {
+        "sha256": "007a95d8c621b76f9f1717cf5e5f3292514042e5dff246395e2719d79d6c4e4e",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "17763.3650.221105-1748.rs5_release_svc_refresh_server_eval_x64fre_en-us.iso": {
+        "sha256": "6dae072e7f78f4ccab74a45341de0d6e2d45c39be25f1f5920a2ab4f51d7bcbb",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "14393.0.161119-1705.rs1_refresh_server_eval_x64fre_zh-cn.iso": {
+        "sha256": "ab9daf316de7c1ff7eaf633cd587a6edfae1259303ce8f7510b43ab330799261",
+        "source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
+    },
+    "windows_server_2016_datacenter_eval_en-us_14393_refresh.iso": {
+        "sha256": "1ce702a578a3cb1ac3d14873980838590f06d5b7101c5daaccbac9d73f1fb50f",
+        "source": "rg-adguard 文件索引（同 build、同大小核对一致，非微软官方公布）",
+    },
+    "14393.0.161119-1705.rs1_refresh_server_eval_x64fre_en-us.iso": {
+        "sha256": "1ce702a578a3cb1ac3d14873980838590f06d5b7101c5daaccbac9d73f1fb50f",
+        "source": "rg-adguard 文件索引（同 build、同大小核对一致，非微软官方公布）",
+    },
+}
+
 SERVER_VERSIONS = [
     ("2025", "26100", "LTSC", "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025"),
     ("2022", "20348", "LTSC", "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022"),
@@ -827,6 +869,7 @@ def fetch_server_iso(args: argparse.Namespace, language_filter: list[str] | None
                 build_m = re.search(r"(?<!\d)(\d{5}\.\d{4,6})(?!\d)", filename)
                 build = build_m.group(1) if build_m else default_build
                 item_id = f"winserver-{version}-x64-{lang_code.lower()}"
+                known_hash = SERVER_KNOWN_HASHES.get(filename.lower())
                 items.append(
                     {
                         "id": item_id,
@@ -843,8 +886,8 @@ def fetch_server_iso(args: argparse.Namespace, language_filter: list[str] | None
                         "filename": filename,
                         "size_bytes": int(size) if size and str(size).isdigit() else None,
                         "url": final_url,
-                        "sha256": None,
-                        "sha256_source": None,
+                        "sha256": known_hash["sha256"] if known_hash else None,
+                        "sha256_source": known_hash["source"] if known_hash else None,
                         "signature": "static",
                         "expires_at": None,
                         "fetched_at": now,
@@ -853,7 +896,7 @@ def fetch_server_iso(args: argparse.Namespace, language_filter: list[str] | None
                     }
                 )
                 count += 1
-                print(f"  [{count}] {lang_code} {filename} size={size}")
+                print(f"  [{count}] {lang_code} {filename} size={size} sha256={'known' if known_hash else 'missing'}")
             except Exception as exc:  # noqa: BLE001
                 failed += 1
                 print(f"  [FAIL] {aria}: {exc}")

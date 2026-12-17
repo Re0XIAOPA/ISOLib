@@ -1001,6 +1001,48 @@ button:disabled {
   transform: scale(0.96);
 }
 
+.source-download-btn.is-file {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  padding-inline: 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.status-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid #e6deff;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-amethyst-600);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.status-toggle-btn:hover {
+  border-color: #cbbfff;
+  background: #f7f4ff;
+}
+
+@media (max-width: 640px) {
+  .source-row {
+    flex-wrap: wrap;
+  }
+
+  .source-download-btn.is-file {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (min-width: 768px) {
   .source-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));

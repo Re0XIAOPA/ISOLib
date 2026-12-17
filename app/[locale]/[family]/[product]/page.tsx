@@ -10,13 +10,14 @@ import {
   productPath,
   products,
   releasePath,
+  releaseVersionPath,
+  routeSlug,
 } from "@/lib/data";
 import { familyText, isLocale, languageLabel, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
-import { ProductFlow } from "@/components/product-flow";
 import { absoluteUrl } from "@/lib/utils";
-import type { Family } from "@/lib/types";
+import type { Family, SupportStatus } from "@/lib/types";
 
 export const dynamicParams = false;
 
@@ -56,6 +57,19 @@ export async function generateMetadata({
   };
 }
 
+type VersionGroup = {
+  key: string;
+  version: string;
+  build: string;
+  codename: string | null;
+  eol: string | null;
+  latest: boolean;
+  supportStatus: SupportStatus;
+  href: string;
+  count: number;
+  archs: string[];
+};
+
 export default async function ProductPage({
   params,
 }: {
@@ -71,7 +85,7 @@ export default async function ProductPage({
   const familyMeta = familyText[locale][product.family as Family];
   const releaseList = getProductReleases(slug);
   const others = getProductsByFamily(product.family).filter((p) => p.slug !== slug);
-  const versionCount = new Set(releaseList.map((r) => `${r.version}::${r.build}`)).size;
+  const versionCount = new Set(releaseList.map((r) => routeSlug(r.version))).size;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -86,41 +100,45 @@ export default async function ProductPage({
     })),
   };
 
-  // 同一版本的多语言 / 多架构 / 多版本类型合并为一个分步选择组
-  const flowGroups = Array.from(
+  const groups: VersionGroup[] = Array.from(
     releaseList
       .reduce((map, release) => {
-        const key = `${release.version}::${release.build}`;
-        const group = map.get(key) ?? [];
-        group.push(release);
-        map.set(key, group);
+        const key = routeSlug(release.version);
+        const list = map.get(key);
+        if (list) {
+          list.push(release);
+        } else {
+          map.set(key, [release]);
+        }
         return map;
       }, new Map<string, typeof releaseList>())
       .entries(),
   ).map(([key, items]) => {
-      const lead = items[0];
-      return {
-        key,
-        version: lead.version,
-        codename: lead.codename ?? null,
-        channel: lead.channel,
-        eol: lead.eol,
-        latest: items.some((item) => item.latest),
-        supportStatus: lead.support_status,
-        releases: items.map((release) => ({
-          id: release.id,
-          version: release.version,
-          edition: release.edition,
-          arch: release.arch,
-          language: release.language,
-          languageName: languageLabel(locale, release.language, release.language_name),
-          eol: release.eol,
-          latest: Boolean(release.latest),
-          supportStatus: release.support_status,
-          href: localeHref(locale, releasePath(release)),
-        })),
-      };
-    });
+    const lead = items[0];
+    const archs = Array.from(new Set(items.map((item) => item.arch)));
+    return {
+      key,
+      version: lead.version,
+      build: lead.build,
+      codename: lead.codename ?? null,
+      eol: lead.eol,
+      latest: items.some((item) => item.latest),
+      supportStatus: lead.support_status,
+      href: localeHref(locale, releaseVersionPath(lead)),
+      count: items.length,
+      archs,
+    };
+  });
+
+  const supported = groups.filter((group) => group.supportStatus === "supported");
+  const discontinued = groups.filter((group) => group.supportStatus === "discontinued");
+  const visibleSections =
+    supported.length && discontinued.length
+      ? [
+          { title: dict.product.supportedGroup(supported.length), items: supported },
+          { title: dict.product.stoppedGroup(discontinued.length), items: discontinued },
+        ]
+      : [{ title: "", items: groups }];
 
   return (
     <>
@@ -149,17 +167,66 @@ export default async function ProductPage({
             {dict.common.home}
           </Link>
           <ChevronRight className="size-3" />
-          <Link
-            href={localeHref(locale, product.family)}
-            className="hover:text-amethyst-500"
-          >
+          <Link href={localeHref(locale, product.family)} className="hover:text-amethyst-500">
             {familyMeta.label}
           </Link>
           <ChevronRight className="size-3" />
           <span className="text-ink-600">{local.name}</span>
         </nav>
 
-        <ProductFlow locale={locale} family={product.family} groups={flowGroups} />
+        <section className="stage" aria-label={dict.flow.step3}>
+          <div className="flex justify-center">
+            <span className="step-num">1</span>
+          </div>
+          <h2 className="step-title">{dict.flow.step3}</h2>
+          <p className="step-hint">
+            {locale === "cn"
+              ? "先选版本，下一页继续选择版本类型、语言与架构"
+              : "Pick a version, then continue to edition, language and architecture on the next pages"}
+          </p>
+
+          <div className="stage-body mx-auto w-full max-w-[576px] space-y-6">
+            {visibleSections.map((section) => (
+              <div key={section.title || "all"}>
+                {section.title ? (
+                  <p className="mb-3 text-center text-[0.8125rem] font-semibold tracking-wide text-ink-400">
+                    {section.title}
+                  </p>
+                ) : null}
+                <div className="space-y-3">
+                  {section.items.map((group) => {
+                    const sub = [
+                      group.codename,
+                      group.eol ? `${locale === "cn" ? "支持至" : "Supported until"} ${group.eol}` : "",
+                      `${dict.product.count(group.count)} · ${group.archs.join(" / ")}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
+                    return (
+                      <Link
+                        key={group.key}
+                        href={group.href}
+                        className="option-pill option-pill-stacked"
+                      >
+                        <span className="option-radio" />
+                        <span className="option-main">
+                          <span className="option-title font-bold">
+                            {versionLabel(locale, group.version)}
+                          </span>
+                          {sub ? <span className="option-sub">{sub}</span> : null}
+                        </span>
+                        {group.latest ? <span className="badge-latest">{dict.flow.latest}</span> : null}
+                        <span className="inline-flex shrink-0 items-center justify-center text-amethyst-400">
+                          <ChevronRight className="size-5" />
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
 
         <div className="container-narrow pt-10">
           <div className="rounded-xl bg-amethyst-50/70 px-6 py-5 text-[1rem] leading-8 text-ink-600">

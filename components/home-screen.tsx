@@ -79,17 +79,30 @@ export function HomeScreen({ locale }: { locale: Locale }) {
         releaseDate: release.release_date,
         href: localeHref(locale, releasePath(release)),
         vaultToken: getReleaseVaultToken(release.id),
-        links: getReleaseLinks(release.id).map((link) => ({
-          id: link.id,
-          provider: link.provider,
-          providerName: providerLabel(link.provider, locale),
-          kind: getProvider(link.provider)?.kind ?? "official",
-          linkType: link.link_type,
-          accessCode: link.access_code,
-          status: link.status,
-          requiresSignin: link.requires_signin,
-          note: link.note ?? "",
-        })),
+        links: getReleaseLinks(release.id).map((link) => {
+          const provider = getProvider(link.provider);
+          const isP2P = ["ed2k", "magnet", "torrent"].includes(link.link_type);
+          const kind = (
+            isP2P
+              ? "p2p"
+              : link.provider === "itellyou"
+                ? "index"
+                : (provider?.kind ?? "official")
+          ) as "pansite" | "mirror" | "official" | "p2p" | "index";
+          return {
+            id: link.id,
+            provider: link.provider,
+            providerName: providerLabel(link.provider, locale),
+            kind,
+            linkType: link.link_type,
+            homepage:
+              provider?.homepage || (link.provider === "official" ? product.official_url : null),
+            accessCode: link.access_code,
+            status: link.status,
+            requiresSignin: link.requires_signin,
+            note: link.note ?? "",
+          };
+        }),
       })),
     };
   });

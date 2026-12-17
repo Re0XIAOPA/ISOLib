@@ -1,5 +1,15 @@
 import type { MetadataRoute } from "next";
-import { families, familyPath, products, productPath, releasePath, releases } from "@/lib/data";
+import {
+  families,
+  familyPath,
+  products,
+  productPath,
+  releaseEditionPath,
+  releaseLanguagePath,
+  releasePath,
+  releases,
+  releaseVersionPath,
+} from "@/lib/data";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -64,6 +74,45 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.8,
         alternates: alternates(path),
       });
+    }
+
+    const seenVersion = new Set<string>();
+    const seenEdition = new Set<string>();
+    const seenLanguage = new Set<string>();
+    for (const release of releases) {
+      const versionPath = releaseVersionPath(release);
+      if (!seenVersion.has(versionPath)) {
+        seenVersion.add(versionPath);
+        entries.push({
+          url: url(locale, versionPath),
+          lastModified: updated,
+          changeFrequency: "weekly",
+          priority: 0.7,
+          alternates: alternates(versionPath),
+        });
+      }
+      const editionPath = releaseEditionPath(release);
+      if (!seenEdition.has(editionPath)) {
+        seenEdition.add(editionPath);
+        entries.push({
+          url: url(locale, editionPath),
+          lastModified: updated,
+          changeFrequency: "weekly",
+          priority: 0.65,
+          alternates: alternates(editionPath),
+        });
+      }
+      const languagePath = releaseLanguagePath(release);
+      if (!seenLanguage.has(languagePath)) {
+        seenLanguage.add(languagePath);
+        entries.push({
+          url: url(locale, languagePath),
+          lastModified: updated,
+          changeFrequency: "weekly",
+          priority: 0.6,
+          alternates: alternates(languagePath),
+        });
+      }
     }
 
     for (const release of releases) {

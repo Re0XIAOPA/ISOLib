@@ -135,7 +135,9 @@ def check_p2p(url: str, link_type: str) -> tuple[str, str] | None:
     return None
 
 
-def check_url(url: str, kind: str, link_type: str = "direct") -> tuple[str, str]:
+def check_url(
+    url: str, kind: str, link_type: str = "direct", provider_id: str = ""
+) -> tuple[str, str]:
     """返回 (status, message)。status 为 active / dead / unchecked。
 
     安全检查：
@@ -143,10 +145,16 @@ def check_url(url: str, kind: str, link_type: str = "direct") -> tuple[str, str]
       绝不做全量 GET，避免把几 GB 镜像下载下来、也避免被镜像站当成盗刷。
     - share（网盘分享页）用 stream 读取前 64KB 文本，命中失效提示才判 dead。
     - ed2k / magnet 只做协议结构校验，不发任何网络请求。
+    - iTellYou（provider=itellyou 或链接域名含 itellyou.cn）绝不自动访问：
+      其站规禁止脚本抓取，手动登记的原版索引入口只做 URL 格式检查。
     """
     p2p = check_p2p(url, link_type)
     if p2p is not None:
         return p2p
+    if provider_id == "itellyou" or "itellyou.cn" in url.lower():
+        if not url.lower().startswith(("http://", "https://")):
+            return "dead", "iTellYou 索引入口必须是 http(s) 页面地址"
+        return "active", "手动登记的 iTellYou 入口（脚本不访问第三方站点）"
 
     headers = {"User-Agent": UA, "Accept-Language": "zh-CN,zh;q=0.9"}
     # 轻微节流：避免并发请求过于密集被镜像站判定为盗刷
@@ -254,7 +262,7 @@ def main() -> int:
         )
         manual_entries = [entry for entry in manual_entries if isinstance(entry, dict)]
 
-    tasks: list[tuple[str, str, dict, str, str]] = []  # key, id, dict, kind, link_type
+    tasks: list[tuple[str, str, dict, str, str, str]] = []  # key, id, dict, kind, link_type, provider_id
     skipped = 0
 
     for path, doc in zip(version_files, docs):
@@ -273,7 +281,9 @@ def main() -> int:
                 kind = provider.get("kind", "pansite")
                 link_type = link.get("link_type", "direct")
                 key = f"catalog:{link.get('id')}"
-                tasks.append((key, str(link.get("id")), link, kind, link_type))
+                tasks.append(
+                    (key, str(link.get("id")), link, kind, link_type, str(link.get("provider") or ""))
+                )
 
     for index, entry in enumerate(manual_entries):
         url = str(entry.get("url") or "").strip()
@@ -290,7 +300,9 @@ def main() -> int:
         kind = provider.get("kind", "pansite")
         link_type = entry.get("link_type", "share")
         key = f"manual:{index}"
-        tasks.append((key, f"manual-{index + 1}", entry, kind, link_type))
+        tasks.append(
+            (key, f"manual-{index + 1}", entry, kind, link_type, str(entry.get("provider") or ""))
+        )
 
     print(f"待检查 {len(tasks)} 条，跳过 {skipped} 条（{args.max_age} 天内已检查）")
 
@@ -304,8 +316,9 @@ def main() -> int:
                 str(link.get("url") or ""),
                 kind,
                 link_type,
+                provider_id,
             ): (key, display_id, link)
-            for key, display_id, link, kind, link_type in tasks
+            for key, display_id, link, kind, link_type, provider_id in tasks
         }
 
         for future in as_completed(futures):

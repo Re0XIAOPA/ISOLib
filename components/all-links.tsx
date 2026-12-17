@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Check, ChevronDown, Copy, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
+import { cn, copyText } from "@/lib/utils";
 import { editionLabel, t, type Locale } from "@/lib/i18n";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import { ProductMark } from "./product-icon";
@@ -12,6 +12,9 @@ export type AllLink = {
   id: string;
   provider: string;
   providerName: string;
+  homepage?: string | null;
+  isP2P?: boolean;
+  isIndex?: boolean;
   status: "active" | "unchecked" | "dead";
   linkType?: string;
   accessCode?: string | null;
@@ -49,6 +52,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [vaults, setVaults] = useState<Record<string, Record<string, string>>>({});
   const [failed, setFailed] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const visible = selected === "README" ? [] : groups.filter((group) => group.slug === selected);
 
@@ -64,10 +68,22 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
     }
   };
 
-  const openLink = async (release: AllRelease, linkId: string) => {
+  const openLink = async (release: AllRelease, link: AllLink) => {
     const map = vaults[release.id] ?? (await ensureVault(release));
-    const url = map?.[linkId];
-    if (url) openVaultUrl(url);
+    const url = map?.[link.id];
+    if (!url) return;
+    // ED2K / BT 复制而不是打开；原版索引与其它来源仍直接打开（iTellYou 为外链）
+    if (link.isP2P) {
+      const ok = await copyText(url);
+      if (ok) {
+        setCopiedId(link.id);
+        window.setTimeout(() => {
+          setCopiedId((current) => (current === link.id ? null : current));
+        }, 1600);
+      }
+      return;
+    }
+    openVaultUrl(url);
   };
 
   const toggleOpen = (id: string) => {
@@ -193,32 +209,65 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                 {expanded ? (
                   <div className="border-t border-amethyst-100 px-4 pb-5 pt-4 sm:px-5">
                     <div className="flex flex-wrap gap-2">
-                      {release.links.map((link) => (
-                        <button
-                          key={link.id}
-                          type="button"
-                          onClick={() => void openLink(release, link.id)}
-                          className={cn(
-                            "inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
-                            link.status === "active"
-                              ? "bg-amethyst-600 text-white"
-                              : link.status === "unchecked"
-                                ? "border border-amethyst-200 bg-amethyst-50 text-amethyst-700"
-                                : "bg-rose-50 text-rose-700",
-                          )}
-                        >
-                          <Download className="size-3.5" />
-                          {link.providerName}
-                          {link.linkType === "ed2k"
-                            ? " · ED2K"
-                            : link.linkType === "magnet"
-                              ? " · BT 磁力"
-                              : link.linkType === "torrent"
-                                ? " · BT 种子"
-                                : ""}
-                          {link.signin ? <KeyRound className="size-3 opacity-80" /> : null}
-                        </button>
-                      ))}
+                      {release.links.map((link) => {
+                        const copied = copiedId === link.id;
+                        return (
+                          <span key={link.id} className="inline-flex min-w-0 max-w-full items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => void openLink(release, link)}
+                              title={link.isIndex ? release.filename : undefined}
+                              className={cn(
+                                "inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
+                                link.status === "active"
+                                  ? "bg-amethyst-600 text-white"
+                                  : link.status === "unchecked"
+                                    ? "border border-amethyst-200 bg-amethyst-50 text-amethyst-700"
+                                    : "bg-rose-50 text-rose-700",
+                              )}
+                            >
+                              {link.isP2P ? (
+                                copied ? (
+                                  <Check className="size-3.5 shrink-0" />
+                                ) : (
+                                  <Copy className="size-3.5 shrink-0" />
+                                )
+                              ) : (
+                                <Download className="size-3.5 shrink-0" />
+                              )}
+                              <span className="min-w-0 truncate">
+                                {link.isP2P && copied
+                                  ? locale === "cn"
+                                    ? "已复制链接"
+                                    : "Link copied"
+                                  : link.isIndex
+                                    ? release.filename || link.providerName
+                                    : link.providerName}
+                                {!link.isIndex && link.linkType === "ed2k"
+                                  ? " · ED2K"
+                                  : !link.isIndex && link.linkType === "magnet"
+                                    ? " · BT 磁力"
+                                    : !link.isIndex && link.linkType === "torrent"
+                                      ? " · BT 种子"
+                                      : ""}
+                              </span>
+                              {link.signin ? <KeyRound className="size-3 shrink-0 opacity-80" /> : null}
+                            </button>
+                            {link.homepage ? (
+                              <a
+                                href={link.homepage}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={link.providerName}
+                                title={link.providerName}
+                                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-ink-400 transition-colors hover:bg-amethyst-50 hover:text-amethyst-600"
+                              >
+                                <ExternalLink className="size-3.5" />
+                              </a>
+                            ) : null}
+                          </span>
+                        );
+                      })}
                       {release.links.length === 0 ? (
                         <span className="text-[0.8125rem] text-ink-400">{dict.status.noLinks}</span>
                       ) : null}

@@ -8,12 +8,16 @@ import {
   formatDate,
   getProduct,
   getProductReleases,
+  getProvider,
   getReleaseLinks,
   getReleaseVaultToken,
   localizedProduct,
   providerLabel,
+  releaseEditionPath,
+  releaseLanguagePath,
   releasePath,
   releaseRoute,
+  releaseVersionPath,
   releases,
 } from "@/lib/data";
 import { editionLabel, familyText, isLocale, languageLabel, localeHref, statusNames, t, versionLabel, type Locale } from "@/lib/i18n";
@@ -103,30 +107,28 @@ export default async function ReleasePage({
 
   const local = localizedProduct(product, locale);
   const allLinks = getReleaseLinks(release.id);
+  const toSourceLink = (link: (typeof allLinks)[number]): ReleaseSourceLink => {
+    const provider = getProvider(link.provider);
+    return {
+      id: link.id,
+      provider: link.provider,
+      providerName: providerLabel(link.provider, locale),
+      providerKind: provider?.kind ?? "official",
+      homepage:
+        provider?.homepage || (link.provider === "official" ? product.official_url : null),
+      linkType: link.link_type,
+      status: link.status,
+      requiresSignin: link.requires_signin,
+      note: link.note,
+      accessCode: link.access_code,
+    };
+  };
   const directLinks: ReleaseSourceLink[] = allLinks
     .filter((link) => !link.requires_signin)
-    .map((link) => ({
-      id: link.id,
-      provider: link.provider,
-      providerName: providerLabel(link.provider, locale),
-      linkType: link.link_type,
-      status: link.status,
-      requiresSignin: link.requires_signin,
-      note: link.note,
-      accessCode: link.access_code,
-    }));
+    .map(toSourceLink);
   const signinLinks: ReleaseSourceLink[] = allLinks
     .filter((link) => link.requires_signin)
-    .map((link) => ({
-      id: link.id,
-      provider: link.provider,
-      providerName: providerLabel(link.provider, locale),
-      linkType: link.link_type,
-      status: link.status,
-      requiresSignin: link.requires_signin,
-      note: link.note,
-      accessCode: link.access_code,
-    }));
+    .map(toSourceLink);
   const vaultToken = getReleaseVaultToken(release.id);
   const others = getProductReleases(product.slug).filter((r) => r.id !== release.id);
   // 同一版本 / 版本类型 / 架构下的所有语言入口：语言只影响页面文字，不应影响可选下载语言
@@ -234,7 +236,28 @@ export default async function ReleasePage({
             {local.name}
           </Link>
           <ChevronRight className="size-3" />
-          <span className="text-ink-600">{versionLabel(locale, release.version)}</span>
+          <Link
+            href={localeHref(locale, releaseVersionPath(release))}
+            className="hover:text-amethyst-500"
+          >
+            {versionLabel(locale, release.version)}
+          </Link>
+          <ChevronRight className="size-3" />
+          <Link
+            href={localeHref(locale, releaseEditionPath(release))}
+            className="hover:text-amethyst-500"
+          >
+            {editionLabel(locale, release.edition)}
+          </Link>
+          <ChevronRight className="size-3" />
+          <Link
+            href={localeHref(locale, releaseLanguagePath(release))}
+            className="hover:text-amethyst-500"
+          >
+            {languageLabel(locale, release.language, release.language_name)}
+          </Link>
+          <ChevronRight className="size-3" />
+          <span className="text-ink-600">{release.arch}</span>
         </nav>
 
         {languageChoices.length > 1 ? (
@@ -353,6 +376,7 @@ export default async function ReleasePage({
           <ReleaseSources
             locale={locale}
             vaultToken={vaultToken}
+            filename={release.filename || displayFilename}
             directLinks={directLinks}
             signinLinks={signinLinks}
           />

@@ -314,6 +314,7 @@ type OfficialWindowsItem = {
   size_bytes?: number | null;
   url: string;
   sha256?: string | null;
+  sha256_source?: string | null;
   signature?: string | null;
   expires_at?: number | null;
   fetched_at?: number | null;
@@ -383,7 +384,9 @@ if (statSync(officialPath, { throwIfNoEntry: false })) {
       official_url: item.fallback_url ?? product.official_url,
       notes:
         item.signature === "static"
-          ? "微软官方评估版 ISO 静态直链；微软未公布该镜像的 SHA256"
+          ? item.sha256
+            ? `微软官方评估版 ISO 静态直链；微软评估中心未公布官方 SHA-256，校验码为站长按文件名与大小核对后登记（${item.sha256_source ?? "第三方文件索引"}），下载后请结合微软数字签名复核`
+            : "微软官方评估版 ISO 静态直链；微软未公布该镜像的 SHA256"
           : "微软官方 24h 签名直链；过期后请前往官方下载页重新获取",
       links: [],
     });
@@ -924,6 +927,56 @@ export function releaseRoute(release: Release): ReleaseRoute {
 export function releasePath(release: Release): string {
   const r = releaseRoute(release);
   return [r.family, r.product, r.version, r.edition, r.language, r.arch].join("/");
+}
+
+/** 产品页逐级路径：版本 → 版本类型 → 语言 → 架构 → 详情，与面包屑一一对应 */
+export function releaseVersionPath(release: Release): string {
+  const r = releaseRoute(release);
+  return [r.family, r.product, r.version].join("/");
+}
+
+export function releaseEditionPath(release: Release): string {
+  const r = releaseRoute(release);
+  return [r.family, r.product, r.version, r.edition].join("/");
+}
+
+export function releaseLanguagePath(release: Release): string {
+  const r = releaseRoute(release);
+  return [r.family, r.product, r.version, r.edition, r.language].join("/");
+}
+
+function productVersionReleases(productSlug: string, version: string): Release[] {
+  const key = safeDecodeSegment(version).toLowerCase();
+  return releases.filter(
+    (release) => release.product_slug === productSlug && routeSlug(release.version) === key,
+  );
+}
+
+export function findReleasesByVersionRoute(productSlug: string, version: string): Release[] {
+  return productVersionReleases(productSlug, version);
+}
+
+export function findReleasesByEditionRoute(
+  productSlug: string,
+  version: string,
+  edition: string,
+): Release[] {
+  const key = safeDecodeSegment(edition).toLowerCase();
+  return productVersionReleases(productSlug, version).filter(
+    (release) => routeSlug(release.edition) === key,
+  );
+}
+
+export function findReleasesByLanguageRoute(
+  productSlug: string,
+  version: string,
+  edition: string,
+  language: string,
+): Release[] {
+  const key = safeDecodeSegment(language).toLowerCase();
+  return findReleasesByEditionRoute(productSlug, version, edition).filter(
+    (release) => release.language.toLowerCase() === key,
+  );
 }
 
 export function productPath(slug: string): string {

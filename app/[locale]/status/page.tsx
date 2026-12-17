@@ -1,21 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import {
   getLinkSummary,
   getProduct,
+  getProductReleases,
+  getProvider,
   getRelease,
   lastCheckedAt,
   links,
   localizedProduct,
-  productPath,
-  providers,
+  products,
   providerLabel,
+  providers,
   releasePath,
   shaAudit,
 } from "@/lib/data";
-import { isLocale, localeHref, t, type Locale } from "@/lib/i18n";
+import {
+  editionLabel,
+  isLocale,
+  languageLabel,
+  localeHref,
+  t,
+  versionLabel,
+  type Locale,
+} from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
 import { ProviderBadge } from "@/components/provider-icon";
+import {
+  ExpandableList,
+  StatusTables,
+  type StatusTableRow,
+  type StatusTableSection,
+} from "@/components/status-tables";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -44,7 +61,26 @@ export async function generateMetadata({
   };
 }
 
-const stamp = (value?: string | null) => (value ? value.replace("T", " ").slice(0, 16) : "—");
+const stamp = (value?: string | null) => (value ? value.replace("T", " ").slice(0, 16) : "");
+
+const isP2PLinkType = (type: string) => type === "ed2k" || type === "magnet" || type === "torrent";
+
+type LinkItem = (typeof links)[number];
+
+function statsOf(items: LinkItem[]) {
+  return {
+    active: items.filter((l) => l.status === "active").length,
+    unchecked: items.filter((l) => l.status === "unchecked").length,
+    dead: items.filter((l) => l.status === "dead").length,
+    latest: stamp(
+      items
+        .map((l) => l.last_checked_at)
+        .filter((d): d is string => Boolean(d))
+        .sort()
+        .pop(),
+    ),
+  };
+}
 
 export default async function StatusPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -54,47 +90,124 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
   const checked = lastCheckedAt();
   const audit = shaAudit();
 
-  const providerRows = providers.map((provider) => {
-    const items = links.filter((l) => l.provider === provider.id);
-    return {
-      id: provider.id,
-      kind: provider.kind,
-      name: providerLabel(provider.id, locale),
-      active: items.filter((l) => l.status === "active").length,
-      unchecked: items.filter((l) => l.status === "unchecked").length,
-      dead: items.filter((l) => l.status === "dead").length,
-      latest: items
-        .map((l) => l.last_checked_at)
-        .filter((d): d is string => Boolean(d))
-        .sort()
-        .pop(),
-    };
-  });
+  // 1 · 官方直链：按产品拆行，名称跳转到该产品官网下载页（微软 / 各 Linux 发行版）
+  const officialRows: StatusTableRow[] = products
+    .map((product) => {
+      const releaseIds = new Set(getProductReleases(product.slug).map((r) => r.id));
+      const items = links.filter(
+        (l) => l.provider === "official" && releaseIds.has(l.release_id),
+      );
+      if (!items.length) return null;
+      return {
+        id: `official-${product.slug}`,
+        name: localizedProduct(product, locale).name,
+        href: product.official_url,
+        ...statsOf(items),
+      };
+    })
+    .filter((row): row is StatusTableRow => Boolean(row));
 
-  const providerTables = [
+  // 2 · 镜像站
+  const mirrorRows: StatusTableRow[] = providers
+    .filter((provider) => provider.kind === "mirror")
+    .map((provider) => ({
+      id: provider.id,
+      name: providerLabel(provider.id, locale),
+      href: provider.homepage,
+      ...statsOf(links.filter((l) => l.provider === provider.id)),
+    }));
+
+  // 3 · 云盘 / 网盘
+  const cloudRows: StatusTableRow[] = providers
+    .filter((provider) => provider.kind === "pansite")
+    .map((provider) => ({
+      id: provider.id,
+      name: providerLabel(provider.id, locale),
+      href: provider.homepage,
+      ...statsOf(links.filter((l) => l.provider === provider.id)),
+    }));
+
+  // 4 · iTellYou 原版索引：只统计索引页入口（非 P2P 直链），不自动抓取
+  const indexProvider = getProvider("itellyou");
+  const indexRows: StatusTableRow[] = indexProvider
+    ? [
+        {
+          id: "itellyou-index",
+          name: providerLabel("itellyou", locale),
+          href: indexProvider.homepage,
+          ...statsOf(
+            links.filter(
+              (l) => l.provider === "itellyou" && !isP2PLinkType(l.link_type),
+            ),
+          ),
+        },
+      ]
+    : [];
+
+  // 5 · P2P 来源（ED2K / BT）：按实际登记了 P2P 链接的来源行展示
+  const p2pLinks = links.filter((l) => isP2PLinkType(l.link_type));
+  const p2pRows: StatusTableRow[] = Array.from(new Set(p2pLinks.map((l) => l.provider))).map(
+    (providerId) => ({
+      id: `p2p-${providerId}`,
+      name: providerLabel(providerId, locale),
+      href: getProvider(providerId)?.homepage ?? "",
+      ...statsOf(p2pLinks.filter((l) => l.provider === providerId)),
+    }),
+  );
+
+  const sections: StatusTableSection[] = [
+    {
+      key: "official",
+      title: locale === "cn" ? "官方直链" : "Official direct links",
+      note:
+        locale === "cn"
+          ? "按产品列出微软与各 Linux 发行版官方下载入口，仅保留厂商当前提供的版本；点击名称前往对应官网下载页。"
+          : "Official download entries from Microsoft and each Linux distribution, kept only for the vendor's current release; click a name to open its official page.",
+      rows: officialRows,
+    },
     {
       key: "mirrors",
       title: dict.status.mirrorTitle,
       note: dict.status.mirrorNote,
-      rows: providerRows.filter((row) => row.kind === "mirror" || row.kind === "official"),
+      rows: mirrorRows,
+    },
+    {
+      key: "cloud",
+      title: dict.status.cloudTitle,
+      note: dict.status.cloudNote,
+      rows: cloudRows,
+    },
+    {
+      key: "index",
+      title: locale === "cn" ? "iTellYou 原版索引" : "iTellYou original index",
+      note:
+        locale === "cn"
+          ? "由站长手动登记指向 iTellYou 官网的索引页入口；本站不抓取、不搬运其 ED2K / BT 链接，点击名称前往 iTellYou 官网。"
+          : "Index pages manually registered by the site owner, pointing to iTellYou. No scraping or rehosting of its ED2K / BT links; click a name to open iTellYou.",
+      rows: indexRows,
     },
     {
       key: "p2p",
       title: locale === "cn" ? "P2P 来源（ED2K / BT）" : "P2P sources (ED2K / BT)",
       note:
         locale === "cn"
-          ? "ED2K 与磁力链接无法通过 HTTP 探测真实做种情况；巡检只校验协议格式、文件大小与哈希字段是否合法。"
-          : "ED2K and magnet availability cannot be probed over HTTP; the check validates protocol syntax, size and hash fields only.",
-      rows: providerRows.filter((row) => row.kind === "p2p"),
-    },
-    {
-      key: "cloud",
-      title: dict.status.cloudTitle,
-      note: dict.status.cloudNote,
-      rows: providerRows.filter((row) => row.kind === "pansite"),
+          ? "ED2K 与磁力链接无法通过 HTTP 探测真实做种情况；巡检只校验协议格式、文件大小与哈希字段是否合法，详情页中为复制链接按钮。"
+          : "ED2K and magnet availability cannot be probed over HTTP; the check validates protocol syntax, size and hash fields only. Detail pages offer a copy-link button.",
+      rows: p2pRows,
     },
   ];
 
+  // 待补校验码：逐条镜像列出，点击进入对应详情页
+  const missingList = products.flatMap((product) =>
+    getProductReleases(product.slug)
+      .filter((release) => !release.sha256 && !release.sha512)
+      .map((release) => ({
+        release,
+        productName: localizedProduct(product, locale).name,
+      })),
+  );
+
+  // 不可访问链接：写清产品 / 版本 / 版本类型 / 语言 / 架构 / 文件名 / 来源
   const deadList = links
     .filter((l) => l.status === "dead")
     .map((link) => {
@@ -103,7 +216,16 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
       const name = product ? localizedProduct(product, locale).name : "";
       return {
         link,
-        title: `${name} ${release?.version ?? ""}`.trim(),
+        release,
+        title: release ? `${name} ${versionLabel(locale, release.version)}`.trim() : name,
+        detail: release
+          ? `${editionLabel(locale, release.edition)} · ${languageLabel(
+              locale,
+              release.language,
+              release.language_name,
+            )} · ${release.arch}`
+          : "",
+        filename: release?.filename ?? "",
         href: release ? localeHref(locale, releasePath(release)) : localeHref(locale),
       };
     });
@@ -137,72 +259,51 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
           ))}
         </div>
 
-        {providerTables.map((section) => (
-          <div key={section.key}>
-            <p className="group-divider">{section.title}</p>
-            <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
-              <table className="w-full text-[1rem]">
-                <thead>
-                  <tr className="bg-amethyst-50/70 text-ink-400">
-                    {dict.status.table.map((head) => (
-                      <th key={head} className="px-3 py-2.5 text-left font-normal last:text-right">
-                        {head}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {section.rows.map((row) => (
-                    <tr key={row.id} className="border-t border-amethyst-50">
-                      <td className="px-3 py-2.5 font-medium text-ink-900">{row.name}</td>
-                      <td className="px-3 py-2.5 text-emerald-600">{row.active}</td>
-                      <td className="px-3 py-2.5 text-amber-600">{row.unchecked}</td>
-                      <td className="px-3 py-2.5 text-rose-600">{row.dead}</td>
-                      <td className="px-3 py-2.5 text-right text-ink-400">
-                        {row.latest ? stamp(row.latest) : dict.status.never}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">{section.note}</p>
-          </div>
-        ))}
+        <StatusTables
+          sections={sections}
+          tableHeads={dict.status.table}
+          never={dict.status.never}
+          locale={locale}
+          initial={8}
+          emptyText={locale === "cn" ? "暂无登记的来源。" : "No sources recorded yet."}
+        />
 
-        {/* 校验码覆盖：哪些产品还有镜像没补 SHA-256 / SHA-512 */}
+        {/* 校验码覆盖：哪些镜像还没补 SHA-256 / SHA-512 */}
         <p className="group-divider">
           {locale === "cn"
             ? `已登记校验码 · ${audit.total - audit.missing} / ${audit.total}`
             : `Checksum collected · ${audit.total - audit.missing} / ${audit.total}`}
         </p>
-        {audit.rows.length ? (
-          <div className="overflow-hidden rounded-xl border-[1.5px] border-amethyst-100">
-            <table className="w-full text-[1rem]">
-              <thead>
-                <tr className="bg-amethyst-50/70 text-ink-400">
-                  <th className="px-3 py-2.5 text-left font-normal">
-                    {locale === "cn" ? "产品" : "Product"}
-                  </th>
-                  <th className="px-3 py-2.5 text-right font-normal">
-                    {locale === "cn" ? "待补校验码" : "Missing"}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.rows.map((row) => (
-                  <tr key={row.slug} className="border-t border-amethyst-50">
-                    <td className="px-3 py-2.5 font-medium text-ink-900">
-                      <Link href={localeHref(locale, productPath(row.slug))} className="hover:underline">
-                        {row.name}
-                      </Link>
-                    </td>
-                    <td className="px-3 py-2.5 text-right font-mono text-amber-600">{row.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {missingList.length ? (
+          <ExpandableList locale={locale} initial={12}>
+            {missingList.map(({ release, productName }) => (
+              <Link
+                key={release.id}
+                href={localeHref(locale, releasePath(release))}
+                className="option-pill items-start"
+              >
+                <span className="source-icon shrink-0" aria-hidden="true">
+                  <TriangleAlert className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">
+                    {productName} {versionLabel(locale, release.version)}
+                  </span>
+                  <span className="mt-0.5 block text-[0.875rem] leading-6 text-ink-600">
+                    {editionLabel(locale, release.edition)} ·{" "}
+                    {languageLabel(locale, release.language, release.language_name)} ·{" "}
+                    {release.arch}
+                  </span>
+                  {release.filename ? (
+                    <span className="mt-0.5 block break-all font-mono text-[0.75rem] text-ink-400">
+                      {release.filename}
+                    </span>
+                  ) : null}
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-ink-400" />
+              </Link>
+            ))}
+          </ExpandableList>
         ) : (
           <p className="rounded-xl bg-amethyst-50 px-4 py-5 text-center text-[0.875rem] text-ink-400">
             {locale === "cn" ? "全部镜像都已登记校验码。" : "Every image has a checksum."}
@@ -210,27 +311,42 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
         )}
         <p className="mt-3 text-[0.875rem] leading-6 text-ink-400">
           {locale === "cn"
-            ? `${audit.missing} 表示没有缺失；其中 ${audit.sha512Only} 个发行版官方仅提供 SHA-512，不算缺失，但不能直接按 SHA-256 比对。`
-            : `${audit.missing} means no checksum is missing; ${audit.sha512Only} releases publish SHA-512 only, which does not count as missing but cannot be compared against SHA-256.`}
+            ? `${audit.sha512Only} 个发行版官方仅提供 SHA-512，已计入已登记校验码，但不能直接按 SHA-256 比对。`
+            : `${audit.sha512Only} releases publish SHA-512 only; they are counted as recorded but cannot be compared against SHA-256.`}
         </p>
 
         <p className="group-divider">{dict.status.deadTitle(deadList.length)}</p>
         {deadList.length ? (
-          <div className="space-y-2.5">
+          <ExpandableList locale={locale} initial={10}>
             {deadList.map((item) => (
-              <Link key={item.link.id} href={item.href} className="option-pill">
+              <Link
+                key={item.link.id}
+                href={item.href}
+                className="option-pill items-start"
+              >
                 <ProviderBadge provider={item.link.provider} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{item.title}</span>
-                  <span className="mt-0.5 block text-[0.9375rem] text-ink-400">
+                  {item.detail ? (
+                    <span className="mt-0.5 block text-[0.875rem] leading-6 text-ink-600">
+                      {item.detail}
+                    </span>
+                  ) : null}
+                  {item.filename ? (
+                    <span className="mt-0.5 block break-all font-mono text-[0.75rem] text-ink-400">
+                      {item.filename}
+                    </span>
+                  ) : null}
+                  <span className="mt-0.5 block text-[0.8125rem] text-ink-400">
                     {providerLabel(item.link.provider, locale)} ·{" "}
                     {item.link.last_checked_at ? stamp(item.link.last_checked_at) : dict.status.never}
                   </span>
                 </span>
                 <span className="badge-latest bg-rose-500!">{dict.status.stats[2]}</span>
+                <ChevronRight className="size-4 shrink-0 text-ink-400" />
               </Link>
             ))}
-          </div>
+          </ExpandableList>
         ) : (
           <p className="rounded-xl bg-amethyst-50 px-4 py-5 text-center text-[0.875rem] text-ink-400">
             {dict.status.noneDead}

@@ -8,7 +8,7 @@
     "sha": "SHA-256",
     "sha512": "SHA-512",
     "shaMissing": "Not collected · pending",
-    "shaOk": "Official checksum collected",
+    "shaOk": "Checksum recorded",
     "copySha": "Copy checksum",
     "build": "Build",
     "size": "Size",
@@ -32,7 +32,7 @@
     "usable": "{n} links reachable",
     "statusNote": "Statuses are written by the weekly checker. Reachable means the last request returned HTTP 200; pending means it has not been probed or the site could not be judged; unreachable means HTTP 404, 410 or a dead-share notice. This only reflects whether the link opens, not whether the shared file still exists.",
     "statusNoteTitle": "Status: reachable / pending / unreachable",
-    "shaHintYes": "Includes the official checksum",
+    "shaHintYes": "Checksum recorded",
     "shaHintNo": "Checksum not recorded yet — verify it yourself",
     "breadcrumb": "Release"
   },

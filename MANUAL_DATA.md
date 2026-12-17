@@ -9,7 +9,7 @@
 
 Windows 和 Linux 的手动数据统一写进 `data/site/manual-links.json`。它和自动抓取完全隔离，脚本不会碰；页面构建时会把两边合并，所以手动加网盘、镜像、备用直链、ED2K 或 BT 磁力链接都不会和自动数据冲突。改完提交并推送即可，GitHub Actions 部署后自动出现在页面上。
 
-> `next.itellyou.cn` 等站点明确禁止脚本抓取，本站不会自动采集；请手动复制合法可用的链接后写入 `manual-links.json`，并在 `provider` 中使用 `itellyou`（ED2K/BT 均适用）。`scripts/check_links.py` 会把这些条目纳入巡检并写回 `status` 与 `last_checked_at`。
+> `next.itellyou.cn` 明确禁止脚本抓取，本站不会自动采集，也不会用巡检脚本访问它：`scripts/check_links.py` 遇到 `provider: "itellyou"` 或域名含 `itellyou.cn` 的条目会直接跳过网络请求，只校验 URL 格式；ED2K / BT 仅做本地格式校验。iTellYou 相关内容全部由你手动复制、手动写入 `manual-links.json`。
 
 ## 字段说明
 
@@ -108,9 +108,33 @@ Windows Server 2025 标准版/数据中心版、英文、x64 同理，把 `produ
 }
 ```
 
-### ED2K / BT 磁力链接
+### iTellYou 原版索引（跳转 iTellYou 官网）
 
-`provider` 写 `itellyou`（或你自己新增的 P2P 来源），`link_type` 写 `ed2k` / `magnet` / `torrent`：
+`provider` 写 `itellyou`、`link_type` 写 `share`，`url` 写 iTellYou 原版索引页面地址。详情页按钮会显示该条镜像的 `filename`（文件名 + 扩展名），点击后在新标签页打开 iTellYou 页面，不会改成“前往下载”之类的文案，也不搬运 iTellYou 的 BT / ED2K：
+
+```json
+{
+  "links": [
+    {
+      "product": "windows-11",
+      "version": "26H2",
+      "edition": "多版本 ISO（消费者版）",
+      "language": "zh-CN",
+      "arch": "x64",
+      "provider": "itellyou",
+      "url": "https://next.itellyou.cn/Original/Index?id=你的目标页面",
+      "link_type": "share",
+      "status": "active",
+      "requires_signin": true,
+      "note": "手动登记的 iTellYou 原版索引入口"
+    }
+  ]
+}
+```
+
+### ED2K / BT 磁力链接（复制，不点击下载 ISO）
+
+`provider` 写 `itellyou`（或你自己新增的 P2P 来源），`link_type` 写 `ed2k` / `magnet` / `torrent`。详情页和全部镜像页里，这类条目点击后是**复制链接**按钮，不会打开 ISO 下载：
 
 ```json
 {
@@ -144,7 +168,7 @@ Windows Server 2025 标准版/数据中心版、英文、x64 同理，把 `produ
 }
 ```
 
-巡检说明：ED2K / BT 无法像 HTTP 直链那样用 HEAD 判断做种情况。`scripts/check_links.py` 会校验协议格式、文件大小与哈希字段：格式合法记为 `active`，格式错误记为 `dead`，并更新 `last_checked_at`；不会访问第三方站点。
+巡检说明：ED2K / BT 无法像 HTTP 直链那样用 HEAD 判断做种情况。`scripts/check_links.py` 会校验协议格式、文件大小与哈希字段：格式合法记为 `active`，格式错误记为 `dead`，并更新 `last_checked_at`；不会访问 iTellYou 或任何第三方站点。
 
 ## 生效方式
 

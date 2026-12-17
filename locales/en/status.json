@@ -10,10 +10,10 @@
       "Unreachable",
       "Total links"
     ],
-    "mirrorTitle": "Official links & mirrors",
-    "mirrorNote": "Only mirrors with a verified ISO direct link are listed; campus-only sites or those that block automated probes are left out for now.",
+    "mirrorTitle": "Mirrors",
+    "mirrorNote": "Only mirrors with a verified ISO direct link are listed; click a mirror name to open its website. Sites that only allow campus access or block automated probes are left out for now.",
     "cloudTitle": "Supported cloud drives",
-    "cloudNote": "Cloud-drive sources are registered manually and limited to long-running mainstream services, mainly used for Windows images that have no official direct download. Once links are added, they go through the same check process.",
+    "cloudNote": "Cloud-drive sources are registered manually and limited to long-running mainstream services, mainly used for Windows images that have no official direct download. Click a name to open its website; once links are added, they go through the same check process.",
     "table": [
       "Source",
       "Reachable",

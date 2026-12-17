@@ -527,6 +527,6 @@
     "kind": "p2p",
     "requires_signin": true,
     "homepage": "https://next.itellyou.cn/",
-    "note": "手动整理的 ED2K / BT 链接；网站禁止脚本抓取，本站不自动采集，仅做格式巡检"
+    "note": "由站长手动登记：原版索引入口指向 iTellYou 官网页面，ED2K / BT 手动条目在详情页以复制按钮展示；网站禁止脚本抓取，本站不自动采集、不搬运其索引数据"
   }
 ]
