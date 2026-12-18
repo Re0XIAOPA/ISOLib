@@ -33,6 +33,8 @@ import {
   type StatusTableRow,
   type StatusTableSection,
 } from "@/components/status-tables";
+import { StatusBadge } from "@/components/status-badge";
+import { cn } from "@/lib/utils";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -244,17 +246,39 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
       <div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { label: dict.status.stats[0], value: summary.active },
-            { label: dict.status.stats[1], value: summary.unchecked },
-            { label: dict.status.stats[2], value: summary.dead },
-            { label: dict.status.stats[3], value: links.length },
+            {
+              label: dict.status.stats[0],
+              value: summary.active,
+              box: "border-emerald-200 bg-emerald-50/70",
+              num: "text-emerald-700",
+            },
+            {
+              label: dict.status.stats[1],
+              value: summary.unchecked,
+              box: "border-amber-200 bg-amber-50/70",
+              num: "text-amber-700",
+            },
+            {
+              label: dict.status.stats[2],
+              value: summary.dead,
+              box: "border-rose-200 bg-rose-50/70",
+              num: "text-rose-700",
+            },
+            {
+              label: dict.status.stats[3],
+              value: links.length,
+              box: "border-sky-200 bg-sky-50/70",
+              num: "text-sky-700",
+            },
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border-[1.5px] border-amethyst-100 bg-amethyst-50/40 px-4 py-4 text-center"
+              className={cn("rounded-xl border-[1.5px] px-4 py-4 text-center", item.box)}
             >
-              <p className="text-[1.875rem] font-extrabold leading-none text-amethyst-700">{item.value}</p>
-              <p className="mt-2 text-[0.875rem] font-medium text-ink-400">{item.label}</p>
+              <p className={cn("text-[1.875rem] font-extrabold leading-none", item.num)}>
+                {item.value}
+              </p>
+              <p className="mt-2 text-[0.875rem] font-medium text-ink-600">{item.label}</p>
             </div>
           ))}
         </div>
@@ -342,7 +366,7 @@ export default async function StatusPage({ params }: { params: Promise<{ locale:
                     {item.link.last_checked_at ? stamp(item.link.last_checked_at) : dict.status.never}
                   </span>
                 </span>
-                <span className="badge-latest bg-rose-500!">{dict.status.stats[2]}</span>
+                <StatusBadge tone="danger" dot>{dict.status.stats[2]}</StatusBadge>
                 <ChevronRight className="size-4 shrink-0 text-ink-400" />
               </Link>
             ))}

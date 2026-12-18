@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Download, ExternalLink } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, TriangleAlert } from "lucide-react";
 import { t, type Locale } from "@/lib/i18n";
 import type { LinkStatus, LinkType } from "@/lib/types";
 import { copyText } from "@/lib/utils";
@@ -49,12 +49,15 @@ export function ReleaseSources({
   signinLinks: ReleaseSourceLink[];
 }) {
   const dict = t(locale);
+  const hasLinks = directLinks.length + signinLinks.length > 0;
   const [urls, setUrls] = useState<Record<string, string> | null>(null);
   const [failed, setFailed] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // 进入页面就先解密到内存，用户点下载时可同步打开，避免被浏览器拦截弹窗
   useEffect(() => {
+    // 没有登记任何来源时不存在加密分片，不请求也不提示解密失败
+    if (!hasLinks) return;
     let alive = true;
     setUrls(null);
     setFailed(false);
@@ -68,7 +71,7 @@ export function ReleaseSources({
     return () => {
       alive = false;
     };
-  }, [vaultToken]);
+  }, [vaultToken, hasLinks]);
 
   const handleAction = async (link: ReleaseSourceLink) => {
     let map = urls;
@@ -222,8 +225,9 @@ export function ReleaseSources({
         </p>
       )}
 
-      {failed ? (
-        <p className="mt-3 text-[0.8125rem] text-rose-600">
+      {failed && hasLinks ? (
+        <p className="mx-auto mt-3 flex w-fit max-w-full items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[0.8125rem] font-medium leading-5 text-rose-700">
+          <TriangleAlert className="size-3.5 shrink-0" />
           {locale === "cn"
             ? "下载地址解密失败，请刷新页面重试。"
             : "Could not decrypt download links. Please refresh and try again."}

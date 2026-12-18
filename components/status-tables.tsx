@@ -3,6 +3,18 @@
 import { Children, useState } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
+import { StatusBadge, type BadgeTone } from "./status-badge";
+
+function CountCell({ value, tone }: { value: number; tone: BadgeTone }) {
+  if (value <= 0) {
+    return <span className="text-ink-400">0</span>;
+  }
+  return (
+    <StatusBadge tone={tone} className="min-w-7 justify-center tabular-nums">
+      {value}
+    </StatusBadge>
+  );
+}
 
 export type StatusTableRow = {
   id: string;
@@ -107,9 +119,15 @@ function StatusTableSectionView({
                         <span>{row.name}</span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-emerald-600">{row.active}</td>
-                    <td className="px-3 py-2.5 text-amber-600">{row.unchecked}</td>
-                    <td className="px-3 py-2.5 text-rose-600">{row.dead}</td>
+                    <td className="px-3 py-2.5">
+                      <CountCell value={row.active} tone="success" />
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <CountCell value={row.unchecked} tone="warning" />
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <CountCell value={row.dead} tone="danger" />
+                    </td>
                     <td className="px-3 py-2.5 text-right text-ink-400">
                       {row.latest ? row.latest : never}
                     </td>
