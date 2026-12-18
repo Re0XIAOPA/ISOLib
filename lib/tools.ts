@@ -93,11 +93,19 @@ export function getToolPublicLinks(tool: ToolRecord, locale: Locale): ToolPublic
 }
 
 export function getToolPublicData(tool: ToolRecord, locale: Locale): ToolPublicData {
+  const statusLabel = tool.status_label?.[locale] ?? tool.status_label?.cn ?? tool.status;
+  // 已停止维护的工具没有真实版本号时，数据里可能用状态文字占位；不要把状态当成版本展示
+  const rawVersion = tool.version && tool.version !== "—" ? tool.version : "";
+  const isStatusPlaceholder =
+    rawVersion === statusLabel ||
+    rawVersion === tool.status_label?.cn ||
+    rawVersion === tool.status_label?.en;
+  const version = rawVersion && !isStatusPlaceholder ? rawVersion : "";
   return {
     slug: tool.slug,
     status: tool.status,
-    statusLabel: tool.status_label?.[locale] ?? tool.status_label?.cn ?? tool.status,
-    version: tool.version || "—",
+    statusLabel,
+    version: version || "—",
     tag: tool.tag ?? null,
     publishedAt: tool.published_at ?? null,
     license: toolLicense(tool, locale) || undefined,

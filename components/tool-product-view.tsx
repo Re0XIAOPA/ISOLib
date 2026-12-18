@@ -7,12 +7,7 @@ import type { Family, Product } from "@/lib/types";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
 import { ToolDetailFlow } from "@/components/tool-detail-flow";
-
-const STATUS_TONE: Record<string, string> = {
-  active: "text-emerald-700",
-  "low-frequency": "text-amber-700",
-  discontinued: "text-rose-700",
-};
+import { StatusBadge, toolStatusTone } from "@/components/status-badge";
 
 export function ToolProductView({
   locale,
@@ -39,10 +34,23 @@ export function ToolProductView({
   const stepsTitle = locale === "cn" ? "使用步骤" : "How to use";
   const aboutTitle = locale === "cn" ? "工具说明" : "About this tool";
   const notesTitle = locale === "cn" ? "注意事项" : "Notes";
-  const hint =
-    locale === "cn"
+  const hint = !data.hasLinks
+    ? data.status === "discontinued"
+      ? locale === "cn"
+        ? "该工具已停止维护，以下为历史资料，本站不再提供下载。"
+        : "This tool is discontinued; the information below is kept for reference and no download is provided."
+      : locale === "cn"
+        ? "该工具暂未登记站内下载链接，可通过下方官方链接了解获取方式。"
+        : "No in-site download link is recorded for this tool; use the official links below."
+    : locale === "cn"
       ? "选择来源后点击文件名下载；真实下载地址只在点击时从加密分片还原。"
       : "Pick a source, then click the filename to download; real URLs are decrypted only when you click.";
+  const emptyText =
+    !data.hasLinks && data.status === "discontinued"
+      ? locale === "cn"
+        ? "该工具已停止维护，本站暂未登记下载链接。"
+        : "This tool is discontinued and has no download links recorded here."
+      : undefined;
 
   const externalLinks = [
     data.homepage
@@ -79,13 +87,13 @@ export function ToolProductView({
       <div className="meta-row" key="status">
         <dt>{statusLabel}</dt>
         <dd>
-          <span
-            className={`text-[16px] font-semibold ${
-              STATUS_TONE[data.status] ?? "text-amethyst-700"
-            }`}
+          <StatusBadge
+            tone={toolStatusTone(data.status)}
+            dot
+            className="px-2.5 py-1 text-[0.875rem] leading-5"
           >
             {data.statusLabel}
-          </span>
+          </StatusBadge>
         </dd>
       </div>
       {data.license ? (
@@ -210,6 +218,7 @@ export function ToolProductView({
           vaultToken={data.vaultToken}
           downloadTitle={downloadTitle}
           hint={hint}
+          emptyText={emptyText}
           info={info}
           after={after}
         />

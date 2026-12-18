@@ -18,6 +18,7 @@ export function ToolDetailFlow({
   vaultToken,
   downloadTitle,
   hint,
+  emptyText,
   info,
   after,
 }: {
@@ -26,6 +27,7 @@ export function ToolDetailFlow({
   vaultToken: string;
   downloadTitle: string;
   hint: string;
+  emptyText?: string;
   info: ReactNode;
   after: ReactNode;
 }) {
@@ -123,6 +125,7 @@ export function ToolDetailFlow({
                 arch={activeArch}
                 runtime={activeVariant?.runtime ?? null}
                 format={activeVariant?.format ?? null}
+                emptyText={emptyText}
               />
             </div>
             {after}

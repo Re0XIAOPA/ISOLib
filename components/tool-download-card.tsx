@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Download, ExternalLink } from "lucide-react";
+import { ChevronDown, Download, ExternalLink, TriangleAlert } from "lucide-react";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import type { ToolPublicLink } from "@/lib/types";
 import { t, type Locale } from "@/lib/i18n";
@@ -219,13 +219,16 @@ export function ToolDownloadCard({
       </div>
 
       {failed ? (
-        <p className="mt-3 text-center text-[0.8125rem] text-rose-600">
-          {locale === "cn"
-            ? "下载地址解密失败，请检查网络后重试。"
-            : "Could not decrypt download links. Check your connection and try again."}{" "}
+        <p className="mx-auto mt-3 flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-[0.8125rem] font-medium leading-5 text-rose-700">
+          <TriangleAlert className="size-3.5 shrink-0" />
+          <span>
+            {locale === "cn"
+              ? "下载地址解密失败，请检查网络后重试。"
+              : "Could not decrypt download links. Check your connection and try again."}
+          </span>
           <button
             type="button"
-            className="font-semibold underline underline-offset-2"
+            className="font-semibold underline underline-offset-2 hover:text-rose-800"
             onClick={() => setAttempt((value) => value + 1)}
           >
             {locale === "cn" ? "重试" : "Retry"}
