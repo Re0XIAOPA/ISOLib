@@ -15,7 +15,8 @@ import {
 import { getTool, getToolRawLinks, getToolVaultToken, toolLicense } from "@/lib/tools";
 import { familyText, isLocale, languageLabel, localeHref, t, type Locale } from "@/lib/i18n";
 import { ContentPage } from "@/components/content-page";
-import { AllLinks, type AllProduct, type AllRelease } from "@/components/all-links";
+import { AllLinks, type AllProduct, type AllRelease, type AllTag } from "@/components/all-links";
+import { toolStatusTone } from "@/components/status-badge";
 import { SITE } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -72,14 +73,25 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
     const localized = localizedProduct(product, locale);
     const statusLabel = tool.status_label?.[locale] ?? tool.status_label?.cn ?? "";
     const license = toolLicense(tool, locale);
-    const version = tool.version && tool.version !== "—" ? tool.version : "";
+    const rawVersion = tool.version && tool.version !== "—" ? tool.version : "";
+    // 已停止维护的工具没有版本号，数据里可能用状态文字占位；避免和状态标签重复
+    const isStatusPlaceholder =
+      rawVersion === statusLabel ||
+      rawVersion === tool.status_label?.cn ||
+      rawVersion === tool.status_label?.en;
+    const version = rawVersion && !isStatusPlaceholder ? rawVersion : "";
+    const tags: AllTag[] = [];
+    if (statusLabel) tags.push({ label: statusLabel, tone: toolStatusTone(tool.status), dot: true });
+    if (version) tags.push({ label: version, tone: "info" });
+    if (license) tags.push({ label: license, tone: "neutral" });
+    if (tool.published_at) tags.push({ label: formatDate(tool.published_at), tone: "neutral" });
     return {
       id: `tool-${tool.slug}`,
       kind: "tool",
       title: localized.name,
       version: version || "—",
       build: "",
-      edition: statusLabel,
+      edition: "",
       arch: "",
       language: "",
       filename: "",
@@ -89,20 +101,7 @@ export default async function AllLinksPage({ params }: { params: Promise<{ local
       shaLabel: "",
       href: localeHref(locale, productPath(tool.slug)),
       vaultToken: getToolVaultToken(tool.slug),
-      tags: [
-        statusLabel,
-        version,
-        license,
-        tool.published_at ? formatDate(tool.published_at) : "",
-      ].filter(Boolean),
-      details: [
-        { label: locale === "cn" ? "最新版本" : "Latest version", value: version || "—" },
-        { label: locale === "cn" ? "维护状态" : "Status", value: statusLabel || "—" },
-        ...(license ? [{ label: locale === "cn" ? "许可" : "Licence", value: license }] : []),
-        ...(tool.published_at
-          ? [{ label: locale === "cn" ? "发布时间" : "Published", value: tool.published_at }]
-          : []),
-      ],
+      tags,
       links: getToolRawLinks(tool.slug).map((link) => ({
         id: link.id,
         provider: link.kind ?? "official",

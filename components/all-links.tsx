@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, Copy, Download, ExternalLink, FileText, KeyRound } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, ExternalLink, FileText, KeyRound, TriangleAlert } from "lucide-react";
 import { cn, copyText } from "@/lib/utils";
 import { editionLabel, t, type Locale } from "@/lib/i18n";
 import { loadReleaseVault, openVaultUrl } from "@/lib/vault-client";
 import { ProductMark } from "./product-icon";
+import { StatusBadge, type BadgeTone } from "./status-badge";
 
 export type AllLink = {
   id: string;
@@ -41,8 +42,14 @@ export type AllRelease = {
   href: string;
   vaultToken: string;
   links: AllLink[];
-  tags?: string[];
+  tags?: AllTag[];
   details?: { label: string; value: string }[];
+};
+
+export type AllTag = {
+  label: string;
+  tone?: BadgeTone;
+  dot?: boolean;
 };
 
 export type AllProduct = {
@@ -63,10 +70,13 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
   const visible = selected === "README" ? [] : groups.filter((group) => group.slug === selected);
 
   const ensureVault = async (release: AllRelease) => {
+    // 未登记任何下载链接的条目没有加密分片，不去请求，避免出现「解密失败」的误报
+    if (!release.links.length) return null;
     if (vaults[release.id]) return vaults[release.id];
     try {
       const map = await loadReleaseVault(release.vaultToken);
       setVaults((prev) => ({ ...prev, [release.id]: map }));
+      setFailed((prev) => (prev[release.id] ? { ...prev, [release.id]: false } : prev));
       return map;
     } catch {
       setFailed((prev) => ({ ...prev, [release.id]: true }));
@@ -74,7 +84,13 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
     }
   };
 
+  const retryVault = (release: AllRelease) => {
+    setFailed((prev) => (prev[release.id] ? { ...prev, [release.id]: false } : prev));
+    void ensureVault(release);
+  };
+
   const openLink = async (release: AllRelease, link: AllLink) => {
+    if (!release.links.length) return;
     const map = vaults[release.id] ?? (await ensureVault(release));
     const url = map?.[link.id];
     if (!url) return;
@@ -100,7 +116,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
       } else {
         next.add(id);
         const release = groups.flatMap((g) => g.releases).find((r) => r.id === id);
-        if (release && !vaults[id]) void ensureVault(release);
+        if (release && release.links.length > 0 && !vaults[id]) void ensureVault(release);
       }
       return next;
     });
@@ -192,32 +208,24 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                     <span className="mt-2 flex flex-wrap items-center gap-1.5">
                       {release.tags ? (
                         release.tags.map((tag, index) => (
-                          <span
-                            key={`${tag}-${index}`}
-                            className={cn(
-                              "rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem]",
-                              index === 0
-                                ? "font-medium text-emerald-700"
-                                : "text-ink-400",
-                            )}
-                          >
-                            {tag}
-                          </span>
+                          <StatusBadge key={`${tag.label}-${index}`} tone={tag.tone} dot={tag.dot}>
+                            {tag.label}
+                          </StatusBadge>
                         ))
                       ) : (
                         <>
-                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                          <StatusBadge tone="neutral">
                             {dict.release.language} {release.language}
-                          </span>
-                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
+                          </StatusBadge>
+                          <StatusBadge tone="info">
                             {dict.release.arch} {release.arch}
-                          </span>
-                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] font-medium text-amethyst-600">
+                          </StatusBadge>
+                          <StatusBadge tone="brand">
                             {dict.release.edition} {editionLabel(locale, release.edition)}
-                          </span>
-                          <span className="rounded bg-amethyst-50 px-1.5 py-0.5 text-[0.75rem] text-ink-400">
+                          </StatusBadge>
+                          <StatusBadge tone="neutral">
                             {release.date.slice(0, 7).replace("-", ".")}
-                          </span>
+                          </StatusBadge>
                         </>
                       )}
                     </span>
@@ -242,12 +250,12 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                               onClick={() => void openLink(release, link)}
                               title={link.isIndex ? release.filename : link.label ?? undefined}
                               className={cn(
-                                "inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
+                                "inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8125rem] font-semibold transition-opacity hover:opacity-85",
                                 link.status === "active"
-                                  ? "bg-amethyst-600 text-white"
+                                  ? "border-amethyst-600 bg-amethyst-600 text-white"
                                   : link.status === "unchecked"
-                                    ? "border border-amethyst-200 bg-amethyst-50 text-amethyst-700"
-                                    : "bg-rose-50 text-rose-700",
+                                    ? "border-amber-200 bg-amber-50 text-amber-800"
+                                    : "border-rose-200 bg-rose-50 text-rose-700",
                               )}
                             >
                               {link.isP2P ? (
@@ -297,9 +305,17 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                           {release.kind === "tool" ? dict.status.noToolLinks : dict.status.noLinks}
                         </span>
                       ) : null}
-                      {failed[release.id] ? (
-                        <span className="text-[0.8125rem] text-rose-600">
+                      {failed[release.id] && release.links.length > 0 ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[0.8125rem] font-medium text-rose-700">
+                          <TriangleAlert className="size-3.5 shrink-0" />
                           {locale === "cn" ? "下载地址解密失败，请刷新重试" : "Could not decrypt links. Please refresh."}
+                          <button
+                            type="button"
+                            onClick={() => retryVault(release)}
+                            className="font-semibold underline underline-offset-2 hover:text-rose-800"
+                          >
+                            {locale === "cn" ? "重试" : "Retry"}
+                          </button>
                         </span>
                       ) : null}
                     </div>
@@ -313,7 +329,7 @@ export function AllLinks({ locale, groups }: { locale: Locale; groups: AllProduc
                           </div>
                         ))}
                       </dl>
-                    ) : (
+                    ) : release.kind === "tool" ? null : (
                       <dl className="mt-4 grid gap-x-6 gap-y-2 text-[0.875rem] leading-6 sm:grid-cols-2">
                         <div className="sm:col-span-2">
                           <dt className="inline text-ink-400">{dict.status.file}：</dt>

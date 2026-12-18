@@ -15,6 +15,7 @@ import { getTool, getToolPublicData } from "@/lib/tools";
 import { PageHero } from "@/components/page-hero";
 import { FamilyIcon } from "@/components/family-icon";
 import { ProductMark } from "@/components/product-icon";
+import { StatusBadge, toolStatusTone } from "@/components/status-badge";
 import { absoluteUrl } from "@/lib/utils";
 import type { Family } from "@/lib/types";
 
@@ -115,17 +116,20 @@ export default async function BrowsePage({
               >
                 <ProductMark slug={product.slug} family={product.family} className="size-10" />
                 <span className="min-w-0 flex-1 truncate font-semibold">{local.name}</span>
-                <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
-                  {tool
-                    ? tool.status === "discontinued"
-                      ? tool.statusLabel
-                      : [tool.statusLabel, tool.version && tool.version !== "—" ? tool.version : ""]
-                          .filter(Boolean)
-                          .join(" · ")
-                    : latest
-                      ? `${versionLabel(locale, latest.version)} · ${formatBytes(latest.size_bytes)}`
-                      : ""}
-                </span>
+                {tool ? (
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <StatusBadge tone={toolStatusTone(tool.status)} dot>
+                      {tool.statusLabel}
+                    </StatusBadge>
+                    {tool.status !== "discontinued" && tool.version && tool.version !== "—" ? (
+                      <span className="text-[0.8125rem] text-ink-400">{tool.version}</span>
+                    ) : null}
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
+                    {latest ? `${versionLabel(locale, latest.version)} · ${formatBytes(latest.size_bytes)}` : ""}
+                  </span>
+                )}
               </Link>
             );
           })}
