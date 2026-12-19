@@ -1,7 +1,7 @@
 {
   "consecutive_sentinel_failures": 0,
   "note": "当前无冷却；若微软 Sentinel 拒绝申请 24h 签名直链，脚本会写入 blocked_until 并按 6h → 12h → 24h 退避。",
-  "last_success_at": 1797699758,
-  "last_success_at_cn": "2026-12-20 01:02:38（北京时间）",
+  "last_success_at": 1797715052,
+  "last_success_at_cn": "2026-12-20 05:17:32（北京时间）",
   "last_signed_calls": 2
 }
