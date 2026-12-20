@@ -1,7 +1,7 @@
 {
   "source": "microsoft-official",
-  "updated_at": 1797787334,
-  "updated_time_cn": "2026-12-21 01:22:14",
+  "updated_at": 1797802574,
+  "updated_time_cn": "2026-12-21 05:36:14",
   "counts": {
     "total": 16,
     "by_product": {
@@ -9,7 +9,7 @@
       "windows-11": 4,
       "windows-server": 8
     },
-    "fetched_this_run": 2,
+    "fetched_this_run": 4,
     "failed_this_run": 0
   },
   "signed_links": {
@@ -37,12 +37,12 @@
       "arch": "x64",
       "filename": "Win10_22H2_English_x64v1.iso",
       "size_bytes": 6140975104,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_English_x64v1.iso?t=bf93e2ba-f261-44a8-a7ab-dd8667d00129&P1=1797801453&P2=602&P3=2&P4=r5IbvEkMV18j3nyh%2fT5%2fGPmNZRadsX1KRMGm9QI8Z1ZMViOnqvlxvGbkWaJN%2fXU9uAcQh8XzjBgWrE0ARFb5jUJmUjvtfQfQxCds56NME4ASDyjqQsV98JIFgKpWx3B2gAhnm%2feQ43dGhZmTYrVBbHYUF5B%2bzbdVf1qjJPmhSB%2fLfvp%2bMojO1Y%2b0gqIzgUAwmv2dQR1SF11MFu9sR%2bDfL2NmeLAxp%2bGBxyfaTFzlnRdiYxvmRkRrB5M0u8Lna0ZPe4Cemy9GMPD9CrFS5qVnJp%2bWVMWenyCBbx9Davtl40RMZ%2fp7B4Sf0L0cK%2bXg4%2f%2fHMXuhI479W929ty2D1ITm%2fw%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_English_x64v1.iso?t=9e42d998-20a3-42bb-b10e-1d9acc8055a7&P1=1797888974&P2=602&P3=2&P4=ofE%2bp16y4pO1wEq7lqk21fBhkv2SQTHCby2LwltXSDeFTPDEIqTb45ZaP0Eiq7TJHXc%2fUjO5llbXJluptApqav0PIXRJfM1nuJUr4JmIke%2fyvn1hrYYYLVndETihT9HDlGkYciWNxdI%2bdrIX6L86h7a3wwB9EtVSWadLzX%2bCGoa2GfXQ06VQj4YgzmwuR00WvD6EYz8rb0dTPF95AZo1GZHeBPmULPQRxyLcTAb3KhKckH8o0bnc7uL7kg1N51TxOtvRoy3996g71pKvoXnq5lxzjr6qAkNNKrdLQHTKhocwW5kKqsKakFT%2f6t2rIuG445qPPIC6gLOeu6MX3O%2bSuQ%3d%3d",
       "sha256": "a6f470ca6d331eb353b815c043e327a347f594f37ff525f17764738fe812852e",
       "sha256_source": "https://www.microsoft.com/en-us/software-download/windows10ISO",
       "signature": "24h-signed",
-      "expires_at": 1797801452,
-      "fetched_at": 1797715014,
+      "expires_at": 1797888974,
+      "fetched_at": 1797802542,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows10"
     },
     {
@@ -59,12 +59,12 @@
       "arch": "x86",
       "filename": "Win10_22H2_English_x32v1.iso",
       "size_bytes": 4308279296,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_English_x32v1.iso?t=bf93e2ba-f261-44a8-a7ab-dd8667d00129&P1=1797801453&P2=602&P3=2&P4=Rn4b6b2xK%2bCge0S3Q0lUJ5m7um1h8j3Tysm3FM6LNGHp5mhXDZzJe0g62YQw8qKRVtShiaWHKLhXfQ1biMiO4E8oNGQnk5qZqpl%2bsxmjKrTof5X%2fG%2bcCoUnFk4Px5VRQR7Gm3NXn3AZ%2b9V9OT0SsH9sFddKp%2bHEdm%2ftiTTuIonr%2b%2faOaKsPrSoieNbCL180NePBuVDahZWa3qnKBM3y5nuTo23KwnkySlyytr56AHXXGPwPFUyo4RMCoXhZiPJr%2fwJbM2rGwsqWJQnEf5bqYlQtZrcyXl2d65dudc5GRR1fo%2bQK1IYM8fXPXQUyhsLCCCqFZqD%2fHUO3MhtQFYoM%2bPg%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_English_x32v1.iso?t=9e42d998-20a3-42bb-b10e-1d9acc8055a7&P1=1797888974&P2=602&P3=2&P4=lBi1yroCTl53YVByBpJEbe2GruJ3dpndXoypcCXnwrrFfbFksXUoiWeAArf7hYXfgaI0mybaouiV%2f2Zm%2f%2fMrTcywhCBZjMUCCF0zTN3l6Sty%2b1dO5qwppNHmpZtcMsM4g%2byk5AQrlsX7m%2fylP3Jh7YGF5bqr8rumuLag2iUGJGKuT%2fkKcMsdkqC0PZY6GmyAqlVt79UR31UnmrOlt%2fc7ytJXyPa46RTO%2fJGhVx9CNMXJ%2bpP6wCuZDnMIKL0nVlKBYyCrRVl3PbTZWgeOBjikkcqWlP7jBzOKxCJXPC%2b7mr0zRemmr9nXB%2bN267rTTr08Ghw8T1NUxgKeB0QE%2b52rig%3d%3d",
       "sha256": "ac0b7045b6c3a72a4d46daab0944e109a55d9ede3a11b775fdb57c2dd3fca2ef",
       "sha256_source": "https://www.microsoft.com/en-us/software-download/windows10ISO",
       "signature": "24h-signed",
-      "expires_at": 1797801452,
-      "fetched_at": 1797715014,
+      "expires_at": 1797888974,
+      "fetched_at": 1797802542,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows10"
     },
     {
@@ -81,12 +81,12 @@
       "arch": "x64",
       "filename": "Win10_22H2_Chinese_Simplified_x64v1.iso",
       "size_bytes": 6096424960,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_Chinese_Simplified_x64v1.iso?t=d527ac70-986f-4a2e-9b2d-4a0fe5ab1d7a&P1=1797801432&P2=602&P3=2&P4=QwY8xYIjqc8ehbmIHnQQc4Ov2Cd%2f3zQhp2m597XHVtGGez%2btPsjMcfCjkA9Us5oN0LIPsjHbAQKBL%2fJ1iHA%2fgLjin%2foqhAeLG8PZGcHcYExSjWaKCT6zW8Doq3z6TD8W6v5KLQ2g6S%2fTnwKapwprG14I7bEG7iGFyJ5TCALcJ0Xb6rpSrWAc2QeDbi5bqDBkJSwFOo58J3g%2bpLsHTIf2uAXrAurM2wZQtSRtBTk%2ftVjQaIOwKWjThyy2GqMTFRizgZLl556HAYYi0Of3U0Z6tuw%2b%2bfEB76f0K6NzvCG9S4MKmN%2bzNH3yHTndB%2f3tEb9%2b1QwCDycZ5AjiS42upyy5Vg%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_Chinese_Simplified_x64v1.iso?t=b295cecd-a96b-49e8-bae3-1a63a8908d97&P1=1797888958&P2=602&P3=2&P4=h%2bjgqExoCN0X4HbCtoM503Sfmxtcnjzzj4%2fPlOTkcUaXHEpUsHWStZtJAucxZlYELrjPPlPh%2bmJ%2ftX%2f0B5ArcYlJ%2fbG0I8Z6OetVWi2CWXlrrRxWUHDqNinuK1ZMTdGVIvXKvdRawEzOQPgSXJPVQws3hjpJ3dTspioBl7iu4Fs7moJXVOLhMovqGwmpzLcuaIBfjkQsBujGSgvgsmvOiWWIEATv%2breTuqmTwBajfIjtqbIcIB3iPE75GRzBWMWSyfwodMK8jpOZ95qL5vYfWEXX4eRlOjcRbZPfbZcMZaI%2bQSrBcFFkwakv6bBDuP9xwK%2beHccNTSdG6tFpzgmoiQ%3d%3d",
       "sha256": "d485d370406cbcb68959718817bd12ed87e537a14c885f84962e07136fc4a049",
       "sha256_source": "https://www.microsoft.com/en-us/software-download/windows10ISO",
       "signature": "24h-signed",
-      "expires_at": 1797801432,
-      "fetched_at": 1797715014,
+      "expires_at": 1797888957,
+      "fetched_at": 1797802542,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows10"
     },
     {
@@ -103,12 +103,12 @@
       "arch": "x86",
       "filename": "Win10_22H2_Chinese_Simplified_x32v1.iso",
       "size_bytes": 4364279808,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_Chinese_Simplified_x32v1.iso?t=d527ac70-986f-4a2e-9b2d-4a0fe5ab1d7a&P1=1797801432&P2=602&P3=2&P4=q1Qkza28awidW2DUuwB0jJ6cLge%2bT7VU0tl5Lo0LJCFLUVw9A0ylcdbBIIssT6cc2OrU64gadqUySAAX%2feVbcnqKxi09Ri2YBjx2L9BYg8FGooN6onAghqapW6LiTbnBRnoV325clscIqTeDQNtUZpfQLQd3Xfueo5xeuWkeHlDi7TCKOpx5TTuNDLccQEz5zf1XcBtjeMFwm2HpSMgejJ%2bAB0SugCvTaZgkU6HU3n7Lsm4dHdOs%2fyjC%2fNyHtiqi7zVkH5RqTEwBP4U6W6avFXmsLGhLkH16NjE1CV3fx7rLVG9pHfo4hwNANFm97ZzE%2f2a6LOzj1P8WIL6Yn%2f0VDQ%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Win10_22H2_Chinese_Simplified_x32v1.iso?t=b295cecd-a96b-49e8-bae3-1a63a8908d97&P1=1797888958&P2=602&P3=2&P4=F4svYPDILUd6F7nqBL2mlZvJp%2fFm08DMYU1VMEphfUN4h%2baBXNQ1FljvWRJ1Bcehv8SIIKLiya0bFeOL1J4PTQCyttbGtufKz2qfsM1Pdq1zei1taPXf5soonjkd1VxCo5hvKY1BOICp%2f90fxbdNRI1KOpjWzqkEk0Jei948wv%2b%2b6gYJgBjx4XyGFpHH6oSPAWVF5vszdUPXQcLLUZImor6%2b3MLOi9nNC2RpeZZ1fUC6dOyXxPigVtad43vgpcpp9h%2bulosEm5Xlsvd%2bJFkidGSCiydU%2bMMptaH76UuK9JRGOXy21jWL5sas9ZuCdh8tv7LweGZa0JZE4znI7IxpvA%3d%3d",
       "sha256": "c828accb08886622f5e1a127bb83070bae0e9235ef0e31573abc6a8a5cb55286",
       "sha256_source": "https://www.microsoft.com/en-us/software-download/windows10ISO",
       "signature": "24h-signed",
-      "expires_at": 1797801432,
-      "fetched_at": 1797715014,
+      "expires_at": 1797888957,
+      "fetched_at": 1797802542,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows10"
     },
     {
