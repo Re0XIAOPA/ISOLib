@@ -1,7 +1,7 @@
 {
   "source": "microsoft-official",
-  "updated_at": 1797742690,
-  "updated_time_cn": "2026-12-20 12:58:10",
+  "updated_at": 1797768821,
+  "updated_time_cn": "2026-12-20 20:13:41",
   "counts": {
     "total": 16,
     "by_product": {
@@ -125,12 +125,12 @@
       "arch": "x64",
       "filename": "Windows11_Client_x64_en-us_26300_9457.iso",
       "size_bytes": 9047330816,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=ac4b6062-e199-4da6-a946-ebea859f3ecc&P1=1797768186&P2=602&P3=2&P4=q%2fxjbS%2fsNkL%2bMnhv4OBC9rxZ26FILgceoGSuxigOgEVns%2b8j%2b6VFRNo3wwMP6ZW3faaOcFsIFZnp7T6gzoILckQ0KzuUpXji%2feRU4GjZ8EtWUODfZRQpUVUd3CEJEuf4qI4CT73K7J5oAGzkHWMa1TEVtCe6cKKwGYWw44ata0EoFbX6nicCWp0UVyC1ypm9OW5D%2f2A%2bk2UziE2kExR%2bM01eMaAtGJOddRXGRkhEn7T7wua3shEde8PqTjHVCuxpWMvyqMoA6JlFoksdNqZVvDMv8kgA31pLO7TH6eMqF6nhljrVp%2bVRz5VoWRxMbwxTBdKe8EicjsN1dipUeK%2be8A%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=4d933a5d-9cff-44a4-ab69-290c05a6758e&P1=1797855221&P2=602&P3=2&P4=v0%2b9Vix84%2fRN8tLEHHw4xdKEETW6T06rWKFW07tfIgDf6sJYhuSLIk24PfomKvixTNEZ380KDNwcIXvBsXqeIi35MpxMKW8kAKYxe%2baLdTUiTolT1l1OtmQqq7i0y5Z89t9cQCfeegNXyI%2bWZLt4HbsiGDeWhdTXE74MngUdiFZiyDN4%2f6bdkEkCcfqKT8Bihu6vDAoU3Dw%2bKSd94ekFNW%2f%2fb5xefFOf6f1opbOR0agkl%2fNrHBpPoqx1IPKhHY5li3zMPix4l%2fKA%2bTy%2fgEG8Jf%2frKMVAbkud%2fLj67OUOL9FahT8FtzsteeJ870IVIzy%2fahJgHBATbN6A10E20pTgdw%3d%3d",
       "sha256": "bd4307df32bc8af33b39ccecb1174aeb345386630f89a2b86c7a4e36b55ea650",
       "sha256_source": "https://www.microsoft.com/en-us/software-download/windows11",
       "signature": "24h-signed",
-      "expires_at": 1797768186,
-      "fetched_at": 1797681760,
+      "expires_at": 1797855221,
+      "fetched_at": 1797768791,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
     },
     {
@@ -169,12 +169,12 @@
       "arch": "x64",
       "filename": "Windows11_Client_x64_zh-cn_26300_9457.iso",
       "size_bytes": 9112440832,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_zh-cn_26300_9457.iso?t=e5fde129-6fb0-4500-a3d8-06e02988dc07&P1=1797768171&P2=602&P3=2&P4=YntpqZ5S9k9mQtcxprW9veDCznjPOdAp1kOFuPX4IFlJ%2bif6y21CGLdqnos3s5t9oEREo0o41sOeEl%2bR2rX%2fty9J4QDQ9JdanPldXPWmM2hpSN7ah1v3gIFUcbgVttF63d%2fYbAf88c0AfscQZdl72Y1QdimCLnny%2b%2f1zLNFIcekLRBmBCeU9qa3DRFIm%2fBUtiEyFnaHpupBYyM5oYdPzYg2objwBzcdn46l1wOoorDw2%2bZHSXy9I8dJFcKRO3P3V1QqLkJzSNMWOmu%2fwXJDLDB1uE1WZIHkKOH3DEoKKGwu6b%2f6182f3us0UH3cyslXl0o9%2bj4ASe0%2bIU7pYDNx71w%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_zh-cn_26300_9457.iso?t=4cbc39e4-4fe6-42a8-9468-8453451fb5b3&P1=1797855205&P2=602&P3=2&P4=CcurLJYRjk0%2fF7cT3Oibd8urdoy779Shy1NJVPBhAwOXOTd6QOpRpmen9dqIrTFidLWTKLy9ngfMP3JGPHWZu94DWaX2vJamBslQA0R07uw4gHPIPY27Co9FrLvfp%2fSkZId2G7G8uPj7X9MucyivzxfcLp%2faxfwTEyVLIYNGsnS6e68F3C2avt%2fKTiBzEEjq%2fJ1wT4LyXAcAjxxqU7FdwXfXHut4VOOGscjVTg55OTrOUDj%2bHOz%2bZsqaJpmhMqeNYTFbMAP3cVUw4LF9WwSfAYX2F%2biFUju7VSWrdznBANa74sWxcUv5xVUwVDEaYSvwci7FH7HcVL%2f0oh5IlSWvJA%3d%3d",
       "sha256": "b795b52d598bf8fdea5975844731f4a50c5713876cefc513884354272b023af0",
       "sha256_source": "https://www.microsoft.com/en-us/software-download/windows11",
       "signature": "24h-signed",
-      "expires_at": 1797768171,
-      "fetched_at": 1797681760,
+      "expires_at": 1797855205,
+      "fetched_at": 1797768791,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
     },
     {
@@ -218,7 +218,7 @@
       "sha256_source": "rg-adguard 文件索引（同 build、同大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016",
       "last_modified": "Tue, 15 May 2018 18:46:29 GMT"
     },
@@ -241,7 +241,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016",
       "last_modified": "Wed, 29 Jan 2025 11:08:29 GMT"
     },
@@ -264,7 +264,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2019",
       "last_modified": "Fri, 11 Nov 2022 13:01:01 GMT"
     },
@@ -287,7 +287,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2019",
       "last_modified": "Fri, 11 Nov 2022 13:01:24 GMT"
     },
@@ -310,7 +310,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022",
       "last_modified": "Wed, 16 Mar 2022 13:16:34 GMT"
     },
@@ -333,7 +333,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022",
       "last_modified": "Tue, 18 Jul 2023 13:16:35 GMT"
     },
@@ -356,7 +356,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025",
       "last_modified": "Tue, 20 Jan 2026 13:56:22 GMT"
     },
@@ -379,7 +379,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1797681724,
+      "fetched_at": 1797768759,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025",
       "last_modified": "Tue, 20 Jan 2026 13:56:24 GMT"
     }
