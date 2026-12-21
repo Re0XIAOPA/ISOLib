@@ -21,6 +21,7 @@ import argparse
 import copy
 import datetime as dt
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -43,10 +44,25 @@ DEBIAN_CODENAMES = {"10": "Buster", "11": "Bullseye", "12": "Bookworm", "13": "T
 # ---------------------------------------------------------------------------
 
 
+def _get_retry(url: str, attempts: int = 3):
+    """偶发 5xx / 超时 / 连接重置时重试，避免一次网络抖动就把整轮巡检判失败。"""
+    for i in range(attempts):
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT, allow_redirects=True, stream=True)
+            if r.status_code < 500 or i == attempts - 1:
+                return r
+            r.close()
+        except requests.RequestException:
+            if i == attempts - 1:
+                raise
+        time.sleep(1.5 * (i + 1))
+    return requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT, allow_redirects=True, stream=True)
+
+
 def http_get(url: str) -> str | None:
     try:
         time.sleep(PROBE_DELAY)
-        resp = requests.get(url, headers={"User-Agent": UA}, timeout=TIMEOUT, allow_redirects=True, stream=True)
+        resp = _get_retry(url)
         code = resp.status_code
         if code != 200:
             resp.close()
@@ -378,11 +394,11 @@ def handle_template_product(
     html = http_get(adapter["index"])
     if not html:
         print(f"[WARN] {product} 官方索引读取失败，本轮不改动")
-        return None, [], 1
+        return None, [], 2
     versions = sorted({m.group(1) for m in re.finditer(adapter["version_re"], html)}, key=vkey)
     if not versions:
         print(f"[WARN] {product} 官方索引未解析到版本，本轮不改动")
-        return None, [], 1
+        return None, [], 2
 
     local_key = template_key(product, template, template_path)
     old_token = old_token_for(product, template)
@@ -457,7 +473,7 @@ def handle_alpine(template_path: Path, template: dict[str, Any]) -> tuple[list[s
         txt = http_get(f"https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/{arch}/latest-releases.yaml")
         if not txt:
             print(f"[WARN] alpine-linux {arch} 官方索引读取失败，本轮不改动")
-            return None, [], 1
+            return None, [], 2
         records.extend(parse_alpine_yaml(txt))
 
     candidates = [
@@ -466,7 +482,7 @@ def handle_alpine(template_path: Path, template: dict[str, Any]) -> tuple[list[s
     ]
     if not candidates:
         print("[WARN] alpine-linux 未解析到官方 ISO 记录，本轮不改动")
-        return None, [], 1
+        return None, [], 2
 
     latest_patch = max((r["version"] for r in candidates), key=vkey)
     major_minor = ".".join(latest_patch.split(".")[:2])
@@ -577,12 +593,12 @@ def handle_fedora(template_path: Path, template: dict[str, Any]) -> tuple[list[s
     txt = http_get("https://fedoraproject.org/releases.json")
     if not txt:
         print("[WARN] fedora-workstation 官方 releases.json 读取失败，本轮不改动")
-        return None, [], 1
+        return None, [], 2
     try:
         data = json.loads(txt)
     except json.JSONDecodeError:
         print("[WARN] fedora-workstation releases.json 解析失败，本轮不改动")
-        return None, [], 1
+        return None, [], 2
 
     stable = sorted({int(x["version"]) for x in data if str(x.get("version", "")).isdigit()}, key=int)
     local = int(template.get("build") or template.get("version") or 0)
@@ -671,12 +687,12 @@ def handle_arch(template_path: Path, template: dict[str, Any]) -> tuple[list[str
     txt = http_get("https://archlinux.org/releng/releases/json/")
     if not txt:
         print("[WARN] arch-linux 官方 releases JSON 读取失败，本轮不改动")
-        return None, [], 1
+        return None, [], 2
     try:
         releases = [r for r in json.loads(txt).get("releases", []) if r.get("available") and r.get("iso_url")]
     except (json.JSONDecodeError, AttributeError):
         print("[WARN] arch-linux 官方 releases JSON 解析失败，本轮不改动")
-        return None, [], 1
+        return None, [], 2
     if not releases:
         print("[WARN] arch-linux 官方 releases JSON 无可用条目，本轮不改动")
         return ["Rolling"], [], 0
@@ -797,7 +813,7 @@ def handle_centos(template_path: Path, template: dict[str, Any]) -> tuple[list[s
 
     if not discovered:
         print("[WARN] centos 官方/镜像索引均未读取到快照，本轮不改动")
-        return None, [], 1
+        return None, [], 2
 
     major, snapshot, base, root, checksums = discovered
     new_build = f"{major}-{snapshot}"
@@ -918,11 +934,11 @@ def handle_opensuse(template_path: Path, template: dict[str, Any]) -> tuple[list
     root_html = http_get("https://download.opensuse.org/distribution/leap/")
     if not root_html:
         print("[WARN] opensuse-leap 官方目录读取失败，本轮不改动")
-        return None, [], 1
+        return None, [], 2
     versions = sorted({m.group(1) for m in re.finditer(r'href="\./(\d+\.\d+)/"', root_html)}, key=opensuse_key)
     if not versions:
         print("[WARN] opensuse-leap 未解析到版本目录，本轮不改动")
-        return None, [], 1
+        return None, [], 2
     local_ver = str(template.get("build") or template.get("version") or "")
     local_key = opensuse_key(local_ver)
     newer = [v for v in versions if opensuse_key(v) > local_key]
@@ -1097,6 +1113,8 @@ def main() -> int:
     products = [args.product] if args.product else all_products
     changed = False
     errors = 0
+    soft = 0
+    checked = 0
 
     for product in products:
         if product not in all_products:
@@ -1121,8 +1139,12 @@ def main() -> int:
         elif product == "opensuse-leap":
             present_versions, planned, err = handle_opensuse(template_path, template)
         else:
-            present_versions, planned, err = None, [], 1
-        errors += err
+            present_versions, planned, err = None, [], 2
+        checked += 1
+        if err == 2:
+            soft += 1
+        elif err:
+            errors += 1
 
         for item in planned:
             target: Path = item["path"]
@@ -1169,7 +1191,19 @@ def main() -> int:
         print("Linux 自动数据已更新" if changed else "Linux 自动数据无变化")
     else:
         print("--dry-run：未写入任何文件")
-    return 0 if errors == 0 else 1
+    if errors:
+        print(f"[FAIL] {errors} 个发行版出现硬错误（校验和或写入异常）")
+        return 1
+    if soft:
+        # 软失败：单个发行版官方索引临时读不到，跳过等下轮，不算作业失败
+        msg = f"{soft} 个发行版官方索引本轮读取失败，已跳过，下轮自动重试"
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::warning::{msg}")
+        print(f"[WARN] {msg}")
+        if checked and soft >= checked:
+            print("[FAIL] 全部适配发行版都没读到官方索引，疑似网络或上游整体异常")
+            return 1
+    return 0
 
 
 if __name__ == "__main__":
