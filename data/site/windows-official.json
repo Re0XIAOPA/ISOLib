@@ -1,15 +1,15 @@
 {
   "source": "microsoft-official",
-  "updated_at": 1797974885,
-  "updated_time_cn": "2026-12-23 05:28:05",
+  "updated_at": 1798005560,
+  "updated_time_cn": "2026-12-23 13:59:21",
   "counts": {
-    "total": 16,
+    "total": 18,
     "by_product": {
       "windows-10": 4,
-      "windows-11": 4,
+      "windows-11": 6,
       "windows-server": 8
     },
-    "fetched_this_run": 4,
+    "fetched_this_run": 2,
     "failed_this_run": 0
   },
   "signed_links": {
@@ -198,6 +198,50 @@
       "expires_at": 1798008202,
       "fetched_at": 1797921784,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
+    },
+    {
+      "id": "win11-26h2-x64-zh-cn-home-china",
+      "product": "windows-11",
+      "version": "26H2",
+      "build": "26300.9457",
+      "channel": "GAC",
+      "edition": "家庭版（仅限中国）",
+      "edition_code": "Home China",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "language_name_en": "Chinese (Simplified)",
+      "arch": "x64",
+      "filename": "Windows11_ChinaOnly_x64_zh-cn_26300_9457.iso",
+      "size_bytes": 8615434240,
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_x64_zh-cn_26300_9457.iso?t=26b498df-5d91-44fe-a03a-ead739bccd31&P1=1798091943&P2=602&P3=2&P4=IWrkNQGvdgjdNU465tE35Abpon6CHtyEjQtngmmzABwNxcDHmw0jiDZpEI%2b4e1z9zIU32WhUYaANtjrLNP5IkJpPznM8YUT32%2fDwuDekHnuz0QJ5R10geBv1wV2D8VLnkwMXsE4kpfkrTYPP7iYHVW8mhLGE%2fFUw7Vp9MjzJQPEcmU5aK1hgHGp9zdrLO%2f%2fEb35LLmkkkLNf6zpfhPE7B19tMbyWlCdAdkhWHRlcg8ac8KzjgmNL%2bC3IXb9N0YP2ALzDITWSE96dPO6FYpLY0QnRgBMJRgFN3pdv0NXpWsPYUIfGs7QUGhh8BHZpduvFkpkk%2frL0DlYXGxS%2b15tV5w%3d%3d",
+      "sha256": "2cae58b58bba4fbfabae98407dde812fe2059b90fce51eba2d43b92e82f1d822",
+      "sha256_source": "https://www.microsoft.com/zh-cn/software-download/windows11",
+      "signature": "24h-signed",
+      "expires_at": 1798091943,
+      "fetched_at": 1798005530,
+      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
+    },
+    {
+      "id": "win11-26h2-x64-zh-cn-pro-china",
+      "product": "windows-11",
+      "version": "26H2",
+      "build": "26300.9457",
+      "channel": "GAC",
+      "edition": "专业中文版（仅限中国）",
+      "edition_code": "Pro China",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "language_name_en": "Chinese (Simplified)",
+      "arch": "x64",
+      "filename": "Windows11_ChinaOnly_professional_x64_zh-cn_26300_9457.iso",
+      "size_bytes": 8825178112,
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_professional_x64_zh-cn_26300_9457.iso?t=137a0ff8-1851-43ee-9373-d5e8ee5582d5&P1=1798091961&P2=602&P3=2&P4=gi5KDKRxBcQlaVvfPv7RBMqO5BCE%2f%2bIANe250nDJ1eiD8fW61JDQWnaWaCpMA4p3ZrQXJaQ%2fgb68%2b9uCiaold4bo6yrGjxjq3oC8h3JIl6wakRzrqY0lKAFqc8Z56UKiA5qP3s70Yp1TxQ%2fV9xmUU2vvLo%2byv3J%2f29wJ66WthQGA3D%2f6ULAUapKsa9OOPMWlltmqz5UbdWNURl1hSTRPLF0MUuOzNiygq7Kn%2bquDhzphmScUl%2fOVmhFEGlRRu%2bKYsKiMhokrQBYM%2fZv%2bbfHLTFt6bB8fgrLWow0fR67o23kLdZUxtbuTN4Qpl81LyIOfT6%2fIN6gGjEfGCUbHuSqbjQ%3d%3d",
+      "sha256": "95fe575e6e8069bd6a151f0aac784589c0d752794d20f51c4138f5796428934e",
+      "sha256_source": "https://www.microsoft.com/zh-cn/software-download/windows11",
+      "signature": "24h-signed",
+      "expires_at": 1798091960,
+      "fetched_at": 1798005546,
+      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
     },
     {
       "id": "winserver-2016-x64-en-us",
