@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T09:18:04Z",
+  "updated_at": "2026-12-23T08:56:44Z",
   "tools": [
     {
       "slug": "microsoft-activation-scripts",
@@ -29,7 +29,7 @@
       "version": "3.14",
       "tag": "3.14",
       "published_at": "2026-11-11",
-      "fetched_at": "2026-12-22T09:18:04Z",
+      "fetched_at": "2026-12-23T08:56:44Z",
       "auto_update": true,
       "update_kind": "mas",
       "links": [
@@ -113,7 +113,7 @@
       "version": "65.0.1",
       "tag": "65.0.1",
       "published_at": "2026-12-01",
-      "fetched_at": "2026-12-22T09:18:04Z",
+      "fetched_at": "2026-12-23T08:56:44Z",
       "auto_update": true,
       "update_kind": "heu",
       "links": [
@@ -196,7 +196,7 @@
       "version": "3.0.1.0",
       "tag": "3.0.1.0",
       "published_at": "2026-08-03",
-      "fetched_at": "2026-12-22T09:18:04Z",
+      "fetched_at": "2026-12-23T08:56:44Z",
       "auto_update": true,
       "update_kind": "cmwtat",
       "links": [
@@ -493,7 +493,7 @@
       "version": "11.10.32.0",
       "tag": "v11.10.32.0",
       "published_at": "2026-12-09",
-      "fetched_at": "2026-12-22T09:18:04Z",
+      "fetched_at": "2026-12-23T08:56:44Z",
       "auto_update": true,
       "update_kind": "office-tool-plus",
       "links": [
