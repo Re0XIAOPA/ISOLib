@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /_next/
+
+Host: https://isolib.toolstd.cn
+Sitemap: https://isolib.toolstd.cn/sitemap.xml
