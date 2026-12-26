@@ -1,7 +1,7 @@
 {
   "source": "microsoft-official",
-  "updated_at": 1798264307,
-  "updated_time_cn": "2026-12-26 13:51:47",
+  "updated_at": 1798290057,
+  "updated_time_cn": "2026-12-26 21:00:57",
   "counts": {
     "total": 18,
     "by_product": {
@@ -134,26 +134,26 @@
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
     },
     {
-      "id": "win11-26h2-arm64-zh-cn-home-china",
+      "id": "win11-26h2-x64-en-us",
       "product": "windows-11",
       "version": "26H2",
       "build": "26300.9457",
       "channel": "GAC",
-      "edition": "家庭版（仅限中国）",
-      "edition_code": "Home China",
-      "language": "zh-CN",
-      "language_name": "简体中文",
-      "language_name_en": "Chinese (Simplified)",
-      "arch": "arm64",
-      "filename": "Windows11_ChinaOnly_arm64_zh-cn_26300_9457.iso",
-      "size_bytes": 8560836608,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_arm64_zh-cn_26300_9457.iso?t=11f530d6-8539-4168-915f-fd42469515f8&P1=1798265832&P2=602&P3=2&P4=F6Im9BUemFr8EztYnv38UvO557kHcvGetWiXxxzmNdK%2b1pqgZhQd%2fzhn4Qc%2buTMdFHakEiI8JOLHPwQQj4GvgUB0IvADQ5DzOd4LvDFgGUcjf%2bVMepvQ15ouiKrX2TDnjxV4MVT00CgHdXTvitKNA4aQ1XZedDJ9vvM5LiR5eRo7fmJnA0yTCjtdwxFFA2rD4CClAppOKk0uDzBs0RZ0w5NLQRRlIXxcH9wZVqZPJ%2fXyeyRjz06ez0NsEwwr8y00WY6w6NPeh4XneBE0ZskdLaEFuRd3r1IIPhxApS3qzLpVgw%2byD5MRkozOSshkxd%2bWU4%2fglCtDV%2fP6r8ZfXQ3Sug%3d%3d",
-      "sha256": "3a17a31021fe2e23efaf85bbb044fa5561b96a2586badc79beeae95a4b2c916f",
-      "sha256_source": "https://www.microsoft.com/zh-cn/software-download/windows11arm64",
+      "edition": "多版本 ISO（消费者版）",
+      "edition_code": "Multi-Edition",
+      "language": "en-US",
+      "language_name": "英语（美国）",
+      "language_name_en": "English (United States)",
+      "arch": "x64",
+      "filename": "Windows11_Client_x64_en-us_26300_9457.iso",
+      "size_bytes": 9047330816,
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_en-us_26300_9457.iso?t=b331a2eb-d336-498e-a711-828b29399bae&P1=1798376457&P2=602&P3=2&P4=DvDS5PlEBWD2guGBM%2bwycn4f8XXOf6lMRe6lbbVC2iRbR1Tr27Vhm6ch5K8TX8ft47umyduP%2biZ4IC5WgwaA6lvGSN%2bZk%2b9veteohsJc7BKU6Rv%2bdzd6HDNOe4d4hNpCqsWLWVWX%2bptiMfzc78OhH8ZphejXLVX1wfHhWvBTdu9OhnlLDfQIFhcfClhSKokviL40pfLgISPeqWHuCpZ7ZZgZUdXMJKtEEX1vXMpOBi7jzIRkgjA3oUA5X2%2fUqbNxRUhCMNP%2bHlS3VcGdblG7Gf8JbxCIGcO4J5Uw5RfOIobuN3pWYPrusQego0FQMNSiK57GUaTTeVr710g4EKbURw%3d%3d",
+      "sha256": "bd4307df32bc8af33b39ccecb1174aeb345386630f89a2b86c7a4e36b55ea650",
+      "sha256_source": "https://www.microsoft.com/en-us/software-download/windows11",
       "signature": "24h-signed",
-      "expires_at": 1798265832,
-      "fetched_at": 1798179415,
-      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
+      "expires_at": 1798376457,
+      "fetched_at": 1798290027,
+      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
     },
     {
       "id": "win11-26h2-arm64-zh-cn",
@@ -178,28 +178,6 @@
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
     },
     {
-      "id": "win11-26h2-arm64-zh-cn-pro-china",
-      "product": "windows-11",
-      "version": "26H2",
-      "build": "26300.9457",
-      "channel": "GAC",
-      "edition": "专业中文版（仅限中国）",
-      "edition_code": "Pro China",
-      "language": "zh-CN",
-      "language_name": "简体中文",
-      "language_name_en": "Chinese (Simplified)",
-      "arch": "arm64",
-      "filename": "Windows11_ChinaOnly_arm64_professional_zh-cn_26300_9457.iso",
-      "size_bytes": 8699844608,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_arm64_professional_zh-cn_26300_9457.iso?t=d6aaed40-1097-43dd-9b39-bc12bcb3ad19&P1=1798265851&P2=602&P3=2&P4=srTx%2fZ2Om72ydftrZ3fkkWlRkNAy9UxUyo%2b3L8%2fM6aRoNdOwUOl4ato062eLAjGr6atpVh%2fsbP9mDrYjltyn94fo%2f%2fn8Juw0fllj1bfcgnapVI5%2bblW1%2bGx5BHQ2LCnD2GtHDFDTxDTTtJvUexaLwCypbeDTVC7GawNAX35%2f4F23dPfBxDspXJq%2bPXmYRo0PL6LWDP0TpaKmnGxh1tq5C9Fr%2fTEqgxvaM89TDzgL782AehOuLrhDg2hdZGYlTwSjiG76lF86juOix0vAM%2bObCBCtVpmb7Wvo2fnCIffHGT0AUDxXnP%2bOfP8cPC2zLyWMRaXgKXTxds5%2b%2bnHEMStRnA%3d%3d",
-      "sha256": "a804037c4525611d9b398a3e0fc43f80659fea1ed5b9559d51875e987b25b94e",
-      "sha256_source": "https://www.microsoft.com/zh-cn/software-download/windows11arm64",
-      "signature": "24h-signed",
-      "expires_at": 1798265851,
-      "fetched_at": 1798179434,
-      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
-    },
-    {
       "id": "win11-26h2-x64-zh-cn-home-china",
       "product": "windows-11",
       "version": "26H2",
@@ -219,6 +197,28 @@
       "signature": "24h-signed",
       "expires_at": 1798350691,
       "fetched_at": 1798264280,
+      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
+    },
+    {
+      "id": "win11-26h2-x64-zh-cn",
+      "product": "windows-11",
+      "version": "26H2",
+      "build": "26300.9457",
+      "channel": "GAC",
+      "edition": "多版本 ISO（消费者版）",
+      "edition_code": "Multi-Edition",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "language_name_en": "Chinese (Simplified)",
+      "arch": "x64",
+      "filename": "Windows11_Client_x64_zh-cn_26300_9457.iso",
+      "size_bytes": 9112440832,
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_x64_zh-cn_26300_9457.iso?t=97080ef0-3d12-461f-ab55-d7603e0ab28c&P1=1798376440&P2=602&P3=2&P4=RTbYgv9bdCqD0WmUEwRZrWkNAVRCXYdVF2sc1z0gHLwnwb1JnJt6DPUwtPYWbdN6Zu7pffivn457pBIt%2bDw1QbDVCKS%2b2ay2nYtj03Tn5cgfTT3Ggj5C4YSlE0YY5zKdd91hv%2b7gWdD1U9FnGqWYugcTyIVMzTAlm0YP3mtPPDTAjV1dlFhbvnWsNagAO6FxJSj3%2bkeKLnuYz5BGRCF%2bVXXV4G%2bt7tule73FSCRTtqkq4D9rz5is6PbLkwpRR%2bJ43tSA4YVxw999gqcTlLsNXsar%2biucoIl9UYcH7vlExwLA9%2b1aWvDOAIxgxRFuqFd56N4DWDuQ3ZJxddAD3p9LbQ%3d%3d",
+      "sha256": "b795b52d598bf8fdea5975844731f4a50c5713876cefc513884354272b023af0",
+      "sha256_source": "https://www.microsoft.com/en-us/software-download/windows11",
+      "signature": "24h-signed",
+      "expires_at": 1798376440,
+      "fetched_at": 1798290027,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11"
     },
     {
@@ -262,7 +262,7 @@
       "sha256_source": "rg-adguard 文件索引（同 build、同大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016",
       "last_modified": "Tue, 15 May 2018 18:46:29 GMT"
     },
@@ -285,7 +285,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2016",
       "last_modified": "Wed, 29 Jan 2025 11:08:29 GMT"
     },
@@ -308,7 +308,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2019",
       "last_modified": "Fri, 11 Nov 2022 13:01:01 GMT"
     },
@@ -331,7 +331,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2019",
       "last_modified": "Fri, 11 Nov 2022 13:01:24 GMT"
     },
@@ -354,7 +354,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022",
       "last_modified": "Wed, 16 Mar 2022 13:16:34 GMT"
     },
@@ -377,7 +377,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2022",
       "last_modified": "Tue, 18 Jul 2023 13:16:35 GMT"
     },
@@ -400,7 +400,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025",
       "last_modified": "Tue, 20 Jan 2026 13:56:22 GMT"
     },
@@ -423,7 +423,7 @@
       "sha256_source": "rg-adguard 文件索引（文件名与大小核对一致，非微软官方公布）",
       "signature": "static",
       "expires_at": null,
-      "fetched_at": 1798157669,
+      "fetched_at": 1798289987,
       "fallback_url": "https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025",
       "last_modified": "Tue, 20 Jan 2026 13:56:24 GMT"
     }
