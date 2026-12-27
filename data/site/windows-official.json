@@ -1,7 +1,7 @@
 {
   "source": "microsoft-official",
-  "updated_at": 1798377265,
-  "updated_time_cn": "2026-12-27 21:14:25",
+  "updated_at": 1798397572,
+  "updated_time_cn": "2026-12-28 02:52:52",
   "counts": {
     "total": 14,
     "by_product": {
@@ -58,12 +58,12 @@
       "arch": "arm64",
       "filename": "Windows11_ChinaOnly_arm64_zh-cn_26300_9457.iso",
       "size_bytes": 8560836608,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_arm64_zh-cn_26300_9457.iso?t=0123e003-0c8c-41e1-9576-4c20a893c72a&P1=1798397560&P2=602&P3=2&P4=cGAly7HbjddHmaIGMjX%2fhtzjXugEt%2bmi0zQ5y%2b0Xn%2bYvsy0ZTDToCUR6aVYPVKzxjAIhRHFCJCmERjtplsQspSz4MfbF9QlItiQR63KJj8NNZmgJG6pglk0aH1ahzjBnbnh8oLhnLLc39mXrk1tt1XSaxwjqKnz886SjVDU20QQOdqgYg1S2nPyDt426TlX5ozwfvxF9EnISOntSJBY4JHvTdOsdCJnt6VhFuKZ6XF5y%2bkdOlnwRosroHNbNLMEN%2b0X4mUH%2b79gSwu3kcD7JvHD%2bw2ZmP7tLD2aBBdsFdRIrXuSDafTiWFSV6Go6A6JPAI%2bg0lU1RJzT%2fpmyQ7Qcnw%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_arm64_zh-cn_26300_9457.iso?t=8354ac49-3e40-464d-bd24-f028f08e7b6e&P1=1798483953&P2=602&P3=2&P4=MxO9y1228A13G8%2bsUrA7dqz2kBVoCFE1S3JnKz%2ffHg9fdaUvOfhgjQrhOKtN2qG26CmqElW%2fJiPEpII3X3LlBpa%2bBO%2bE06GHWya8lo%2bnpdQtFV%2b5qQl9jB1FAQvZzYDF9WSVQ3p7%2b23gCKWmWQ9dYIVbRu5ma2QUeeT8Nxr2ugkmRWHmeiTivp2LIiSfT91VgcEcMsi0F0SfyAJeGMsrsEGP7LfvPB%2fBMjbxL8ozN1f0UGqSA8TPq7aJDZB%2fMn35v0jRFAZlV0%2fZn1gr0Lgm%2brINp2Vv%2fYMca2sWrmhd2xo37ypVhzlkVXmJQjV0ctnYs6lka7qQ5PxyG%2fSsNmqhVA%3d%3d",
       "sha256": "3a17a31021fe2e23efaf85bbb044fa5561b96a2586badc79beeae95a4b2c916f",
       "sha256_source": "https://www.microsoft.com/zh-cn/software-download/windows11arm64",
       "signature": "24h-signed",
-      "expires_at": 1798397559,
-      "fetched_at": 1798311143,
+      "expires_at": 1798483952,
+      "fetched_at": 1798397536,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
     },
     {
@@ -80,12 +80,12 @@
       "arch": "arm64",
       "filename": "Windows11_ChinaOnly_arm64_professional_zh-cn_26300_9457.iso",
       "size_bytes": 8699844608,
-      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_arm64_professional_zh-cn_26300_9457.iso?t=4d2ded67-5e0c-448e-a9bb-e3f7bfa6ec41&P1=1798397573&P2=602&P3=2&P4=n5i214aJ%2bJW%2fDgc0C3MwJ94RO6r%2bVfAiCopy5snYc%2b1jhEb6hRAMt0Xbh4HvrVKqxFdTbH%2fRGfahhchPQQSsRaXhiy0vPgSurAwjRkjequxF3nyMLlfo5kPDrHEQpApEOjCTqe9j4cuHzlxmqd7CiCitk%2bNdkteFDQBgHWMyx%2fZSx8x3idiQqwe9lL4KbZ9re1u%2b1fSJ9S0mInoy4i0dZyiqzzITYPk4j8btaRNmWV5wAaBxTdIYvh%2feAYa8hj99D5jaqifMCmxDLfJIH7XFKKnX5jeQsPMDwTjGVHvHYplP6wXzxODo%2bxCw5H2%2fqoLQBwHhSjjlbq86GYCShXj2Ew%3d%3d",
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_ChinaOnly_arm64_professional_zh-cn_26300_9457.iso?t=991d37b6-f2c6-4547-9654-c1ac94ffed2b&P1=1798483972&P2=602&P3=2&P4=swGHq%2b7RDeT6OEyu3BQvFw5%2bJEd3YHplhgARr%2bjhKktLZzt7%2fhllpG3PNoR1JFVXnCJhX%2fJUTOBsYuLLsft2eZwdo7l68%2bLNfvMETaAzVhLDfmhbFsa82XcQjA%2f6CgmIrphpoCb8yz89WI3BMcETJwoUI8nEqW%2bRVJGRyK24mOpQkv%2fp4g4Wsm1ooVBOT7AL1ArcysvVif3BswWKe6h90Kfacy3%2fyyA0RXYGG32%2bGXuu%2b9MB3UyH5VNKwvChJu2GDUS3ZXlu8x7Lp1FnX7jCHMcaKBStQttvZmmWMSPgmqT2PlAIBzUx%2bEmyl5cDO%2f7fzF%2fdFKZJeq7cTXb70Yn9EA%3d%3d",
       "sha256": "a804037c4525611d9b398a3e0fc43f80659fea1ed5b9559d51875e987b25b94e",
       "sha256_source": "https://www.microsoft.com/zh-cn/software-download/windows11arm64",
       "signature": "24h-signed",
-      "expires_at": 1798397572,
-      "fetched_at": 1798311161,
+      "expires_at": 1798483972,
+      "fetched_at": 1798397554,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
     },
     {
