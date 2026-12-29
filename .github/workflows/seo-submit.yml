@@ -8,6 +8,11 @@ on:
   schedule:
     # UTC 19:30 = 北京时间 03:30，跟数据巡检错开
     - cron: "30 19 * * *"
+  # 每次站点重新发布后跟一轮：内容一变就推给搜索引擎，不用等第二天的定时任务。
+  # 用 workflow_run 而不是 push，是因为数据巡检机器人的提交不会触发 push 事件。
+  workflow_run:
+    workflows: ["Deploy static site to gh-pages"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       full:
@@ -24,6 +29,7 @@ permissions:
 
 jobs:
   submit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
