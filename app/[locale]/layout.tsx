@@ -41,8 +41,14 @@ export async function generateMetadata({
       siteName: SITE.name,
       title,
       description,
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: SITE.fullName }],
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ["/og-image.png"],
+    },
     icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
     other: { "content-language": htmlLang[l] },
   };

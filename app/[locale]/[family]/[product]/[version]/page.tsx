@@ -4,11 +4,13 @@ import {
   findReleasesByVersionRoute,
   getProduct,
   localizedProduct,
+  productPath,
   releaseEditionPath,
   releases,
   releaseRoute,
 } from "@/lib/data";
-import { editionLabel, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
+import { editionLabel, familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
+import { breadcrumbJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
 import { StepChoicePage, type StepOption } from "@/components/step-choice-page";
@@ -109,8 +111,22 @@ export default async function ProductVersionPage({
     };
   });
 
+  const versionPath = releaseEditionPath(lead).split("/").slice(0, 3).join("/");
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: dict.common.home, path: localeHref(locale) },
+              { name: familyText[locale][product.family].label, path: localeHref(locale, product.family) },
+              { name: local.name, path: localeHref(locale, productPath(product.slug)) },
+              { name: versionLabel(locale, lead.version), path: localeHref(locale, versionPath) },
+            ]),
+          ),
+        }}
+      />
       <PageHero
         icon={<ProductMark slug={product.slug} family={product.family} className="size-16" />}
         lines={[{ text: `${local.name} ${versionLabel(locale, lead.version)}` }]}
