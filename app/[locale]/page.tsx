@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import { OG_IMAGE, ogImages } from "@/lib/seo";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { HomeScreen } from "@/components/home-screen";
 
@@ -39,8 +40,9 @@ export async function generateMetadata({
       siteName: SITE.name,
       title,
       description,
+      images: ogImages(),
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }
 

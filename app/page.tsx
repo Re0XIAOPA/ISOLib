@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/site";
+import { ogImages } from "@/lib/seo";
 import { HomeScreen } from "@/components/home-screen";
 import { TopBar } from "@/components/top-bar";
 import { SiteFooter } from "@/components/site-footer";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     url: `${SITE.url}/`,
     siteName: SITE.name,
     title,
+    images: ogImages(),
   },
 };
 
