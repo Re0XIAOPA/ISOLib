@@ -24,6 +24,7 @@ import { editionLabel, familyText, isLocale, languageLabel, localeHref, statusNa
 import { ContentPage } from "@/components/content-page";
 import { CopyButton } from "@/components/copy-button";
 import { ReleaseSources, type ReleaseSourceLink } from "@/components/release-sources";
+import { breadcrumbJsonLd, ogImages } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 
 // 静态导出只接受已生成的镜像地址；失效或无链接地址直接 404，不在 dev 中抛 500。
@@ -80,6 +81,7 @@ export async function generateMetadata({
     openGraph: {
       url: absoluteUrl(localeHref(locale, path)),
       description: `${languageLabel(locale, release.language, release.language_name)} · ${release.arch} · ${editionLabel(locale, release.edition)}`,
+      images: ogImages(),
     },
   };
 }
@@ -168,6 +170,22 @@ export default async function ReleasePage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: dict.common.home, path: localeHref(locale) },
+              { name: familyText[locale][product.family].label, path: localeHref(locale, product.family) },
+              { name: local.name, path: localeHref(locale, `${product.family}/${product.slug}`) },
+              { name: versionLabel(locale, release.version), path: localeHref(locale, releaseVersionPath(release)) },
+              { name: editionLabel(locale, release.edition), path: localeHref(locale, releaseEditionPath(release)) },
+              { name: languageLabel(locale, release.language, release.language_name), path: localeHref(locale, releaseLanguagePath(release)) },
+              { name: release.arch, path: localeHref(locale, path) },
+            ]),
+          ),
+        }}
       />
       <ContentPage
         detail
