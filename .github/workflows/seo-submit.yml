@@ -1,0 +1,44 @@
+name: SEO submit
+
+# 把站内 URL 主动推给搜索引擎，加快收录：
+# - IndexNow 一次提交，Bing / Yandex / Seznam / Naver 共享（Google 不参与，靠 sitemap + Search Console）
+# - 百度主动推送需要仓库 Secret: BAIDU_TOKEN（百度搜索资源平台 → 普通收录 → 推送接口）
+# 只推最近 N 天 lastmod 有变化的 URL；大改版后手动跑一次 full=true 全量推。
+on:
+  schedule:
+    # UTC 19:30 = 北京时间 03:30，跟数据巡检错开
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "全量推送（首次或大改版后用）"
+        type: boolean
+        default: false
+      days:
+        description: "只推最近多少天有更新的 URL"
+        required: false
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests
+      - name: Submit URLs
+        env:
+          BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
+        run: |
+          ARGS="--days ${{ github.event.inputs.days || '3' }}"
+          if [ "${{ github.event.inputs.full }}" = "true" ]; then
+            ARGS="--full"
+          fi
+          python scripts/seo_submit.py $ARGS

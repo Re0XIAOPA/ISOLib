@@ -47,6 +47,18 @@ jobs:
           echo "path=${PAGES_BASE_PATH:-}" >> "$GITHUB_OUTPUT"
           echo "base path: '${PAGES_BASE_PATH:-}'"
 
+      # 社交卡片图：从 public/og-image.svg 渲染 1200x630 PNG，随构建产物一起发布。
+      # 渲染失败只告警不阻断，避免一张图让整次部署变红。
+      - name: Render OG image
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin || true
+          if command -v rsvg-convert >/dev/null 2>&1; then
+            rsvg-convert -w 1200 -h 630 -o public/og-image.png public/og-image.svg && echo "og image: $(stat -c%s public/og-image.png) bytes"
+          else
+            echo "::warning::rsvg-convert 不可用，本次没有 og:image"
+          fi
+
       - name: Build static site
         env:
           NEXT_BASE_PATH: ${{ steps.base.outputs.path }}

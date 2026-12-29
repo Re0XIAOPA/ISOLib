@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#f7f4ff"/>
+      <stop offset="1" stop-color="#efebff"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5b4bff"/>
+      <stop offset="1" stop-color="#8b6bff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.2" r="0.55">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="0" y="0" width="1200" height="8" fill="url(#bar)"/>
+
+  <!-- 网格点阵 -->
+  <g fill="#5b4bff" opacity="0.10">
+    <circle cx="980" cy="120" r="5"/><circle cx="1040" cy="120" r="5"/><circle cx="1100" cy="120" r="5"/>
+    <circle cx="980" cy="180" r="5"/><circle cx="1040" cy="180" r="5"/><circle cx="1100" cy="180" r="5"/>
+    <circle cx="980" cy="240" r="5"/><circle cx="1040" cy="240" r="5"/><circle cx="1100" cy="240" r="5"/>
+  </g>
+
+  <text x="96" y="150" font-family="Inter, Helvetica, Arial, sans-serif" font-size="26" font-weight="600"
+        letter-spacing="6" fill="#5b4bff">ISO INDEX</text>
+
+  <text x="92" y="286" font-family="Inter, Helvetica, Arial, sans-serif" font-size="132" font-weight="700"
+        letter-spacing="-3" fill="#211c38">ISOLib</text>
+
+  <text x="96" y="372" font-family="Inter, Helvetica, Arial, sans-serif" font-size="38" font-weight="500"
+        fill="#5b5480">Downloadable system images, verified checksums.</text>
+
+  <rect x="96" y="420" width="150" height="4" rx="2" fill="url(#bar)"/>
+
+  <text x="96" y="490" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" font-weight="500"
+        fill="#8f88b5">SHA-256 / SHA-512 · 31 mirrored sources · Linux, Windows, Office</text>
+
+  <text x="96" y="566" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" font-weight="600"
+        fill="#5b4bff">isolib.toolstd.cn</text>
+</svg>
