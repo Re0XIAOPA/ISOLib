@@ -1,11 +1,11 @@
 {
   "source": "microsoft-official",
-  "updated_at": 1798484418,
-  "updated_time_cn": "2026-12-29 03:00:18",
+  "updated_at": 1798513077,
+  "updated_time_cn": "2026-12-29 10:57:57",
   "counts": {
-    "total": 10,
+    "total": 12,
     "by_product": {
-      "windows-11": 2,
+      "windows-11": 4,
       "windows-server": 8
     },
     "fetched_this_run": 2,
@@ -22,6 +22,28 @@
     "policy": "single-ip bulk fetching is unsafe; SentinelReject stops immediately; local cooldown escalates 6h -> 12h -> 24h cap with jitter; signed links expire in ~24h, use official page + SHA256 as persistent entry"
   },
   "items": [
+    {
+      "id": "win11-26h2-arm64-en-us",
+      "product": "windows-11",
+      "version": "26H2",
+      "build": "26300.9457",
+      "channel": "GAC",
+      "edition": "多版本 ISO（消费者版）",
+      "edition_code": "Multi-Edition",
+      "language": "en-US",
+      "language_name": "英语（美国）",
+      "language_name_en": "English (United States)",
+      "arch": "arm64",
+      "filename": "Windows11_Client_arm64_en-us_26300_9457.iso",
+      "size_bytes": 8528523264,
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_arm64_en-us_26300_9457.iso?t=61317c00-7831-4bbe-ac61-17e8dbe5772c&P1=1798599477&P2=602&P3=2&P4=V%2fM9w%2bQhmiU4Z3QM0zsjEWbS2lGvEBk2eFI9vEWr%2fZR4ivrCqDJsGwPXEp19ukKXCb7E3GbkV%2fYnG5GcU6jevgPyXpGxzzm6wpfbXvjOuHvgzOylZ3KN3%2fG1Z%2bDhr4QwcXK1wIRMgNjebN9Qi%2b95j3IAnebOBa4MNCS0FIPpSqwci0ziSOIR10LVMmvVEqTkHMAIBaUdo%2byIW6b0bSSnB4hO2v4Qwg4AIZ0%2fD0UyB76ueP%2fekSedivaW1nWsM0VgIqcsSL3%2b2EvRB48yDK%2bUjhxEXkkB0EBe79Q98sllDDWM2K0tYn16uQgXc08UrUlikqMM1vhVuAcXU9M%2f5lc5cA%3d%3d",
+      "sha256": "8992f2d2cfd2fa647e579e9eb31fc21f34da8333c29b6170fde17d2ed6623e9c",
+      "sha256_source": "https://www.microsoft.com/en-us/software-download/windows11arm64",
+      "signature": "24h-signed",
+      "expires_at": 1798599476,
+      "fetched_at": 1798513043,
+      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
+    },
     {
       "id": "win11-26h2-arm64-zh-cn-home-china",
       "product": "windows-11",
@@ -42,6 +64,28 @@
       "signature": "24h-signed",
       "expires_at": 1798570797,
       "fetched_at": 1798484383,
+      "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
+    },
+    {
+      "id": "win11-26h2-arm64-zh-cn",
+      "product": "windows-11",
+      "version": "26H2",
+      "build": "26300.9457",
+      "channel": "GAC",
+      "edition": "多版本 ISO（消费者版）",
+      "edition_code": "Multi-Edition",
+      "language": "zh-CN",
+      "language_name": "简体中文",
+      "language_name_en": "Chinese (Simplified)",
+      "arch": "arm64",
+      "filename": "Windows11_Client_arm64_zh-cn_26300_9457.iso",
+      "size_bytes": 8852006912,
+      "url": "https://software.download.prss.microsoft.com/dbazure/Windows11_Client_arm64_zh-cn_26300_9457.iso?t=2b2766c4-7593-4072-a05d-8534c81ed91e&P1=1798599457&P2=602&P3=2&P4=M7hQiFMGGJMQcK6WxjAiulPUafRZGWoWkLyl2GYKiFkP1hra85nX29JIEoX3WH%2bcy9t4aH87kx9vaZwN37N0BYRBc%2fmuBM1GEREkLALllqJL3Br023Aj2twS%2fjoqKjYQWeqPIjSK7s6mWQhDec8wBoTA4QGgWXskNao8Iqw5FGOsBdRk3d1iiu3%2bFbbzgUR%2fzao05N2D7TaM6CmFwWU6pA40HSp%2bvfpG5pDoGCphkdfKvYAdVxkcPe%2bp4FSqCnOh%2fH8REGYgLkzhJrPnFzyWpyMDk6gUcr1%2bTgEoOegx7HpAtDeOr10qm5Iq8TrzbEWNCIYSutOfkoFL%2fo0Q0SAkQw%3d%3d",
+      "sha256": "cd573df724862300895d0f5d0836e663756d22cc4e964c752efdc05b4fc09e8b",
+      "sha256_source": "https://www.microsoft.com/en-us/software-download/windows11arm64",
+      "signature": "24h-signed",
+      "expires_at": 1798599457,
+      "fetched_at": 1798513043,
       "fallback_url": "https://www.microsoft.com/en-us/software-download/windows11arm64"
     },
     {
