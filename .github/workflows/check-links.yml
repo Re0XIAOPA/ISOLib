@@ -57,6 +57,11 @@ jobs:
           fi
           python scripts/check_links.py "${args[@]}"
 
+      # 镜像站会淘汰旧版本/旧快照，这类 dead 靠重试恢复不了：同版本还有可用源时只删失效来源，
+      # 全部失效的变体整条下线，避免失效链接长期堆在页面上。
+      - name: Prune dead links
+        run: python scripts/prune_dead_links.py
+
       - name: Commit changes
         run: |
           git config user.name "isolib-bot"
