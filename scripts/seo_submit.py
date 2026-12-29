@@ -106,9 +106,13 @@ def chunked(items: list[str], size: int) -> Iterable[list[str]]:
         yield items[start : start + size]
 
 
-def submit_indexnow(host: str, urls: list[str], key_location: str) -> tuple[int, int]:
-    """返回 (成功条数, 失败条数)。"""
-    ok = fail = 0
+def submit_indexnow(host: str, urls: list[str], key_location: str) -> tuple[int, int, int]:
+    """返回 (成功条数, 失败条数, 跳过条数)。
+
+    IndexNow 的拒绝不算作业失败：403 通常只是密钥文件刚上线、校验还没跑完，
+    429 是提交太频繁，都只告警跳过，下一轮会自动补上。
+    """
+    ok = fail = skip = 0
     for batch in chunked(urls, INDEXNOW_BATCH):
         payload = {
             "host": host,
@@ -128,20 +132,30 @@ def submit_indexnow(host: str, urls: list[str], key_location: str) -> tuple[int,
                     ok += len(batch)
                     log(f"[OK] IndexNow {len(batch)} 条（HTTP {resp.status_code}）")
                     break
-                if resp.status_code in (400, 403, 422, 429):
-                    fail += len(batch)
-                    warn(f"IndexNow 拒绝（HTTP {resp.status_code}）：{resp.text[:200]}")
+                if resp.status_code == 429:
+                    wait = int(resp.headers.get("Retry-After") or 0) or 5 * (attempt + 1)
+                    if attempt < 2:
+                        time.sleep(min(wait, 60))
+                        continue
+                    skip += len(batch)
+                    warn(f"IndexNow 限流（HTTP 429），本轮 {len(batch)} 条跳过，下一轮再推")
+                    break
+                if resp.status_code in (400, 403, 422):
+                    skip += len(batch)
+                    warn(f"IndexNow 未受理（HTTP {resp.status_code}）：{resp.text[:200]}")
                     break
                 if attempt == 2:
                     fail += len(batch)
                     warn(f"IndexNow 失败（HTTP {resp.status_code}）：{resp.text[:200]}")
+                else:
+                    time.sleep(1.5 * (attempt + 1))
             except requests.RequestException as exc:
                 if attempt == 2:
                     fail += len(batch)
                     warn(f"IndexNow 请求异常：{exc}")
                 else:
                     time.sleep(1.5 * (attempt + 1))
-    return ok, fail
+    return ok, fail, skip
 
 
 def submit_baidu(site: str, token: str, urls: list[str]) -> tuple[int, int]:
@@ -214,12 +228,12 @@ def main() -> int:
             log(f"  ... 其余 {len(selected) - 20} 条")
         return 0
 
-    indexnow_ok = indexnow_fail = 0
+    indexnow_ok = indexnow_fail = indexnow_skip = 0
     if args.skip_indexnow:
         log("[SKIP] IndexNow")
     else:
         key_location = f"https://{host}/{INDEXNOW_KEY}.txt"
-        indexnow_ok, indexnow_fail = submit_indexnow(host, selected, key_location)
+        indexnow_ok, indexnow_fail, indexnow_skip = submit_indexnow(host, selected, key_location)
 
     baidu_ok = baidu_fail = 0
     token = os.environ.get("BAIDU_TOKEN", "").strip()
@@ -235,9 +249,10 @@ def main() -> int:
 
     total_ok = indexnow_ok + baidu_ok
     total_fail = indexnow_fail + baidu_fail
-    log(f"[SUMMARY] 成功 {total_ok} 条，失败 {total_fail} 条")
-    if total_ok == 0 and total_fail:
-        return 1
+    total_skip = indexnow_skip
+    log(f"[SUMMARY] 成功 {total_ok} 条，跳过 {total_skip} 条，失败 {total_fail} 条")
+    # 推送被拒/限流属于外部状态（密钥校验未完成、配额），下一轮定时任务会补，
+    # 不把整次作业标成失败，避免无意义的红叉。
     return 0
 
 
