@@ -18,6 +18,7 @@ import { PageHero } from "@/components/page-hero";
 import { ProductMark } from "@/components/product-icon";
 import { ToolProductView } from "@/components/tool-product-view";
 import { absoluteUrl } from "@/lib/utils";
+import { breadcrumbJsonLd, ogImages } from "@/lib/seo";
 import type { Family, SupportStatus } from "@/lib/types";
 
 export const dynamicParams = false;
@@ -58,7 +59,7 @@ export async function generateMetadata({
       canonical: localeHref(locale, path),
       languages: { "zh-CN": `/cn/${path}`, en: `/en/${path}` },
     },
-    openGraph: { url: absoluteUrl(localeHref(locale, path)), description: local.tagline },
+    openGraph: { url: absoluteUrl(localeHref(locale, path)), description: local.tagline, images: ogImages() },
   };
 }
 
@@ -169,6 +170,18 @@ export default async function ProductPage({
       />
 
       <div className="container-detail pb-16 pt-10">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              breadcrumbJsonLd([
+                { name: dict.common.home, path: localeHref(locale) },
+                { name: familyMeta.label, path: localeHref(locale, product.family) },
+                { name: local.name, path: localeHref(locale, productPath(product.slug)) },
+              ]),
+            ),
+          }}
+        />
         <nav
           className="mb-6 flex w-full flex-wrap items-center gap-1.5 text-[0.8125rem] text-ink-400"
           aria-label="breadcrumb"
