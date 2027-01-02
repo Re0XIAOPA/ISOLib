@@ -1,0 +1,12 @@
+diff --git a/lib/tool-status.ts b/lib/tool-status.ts
+new file mode 100644
+index 0000000..b79b88d
+--- /dev/null
++++ b/lib/tool-status.ts
+@@ -0,0 +1,6 @@
++import type { ToolStatus } from "./types";
++
++/** 不再提供站内下载的工具状态：已停止维护，或官方源站（GitHub 仓库）已下线 */
++export function isToolRetired(status: ToolStatus): boolean {
++  return status === "discontinued" || status === "source-gone";
++}
