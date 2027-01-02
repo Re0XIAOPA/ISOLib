@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1162" height="300" viewBox="0 0 1162 300" fill="none">
+  <g opacity="0.22" fill="#c9c4ff">
+    <g transform="translate(48 42)">
+      <path d="M10 2h34l14 14v66a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Zm34 2v12h12V4Z"/>
+      <circle cx="30" cy="54" r="16"/>
+      <circle cx="30" cy="54" r="5"/>
+    </g>
+    <g transform="translate(250 108)">
+      <path d="M10 2h34l14 14v66a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Zm34 2v12h12V4Z"/>
+    </g>
+    <g transform="translate(430 28)">
+      <circle cx="30" cy="30" r="22"/>
+      <circle cx="30" cy="30" r="6"/>
+    </g>
+    <g transform="translate(610 118)">
+      <path d="M10 2h34l14 14v66a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Zm34 2v12h12V4Z"/>
+      <circle cx="30" cy="54" r="16"/>
+      <circle cx="30" cy="54" r="5"/>
+    </g>
+    <g transform="translate(800 34)">
+      <circle cx="30" cy="30" r="22"/>
+      <circle cx="30" cy="30" r="6"/>
+    </g>
+    <g transform="translate(990 110)">
+      <path d="M10 2h34l14 14v66a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Zm34 2v12h12V4Z"/>
+    </g>
+    <g transform="translate(1100 38)">
+      <circle cx="30" cy="30" r="22"/>
+      <circle cx="30" cy="30" r="6"/>
+    </g>
+  </g>
+  <g opacity="0.16" stroke="#c9c4ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M166 190v28m0 0-10-10m10 10 10-10M150 226h32"/>
+    <path d="M530 184v28m0 0-10-10m10 10 10-10M514 220h32"/>
+    <path d="M730 196v28m0 0-10-10m10 10 10-10M714 232h32"/>
+    <path d="M928 190v28m0 0-10-10m10 10 10-10M912 226h32"/>
+  </g>
+</svg>

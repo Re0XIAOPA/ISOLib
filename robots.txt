@@ -1,0 +1,47 @@
+User-Agent: *
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: Baiduspider
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: Baiduspider-render
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: Googlebot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: Bingbot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: Sogou web spider
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: 360Spider
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: YisouSpider
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-Agent: YandexBot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+Host: isolib.toolstd.cn
+Sitemap: https://isolib.toolstd.cn/sitemap.xml
