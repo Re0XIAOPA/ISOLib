@@ -2,6 +2,7 @@ name: apply-tool-source-gone
 
 # 一次性补丁：把「工具源站 404 时自动下架链接 + source-gone 状态」合入 main。
 # 补丁内容在 .github/patches/p_*.patch，跑完即可删除本文件与补丁目录。
+# 注：GITHUB_TOKEN 不能提交 .github/workflows 下的改动，tools-refresh.yml（p_code）由人工另行推送。
 on:
   push:
     paths:
@@ -30,7 +31,7 @@ jobs:
       - name: Apply patches
         run: |
           set -euo pipefail
-          for f in p_ft p_val p_badge p_types p_status_new p_flow p_toolview p_page p_code; do
+          for f in p_ft p_val p_badge p_types p_status_new p_flow p_toolview p_page; do
             p=".github/patches/$f.patch"
             if [ -n "$(tail -c1 "$p")" ]; then
               printf '\n' >> "$p"
@@ -46,6 +47,7 @@ jobs:
               exit 1
             fi
           done
+          rm -f .github/patches/hu-source-gone-1.patch .github/patches/_probe1.txt .github/patches/_probe2.txt
 
       - name: Refresh tools data
         env:
