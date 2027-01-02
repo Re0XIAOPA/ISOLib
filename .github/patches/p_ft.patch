@@ -1,0 +1,219 @@
+diff --git a/scripts/fetch_tools.py b/scripts/fetch_tools.py
+index 081680e..e402be4 100644
+--- a/scripts/fetch_tools.py
++++ b/scripts/fetch_tools.py
+@@ -5,12 +5,18 @@
+ 与下载资产写入 data/site/tools.json。手动维护的描述、使用步骤与停更工具信息
+ 保持不变。
+ 
++/ releases/latest 只认「正式且非预发布」的最新 Release，拿不到时回退到列表接口
++自己挑；仓库整体 404（被删除、改名或账号封禁）时把条目标为 source-gone 并下架
++失效链接，仓库恢复后自动补回。单个仓库的偶发失败只打警告、保留上次数据，不让
++整次刷新失败。
++
+ 用法：python scripts/fetch_tools.py
+ 可选环境变量：GITHUB_TOKEN（提高 API 速率限制）
+ """
+ 
+ from __future__ import annotations
+ 
++import copy
+ import json
+ import os
+ import re
+@@ -42,12 +48,29 @@ OTP_SITES = [
+ 
+ REPO_SLUG = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+ 
++# 仓库整体消失时写进 tools.json 的状态；仓库恢复后同步成功会自动改回 active。
++SOURCE_GONE_STATUS = "source-gone"
++SOURCE_GONE_LABEL = {"cn": "源站已下线", "en": "Source offline"}
++ACTIVE_LABEL = {"cn": "持续更新", "en": "Actively maintained"}
++
++
++class GitHubHttpError(RuntimeError):
++    """GitHub API 返回了非 2xx 状态码。"""
++
++    def __init__(self, status: int, path: str, body: str) -> None:
++        super().__init__(f"GitHub API {status} for {path}: {body}")
++        self.status = status
++
++
++class SourceGone(RuntimeError):
++    """仓库在 GitHub 上整体 404：被作者删除、改名，或账号被封禁。"""
++
+ 
+ def iso_now() -> str:
+     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+ 
+ 
+-def github_get(path: str) -> dict:
++def github_get(path: str) -> dict | list:
+     url = f"{API_ROOT}{path}"
+     headers = {
+         "Accept": "application/vnd.github+json",
+@@ -63,7 +86,7 @@ def github_get(path: str) -> dict:
+             return json.loads(resp.read().decode("utf-8"))
+     except urllib.error.HTTPError as exc:
+         body = exc.read().decode("utf-8", errors="replace")[:300]
+-        raise RuntimeError(f"GitHub API {exc.code} for {path}: {body}") from exc
++        raise GitHubHttpError(exc.code, path, body) from exc
+     except urllib.error.URLError as exc:
+         raise RuntimeError(f"GitHub API request failed for {path}: {exc.reason}") from exc
+ 
+@@ -87,10 +110,71 @@ def slugify(value: str) -> str:
+     return cleaned or "asset"
+ 
+ 
++def repo_exists(repo: str) -> bool:
++    try:
++        github_get(f"/repos/{repo}")
++        return True
++    except GitHubHttpError as exc:
++        if exc.status == 404:
++            return False
++        raise
++
++
+ def fetch_release(repo: str) -> dict:
+     if not REPO_SLUG.match(repo):
+         raise RuntimeError(f"无效的 GitHub 仓库名：{repo}")
+-    return github_get(f"/repos/{repo}/releases/latest")
++    try:
++        latest = github_get(f"/repos/{repo}/releases/latest")
++        if isinstance(latest, dict):
++            return latest
++    except GitHubHttpError as exc:
++        if exc.status != 404:
++            raise
++
++    # /releases/latest 只返回「正式且非预发布」的最新 Release：仓库只发预发布版时这里会 404，
++    # 所以回退到列表接口自己挑。列表接口同样 404 且仓库本身也是 404，说明仓库已经没了。
++    try:
++        releases = github_get(f"/repos/{repo}/releases?per_page=30")
++    except GitHubHttpError as exc:
++        if exc.status == 404:
++            if repo_exists(repo):
++                # 仓库在但 Releases 接口 404：属于异常，按偶发失败处理，不动旧数据
++                raise RuntimeError(f"{repo} 的 Releases 接口返回 404，仓库本身仍可访问") from exc
++            raise SourceGone(f"仓库 {repo} 在 GitHub 上已不存在（404）") from exc
++        raise
++    if not isinstance(releases, list):
++        raise RuntimeError(f"{repo} 的 Releases 列表返回格式异常")
++
++    published = [item for item in releases if isinstance(item, dict) and not item.get("draft")]
++    stable = [item for item in published if not item.get("prerelease")]
++    candidates = stable or published
++    if not candidates:
++        raise RuntimeError(f"仓库 {repo} 没有任何已发布的 Release")
++    return candidates[0]
++
++
++def mark_source_gone(tool: dict, now: str) -> None:
++    """仓库整体消失：下架全部失效链接与官方入口，只保留最后已知的版本信息备查。"""
++    if tool.get("status") != SOURCE_GONE_STATUS:
++        tool["status"] = SOURCE_GONE_STATUS
++        tool["status_label"] = dict(SOURCE_GONE_LABEL)
++        tool["source_gone_since"] = now[:10]
++    tool["links"] = []
++    tool["homepage"] = ""
++    tool["repo_url"] = None
++    tool["release_url"] = None
++
++
++def restore_source(tool: dict, repo: str) -> None:
++    """之前标成 source-gone 的条目同步成功，恢复成正常维护状态。"""
++    if tool.get("status") != SOURCE_GONE_STATUS:
++        return
++    repo_url = f"https://github.com/{repo}"
++    tool["status"] = "active"
++    tool["status_label"] = dict(ACTIVE_LABEL)
++    tool["repo_url"] = tool.get("repo_url") or repo_url
++    tool["homepage"] = tool.get("homepage") or repo_url
++    tool.pop("source_gone_since", None)
+ 
+ 
+ def update_mas(tool: dict, release: dict, repo_url: str) -> None:
+@@ -322,46 +406,66 @@ def main() -> int:
+     tools = payload.get("tools") or []
+     now = iso_now()
+     errors: list[str] = []
++    warnings: list[str] = []
+     refreshed = 0
++    gone = 0
+ 
+-    for tool in tools:
++    for index, tool in enumerate(tools):
+         if not tool.get("auto_update"):
+             continue
++        slug = str(tool.get("slug"))
+         repo = str(tool.get("repo") or "")
+         updater = UPDATERS.get(str(tool.get("update_kind") or ""))
+         if not repo or updater is None:
+-            errors.append(f"{tool.get('slug')}: auto_update 配置不完整")
++            errors.append(f"{slug}: auto_update 配置不完整")
+             continue
+         repo_url = f"https://github.com/{repo}"
+         try:
+             release = fetch_release(repo)
+-            updater(tool, release, repo_url)
+-            tool["fetched_at"] = now
++            # 在副本上改，全部成功才写回，避免半途失败留下改了一半的条目
++            candidate = copy.deepcopy(tool)
++            restore_source(candidate, repo)
++            updater(candidate, release, repo_url)
++            candidate["fetched_at"] = now
++            tools[index] = candidate
+             refreshed += 1
+             print(
+-                f"[ok] {tool['slug']}: {tool.get('version')} "
+-                f"({tool.get('published_at')}) · {len(tool.get('links') or [])} links"
++                f"[ok] {slug}: {candidate.get('version')} "
++                f"({candidate.get('published_at')}) · {len(candidate.get('links') or [])} links"
+             )
+-        except Exception as exc:  # noqa: BLE001 - 单个仓库失败时保留旧数据
+-            errors.append(f"{tool.get('slug')}: {exc}")
+-            print(f"[fail] {tool.get('slug')}: {exc}", file=sys.stderr)
++        except SourceGone as exc:
++            # 仓库本身消失不是脚本出错：下架失效链接并标记源站下线，等仓库恢复后自动补回
++            mark_source_gone(tool, now)
++            gone += 1
++            print(f"[gone] {slug}: {exc}，已下架失效链接并标记为「源站已下线」")
++        except Exception as exc:  # noqa: BLE001 - 单个仓库偶发失败时保留旧数据，不算整次失败
++            warnings.append(f"{slug}: {exc}（保留上次数据）")
++            print(f"[warn] {slug}: {exc}（保留上次数据）", file=sys.stderr)
+ 
+     for tool in tools:
+         errors.extend(lint_links(tool))
+-    if refreshed == 0:
+-        errors.append("没有任何工具刷新成功")
++    if refreshed == 0 and gone == 0 and not errors:
++        warnings.append("本轮没有任何工具刷新成功，已保留上次数据")
+ 
+     if errors:
+         for message in errors:
+             print(f"error: {message}", file=sys.stderr)
+         return 1
+ 
+-    payload["updated_at"] = now
+-    TOOLS_FILE.write_text(
+-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+-        encoding="utf-8",
++    if refreshed or gone:
++        payload["updated_at"] = now
++        TOOLS_FILE.write_text(
++            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
++            encoding="utf-8",
++        )
++
++    for message in warnings:
++        print(f"::warning::{message}")
++    action = "写入" if (refreshed or gone) else "未改动"
++    print(
++        f"[DONE] 刷新 {refreshed} 个工具，源站下线 {gone} 个，警告 {len(warnings)} 条，"
++        f"{action} {TOOLS_FILE.relative_to(ROOT)}（{now}）"
+     )
+-    print(f"已更新 {refreshed} 个工具，写入 {TOOLS_FILE.relative_to(ROOT)}（{now}）")
+     return 0
+ 
+ 
