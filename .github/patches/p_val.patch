@@ -1,0 +1,38 @@
+diff --git a/scripts/validate_data.py b/scripts/validate_data.py
+index 49304d5..31b6904 100644
+--- a/scripts/validate_data.py
++++ b/scripts/validate_data.py
+@@ -316,8 +316,11 @@ def main() -> int:
+                 for field in ("name", "mark", "vendor", "tagline", "description", "version", "status"):
+                     if not tool.get(field):
+                         errors.append(f"{label} 缺少字段 {field}")
+-                if tool.get("status") not in {"active", "low-frequency", "discontinued"}:
++                if tool.get("status") not in {"active", "low-frequency", "discontinued", "source-gone"}:
+                     errors.append(f"{label} 的 status 非法：{tool.get('status')}")
++                # 源站在 GitHub 上整体 404 时由 fetch_tools.py 标为 source-gone：失效链接已下架，
++                # 不再要求保留下载链接与 release 入口，只保留历史版本信息
++                source_gone = tool.get("status") == "source-gone"
+                 accent = str(tool.get("accent") or "")
+                 if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
+                     errors.append(f"{label} 的 accent 需为 #RRGGBB：{accent}")
+@@ -334,14 +337,17 @@ def main() -> int:
+                     if value and not str(value).startswith("https://"):
+                         errors.append(f"{label} 的 {field} 需为 https 地址：{value}")
+                 tool_links = tool.get("links") or []
+-                if tool.get("auto_update") and not tool_links:
++                if tool.get("auto_update") and not tool_links and not source_gone:
+                     errors.append(f"{label} 标记为自动更新但没有任何下载链接")
+                 if tool.get("auto_update"):
+-                    if not tool.get("release_url") or not str(tool.get("release_url")).startswith("https://github.com/"):
++                    if not source_gone and (
++                        not tool.get("release_url")
++                        or not str(tool.get("release_url")).startswith("https://github.com/")
++                    ):
+                         errors.append(f"{label} 自动更新条目缺少 GitHub release_url")
+                     if not tool.get("released_at") and not tool.get("published_at"):
+                         errors.append(f"{label} 自动更新条目缺少发布时间")
+-                    if tool.get("update_kind") == "office-tool-plus":
++                    if tool.get("update_kind") == "office-tool-plus" and not source_gone:
+                         archs = {link.get("arch") for link in tool_links}
+                         if not {"x64", "arm64"} <= archs:
+                             errors.append(f"{label} 的 Office Tool Plus 链接缺少 x64 / arm64")
