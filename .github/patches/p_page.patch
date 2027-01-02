@@ -2,7 +2,18 @@ diff --git a/app/[locale]/[family]/page.tsx b/app/[locale]/[family]/page.tsx
 index 673c409..36b208f 100644
 --- a/app/[locale]/[family]/page.tsx
 +++ b/app/[locale]/[family]/page.tsx
-@@ -12,6 +12,7 @@ import {
+@@ -1,34 +1,35 @@
+ import type { Metadata } from "next";
+ import Link from "next/link";
+ import { notFound } from "next/navigation";
+ import { ChevronRight } from "lucide-react";
+ import {
+   families,
+   formatBytes,
+   getLatestRelease,
+   getProductsByFamily,
+   localizedProduct,
+   productPath,
  } from "@/lib/data";
  import { familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
  import { getTool, getToolPublicData } from "@/lib/tools";
@@ -10,7 +21,41 @@ index 673c409..36b208f 100644
  import { PageHero } from "@/components/page-hero";
  import { FamilyIcon } from "@/components/family-icon";
  import { ProductMark } from "@/components/product-icon";
-@@ -133,7 +134,7 @@ export default async function BrowsePage({
+ import { StatusBadge, toolStatusTone } from "@/components/status-badge";
+ import { absoluteUrl } from "@/lib/utils";
+ import { breadcrumbJsonLd, ogImages } from "@/lib/seo";
+ import type { Family } from "@/lib/types";
+ 
+ export const dynamicParams = false;
+ 
+ export function generateStaticParams() {
+   return ["cn", "en"].flatMap((locale) => families.map((f) => ({ locale, family: f.id })));
+ }
+ 
+ export async function generateMetadata({
+   params,
+ }: {
+   params: Promise<{ locale: string; family: string }>;
+ }): Promise<Metadata> {
+   const { locale: raw, family } = await params;
+@@ -116,41 +117,41 @@ export default async function BrowsePage({
+         <div className="mx-auto w-full max-w-[576px]">
+           <div className="w-full space-y-2.5">
+             {list.map((product) => {
+             const local = localizedProduct(product, locale);
+             const latest = getLatestRelease(product.slug);
+             const toolRaw = product.kind === "tool" ? getTool(product.slug) : undefined;
+             const tool = toolRaw ? getToolPublicData(toolRaw, locale) : null;
+             return (
+               <Link
+                 key={product.slug}
+                 href={localeHref(locale, productPath(product.slug))}
+                 className="option-pill"
+               >
+                 <ProductMark slug={product.slug} family={product.family} className="size-10" />
+                 <span className="min-w-0 flex-1 truncate font-semibold">{local.name}</span>
+                 {tool ? (
+                   <span className="flex shrink-0 items-center gap-1.5">
                      <StatusBadge tone={toolStatusTone(tool.status)} dot>
                        {tool.statusLabel}
                      </StatusBadge>
@@ -19,3 +64,20 @@ index 673c409..36b208f 100644
                        <span className="text-[0.8125rem] text-ink-400">{tool.version}</span>
                      ) : null}
                    </span>
+                 ) : (
+                   <span className="shrink-0 text-right text-[0.8125rem] text-ink-400">
+                     {latest ? `${versionLabel(locale, latest.version)} · ${formatBytes(latest.size_bytes)}` : ""}
+                   </span>
+                 )}
+               </Link>
+             );
+           })}
+           </div>
+ 
+           {familyId === "activation" ? (
+             <p className="mt-6 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-xs leading-5 text-violet-800">
+               {locale === "cn"
+                 ? "本分类收录的是激活脚本与可执行工具，不是系统 ISO 镜像；请只从官方仓库或作者渠道获取，并遵守相应软件许可协议。"
+                 : "This family lists activation scripts and utilities, not system ISOs. Get them only from official repositories or the author's channels, and comply with the relevant software licences."}
+             </p>
+           ) : null}
