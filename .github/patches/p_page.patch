@@ -19,4 +19,3 @@ index 673c409..36b208f 100644
                        <span className="text-[0.8125rem] text-ink-400">{tool.version}</span>
                      ) : null}
                    </span>
- 
