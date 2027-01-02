@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T09:57:39Z",
+  "updated_at": "2027-01-02T10:06:39Z",
   "tools": [
     {
       "slug": "microsoft-activation-scripts",
@@ -29,7 +29,7 @@
       "version": "3.14",
       "tag": "3.14",
       "published_at": "2026-11-11",
-      "fetched_at": "2027-01-01T09:57:39Z",
+      "fetched_at": "2027-01-02T10:06:39Z",
       "auto_update": true,
       "update_kind": "mas",
       "links": [
@@ -96,19 +96,19 @@
       "accent": "#4f46e5",
       "tagline": "闭源单文件 GUI 激活工具",
       "tagline_en": "Closed-source single-file GUI activator",
-      "description": "HEU KMS Activator 是闭源单文件 GUI 激活工具，集成数字权利、KMS38、OEM、KMS 与 Ohook 等模式；GitHub Releases 发布 .iso / .rar 压缩包，发布说明中附有可执行文件的校验哈希，版本与下载链接自动同步。",
-      "description_en": "HEU KMS Activator is a closed-source single-file GUI tool bundling digital licence, KMS38, OEM, KMS and Ohook modes. GitHub Releases ships .iso / .rar archives and the release notes include checksums for the executable; version and links are synced automatically.",
-      "status": "active",
+      "description": "HEU KMS Activator 是闭源单文件 GUI 激活工具，集成数字权利、KMS38、OEM、KMS 与 Ohook 等模式；此前通过 GitHub Releases 发布 .iso / .rar 压缩包，发布说明中附有可执行文件的校验哈希。作者的 GitHub 仓库已于 2027 年 1 月无法访问，本站已下架原下载链接，仅保留最后版本信息。",
+      "description_en": "HEU KMS Activator is a closed-source single-file GUI tool bundling digital licence, KMS38, OEM, KMS and Ohook modes; it used to ship .iso / .rar archives on GitHub Releases with checksums in the release notes. The author's GitHub repository became unreachable in January 2027, so the original download links have been removed and only the last known version is kept.",
+      "status": "source-gone",
       "status_label": {
-        "cn": "持续更新",
-        "en": "Actively maintained"
+        "cn": "源站已下线",
+        "en": "Source offline"
       },
       "license": "闭源免费软件",
       "license_en": "Free closed-source software",
       "repo": "zbezj/HEU_KMS_Activator",
-      "repo_url": "https://github.com/zbezj/HEU_KMS_Activator",
-      "homepage": "https://github.com/zbezj/HEU_KMS_Activator",
-      "release_url": "https://github.com/zbezj/HEU_KMS_Activator/releases/tag/65.0.2",
+      "repo_url": null,
+      "homepage": "",
+      "release_url": null,
       "download_page": null,
       "version": "65.0.2",
       "tag": "65.0.2",
@@ -116,28 +116,7 @@
       "fetched_at": "2027-01-01T09:57:39Z",
       "auto_update": true,
       "update_kind": "heu",
-      "links": [
-        {
-          "id": "heu-heu-kms-activator-v65-0-2-iso",
-          "name": "GitHub Releases",
-          "name_en": "GitHub Releases",
-          "filename": "HEU_KMS_Activator_v65.0.2.iso",
-          "size_bytes": 6074368,
-          "kind": "github",
-          "homepage": "https://github.com/zbezj/HEU_KMS_Activator",
-          "url": "https://github.com/zbezj/HEU_KMS_Activator/releases/download/65.0.2/HEU_KMS_Activator_v65.0.2.iso"
-        },
-        {
-          "id": "heu-heu-kms-activator-v65-0-2-rar",
-          "name": "GitHub Releases",
-          "name_en": "GitHub Releases",
-          "filename": "HEU_KMS_Activator_v65.0.2.rar",
-          "size_bytes": 5140219,
-          "kind": "github",
-          "homepage": "https://github.com/zbezj/HEU_KMS_Activator",
-          "url": "https://github.com/zbezj/HEU_KMS_Activator/releases/download/65.0.2/HEU_KMS_Activator_v65.0.2.rar"
-        }
-      ],
+      "links": [],
       "steps": {
         "cn": [
           "打开 GitHub Releases，按需下载最新版 .iso 或 .rar 压缩包。",
@@ -165,7 +144,8 @@
         "KMS",
         "Windows",
         "Office"
-      ]
+      ],
+      "source_gone_since": "2027-01-02"
     },
     {
       "slug": "cmwtat",
@@ -196,7 +176,7 @@
       "version": "3.0.1.0",
       "tag": "3.0.1.0",
       "published_at": "2026-08-03",
-      "fetched_at": "2027-01-01T09:57:39Z",
+      "fetched_at": "2027-01-02T10:06:39Z",
       "auto_update": true,
       "update_kind": "cmwtat",
       "links": [
@@ -493,7 +473,7 @@
       "version": "11.10.32.0",
       "tag": "v11.10.32.0",
       "published_at": "2026-12-09",
-      "fetched_at": "2027-01-01T09:57:39Z",
+      "fetched_at": "2027-01-02T10:06:39Z",
       "auto_update": true,
       "update_kind": "office-tool-plus",
       "links": [

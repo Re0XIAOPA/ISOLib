@@ -12,6 +12,7 @@ import {
 } from "@/lib/data";
 import { familyText, isLocale, localeHref, t, versionLabel, type Locale } from "@/lib/i18n";
 import { getTool, getToolPublicData } from "@/lib/tools";
+import { isToolRetired } from "@/lib/tool-status";
 import { PageHero } from "@/components/page-hero";
 import { FamilyIcon } from "@/components/family-icon";
 import { ProductMark } from "@/components/product-icon";
@@ -133,7 +134,7 @@ export default async function BrowsePage({
                     <StatusBadge tone={toolStatusTone(tool.status)} dot>
                       {tool.statusLabel}
                     </StatusBadge>
-                    {tool.status !== "discontinued" && tool.version && tool.version !== "—" ? (
+                    {!isToolRetired(tool.status) && tool.version && tool.version !== "—" ? (
                       <span className="text-[0.8125rem] text-ink-400">{tool.version}</span>
                     ) : null}
                   </span>

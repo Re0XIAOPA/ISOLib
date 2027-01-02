@@ -53,7 +53,7 @@ export function StatusBadge({
   );
 }
 
-/** 工具维护状态 → 徽标色调：持续更新=绿，低频更新=黄，已停止维护=红 */
+/** 工具维护状态 → 徽标色调：持续更新=绿，低频更新=黄，已停止维护 / 源站已下线=红 */
 export function toolStatusTone(status: ToolStatus): BadgeTone {
   if (status === "active") return "success";
   if (status === "low-frequency") return "warning";
