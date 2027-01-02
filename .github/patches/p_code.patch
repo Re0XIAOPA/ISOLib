@@ -1,0 +1,33 @@
+diff --git a/.github/workflows/tools-refresh.yml b/.github/workflows/tools-refresh.yml
+index 75a4650..6950644 100644
+--- a/.github/workflows/tools-refresh.yml
++++ b/.github/workflows/tools-refresh.yml
+@@ -46,11 +46,17 @@ jobs:
+               tool = tools.get(slug)
+               assert tool, f"missing tool {slug}"
+               assert tool.get("version"), f"{slug} version empty"
++              if tool.get("status") == "source-gone":
++                  # 仓库整体 404：链接已按设计下架，只核对没有残留失效链接
++                  assert not tool.get("links"), f"{slug} 源站已下线但仍保留下载链接"
++                  continue
+               assert tool.get("release_url", "").startswith("https://github.com/"), slug
+               assert len(tool.get("links") or []) >= 2, f"{slug} links missing"
+ 
+-          heu_files = [link["filename"].lower() for link in tools["heu-kms-activator"]["links"]]
+-          assert any(name.endswith((".iso", ".rar")) for name in heu_files), heu_files
++          heu = tools["heu-kms-activator"]
++          if heu.get("status") != "source-gone":
++              heu_files = [link["filename"].lower() for link in heu["links"]]
++              assert any(name.endswith((".iso", ".rar")) for name in heu_files), heu_files
+ 
+           otp_links = tools["office-tool-plus"]["links"]
+           assert len(otp_links) >= 24, len(otp_links)
+@@ -58,7 +64,7 @@ jobs:
+           assert {"x64", "arm64"} <= archs, archs
+           assert any(link["kind"] == "github" for link in otp_links)
+           assert sum(1 for link in otp_links if link["kind"] == "mirror") >= 20
+-          print(f"MAS {tools['microsoft-activation-scripts']['version']}, HEU {tools['heu-kms-activator']['version']}, OTP {tools['office-tool-plus']['version']} ({len(otp_links)} links)")
++          print(f"MAS {tools['microsoft-activation-scripts']['version']}, HEU {heu['version']} ({heu['status']}), OTP {tools['office-tool-plus']['version']} ({len(otp_links)} links)")
+           PY
+ 
+       - name: Validate data
