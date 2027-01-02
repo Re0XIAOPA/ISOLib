@@ -32,7 +32,9 @@ jobs:
           set -euo pipefail
           for f in p_ft p_val p_badge p_types p_status_new p_flow p_toolview p_page p_code; do
             p=".github/patches/$f.patch"
-            [ -n "$(tail -c1 "$p")" ] && printf '\n' >> "$p"
+            if [ -n "$(tail -c1 "$p")" ]; then
+              printf '\n' >> "$p"
+            fi
             if git apply --check "$p" 2>/dev/null; then
               git apply "$p"
               echo "applied $p"
