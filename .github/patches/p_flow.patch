@@ -1,0 +1,44 @@
+diff --git a/components/flow-steps.tsx b/components/flow-steps.tsx
+index 2298e02..a0f8ec3 100644
+--- a/components/flow-steps.tsx
++++ b/components/flow-steps.tsx
+@@ -8,6 +8,7 @@ import { FamilyIcon } from "./family-icon";
+ import { ProductMark } from "./product-icon";
+ import { ToolDownloadCard } from "./tool-download-card";
+ import { sortToolArchs, toolArchLabel } from "@/lib/tool-arch";
++import { isToolRetired } from "@/lib/tool-status";
+ import {
+   collectToolVariants,
+   toolVariantLabel,
+@@ -772,7 +773,7 @@ export function FlowSteps({
+   );
+   const supportsProduct = (item: FlowProduct) =>
+     item.tool
+-      ? item.tool.status !== "discontinued"
++      ? !isToolRetired(item.tool.status)
+       : item.releases.some((r) => r.supportStatus === "supported");
+   const osGroups = {
+     all: familyProducts,
+@@ -1292,7 +1293,7 @@ export function FlowSteps({
+                   <span className="block font-bold">{item.name}</span>
+                   {family === "activation" && item.tool ? (
+                     <span className="mt-0.5 block text-[0.8125rem] font-normal text-ink-400">
+-                      {item.tool.status === "discontinued"
++                      {isToolRetired(item.tool.status)
+                         ? item.tool.statusLabel
+                         : [
+                             item.tool.statusLabel,
+@@ -1414,6 +1415,13 @@ export function FlowSteps({
+               arch={activeToolArch}
+               runtime={activeToolVariant?.runtime ?? null}
+               format={activeToolVariant?.format ?? null}
++              emptyText={
++                tool.status === "source-gone"
++                  ? locale === "cn"
++                    ? "原发布仓库已无法访问，本站已下架全部下载链接。"
++                    : "The original release repository is unreachable; all download links have been removed."
++                  : undefined
++              }
+             />
+           </div>
+         </Stage>
